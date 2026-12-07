@@ -78,7 +78,7 @@ Mark `[x]` as items finish. **Current phase: 0 done (15:19 Mon). Phase 1 starts 
 **Done when:** `python -m logpulse.cli parse --dataset proxifier --sample` parses the first 2,000 lines of `Proxifier.log` and prints the template count.
 
 ### Phase 1 – Milestone 1: Setup & Exploration 
-- [ ] Adapters for all 6: header regex → ts, component, level, message (+ session_id for HDFS, label for HDFS/BGL)
+- [x] Adapters for all 6: header regex → ts, component, level, message (+ session_id for HDFS, label for HDFS/BGL)
 - [ ] Drain3 learn on the train period → freeze → match the rest; cache masked message → template_id
 - [ ] `events.parquet`, `templates.parquet` per dataset, written as numbered chunk parts + a `_done` marker; a rerun skips finished parts (chunk-level resume)
 - [ ] `profile.json` per dataset: lines, time span, components, levels, template count, label ratio, unparsed rate, parse time

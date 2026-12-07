@@ -165,6 +165,7 @@ Work is done **phase by phase**, in the order below. A phase starts only when th
 ## 9. Measured results (ONLY real numbers)
 | Metric | Dataset | Value | How measured |
 |---|---|---|---|
+| Header split % / templates (Milestone 1 notebook slice: small files full, big files first 300k lines) | openssh 100 / 43 · bgl 100 / 141 · healthapp 100 / 202 · proxifier 99.96 / 43 · hdfs 100 / 31 · windows 100 (+200 continuation lines) / 131 | `notebooks/milestone1_facts.ipynb`, Drain3 with raw-message cache, 15:40 Mon |
 | Templates in the first 2,000 lines | Proxifier | 7 templates, 100% header split, 0.03 s | `python -m logpulse.cli parse --dataset proxifier --sample` (Drain3 sim_th 0.4, depth 4, masks BLK/IP/HEX/NUM), 15:19 Mon |
 
 ## 10. Decisions log (newest first)
