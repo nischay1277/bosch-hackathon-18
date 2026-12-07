@@ -68,7 +68,7 @@ Tools return an `AnomalyReport` (Pydantic): anomaly + evidence + shap_top_k + co
 12. Real results go into PROJECT-CONTEXT §9 with how they were measured.
 
 ## Phases
-Mark `[x]` as items finish. **Current phase: 1 + 2 built (16:10 Mon). Day 1 demo next; Day 2 only when the team says so.**
+Mark `[x]` as items finish. **Current phase: Milestone 3 (Phases 3 + 4 except MCP) built Tue night — see docs/ARCHITECTURE-V3.md.**
 
 ### Phase 0 – Setup 
 - [x] Repo skeleton as above; Python 3.12 venv on D:; `requirements.txt` (pandas, pyarrow, duckdb, drain3, scikit-learn, lightgbm, shap, langgraph, langgraph-checkpoint-sqlite, langchain-core, streamlit, plotly, pydantic, python-dotenv); `.env.example`; `.gitignore`
@@ -104,23 +104,23 @@ Mark `[x]` as items finish. **Current phase: 1 + 2 built (16:10 Mon). Day 1 demo
 Before starting: re-read PROJECT-CONTEXT §0, §9 and §10 (what actually works and what was cut on Day 1) and fix any Day 1 Must item that is still broken first.
 
 ### Phase 3 – Milestone 3a: Correlation + Prediction agents 
-- [ ] Event timeline per dataset: anomalies + top event types ordered in time (`xai/timeline.py`)
-- [ ] Causal tool (`xai/causal.py`): Granger tests between frequent event types (≥20 occurrences) per dataset; PCMCI (tigramite) if time allows; output edges (cause, effect, lag, strength, method) + root-cause candidates (out-degree weighted by how early the event appears)
-- [ ] **Correlation agent** (ReAct): picks which anomalies to link, calls the timeline + causal tools, writes the event chain with evidence IDs. Rule: a link needs time order + shared component + a significant lagged test
-- [ ] Prediction tool (`detect/predict.py`): LightGBM on window features at time t → label "anomaly in the next N windows" (HDFS: next sessions; BGL: next windows), horizon picked from {15, 30, 60} min; SHAP on top; lead time = minutes between first warning and labelled burst
-- [ ] Unlabelled datasets: risk score = trend of the anomaly score + precursor event types seen before past flags (marked "unsupervised risk")
-- [ ] **Prediction agent** (tool use): picks the horizon, calls the tool, explains the risk; High/Medium/Low from probability thresholds chosen on validation
-- [ ] Both agents' output goes through the Critic and the code gate
-- [ ] UI: causal graph view, risk per dataset, lead-time numbers
+- [x] Event timeline per dataset: anomalies + top event types ordered in time (`xai/timeline.py`)
+- [x] Causal tool (`xai/causal.py`) — Granger + follow-rate lift on pairs the agent picks; root-cause ranking not built: Granger tests between frequent event types (≥20 occurrences) per dataset; PCMCI (tigramite) if time allows; output edges (cause, effect, lag, strength, method) + root-cause candidates (out-degree weighted by how early the event appears)
+- [x] **Correlation agent** (ReAct): picks which anomalies to link, calls the timeline + causal tools, writes the event chain with evidence IDs. Rule: a link needs time order + shared component + a significant lagged test
+- [x] Prediction tool (`detect/predict.py`) — built as system-wide 10-min slots, recency table vs LightGBM chosen on validation (per-window framing failed, §9): LightGBM on window features at time t → label "anomaly in the next N windows" (HDFS: next sessions; BGL: next windows), horizon picked from {15, 30, 60} min; SHAP on top; lead time = minutes between first warning and labelled burst
+- [x] Unlabelled datasets: risk score = trend of the anomaly score + precursor event types seen before past flags (marked "unsupervised risk")
+- [x] **Prediction agent** (tool use): picks the horizon, calls the tool, explains the risk; High/Medium/Low from probability thresholds chosen on validation
+- [x] Both agents' output goes through the Critic and the code gate
+- [x] UI: causal graph view, risk per dataset, lead-time numbers
 **Done when:** BGL and HDFS each show an event chain, a risk score with lead time, and the metrics beside them; the 4 unlabelled datasets show an unsupervised risk score (marked as such).
 
 ### Phase 4 – Milestone 3b: Advisor agent + MCP 
-- [ ] `knowledge/runbooks/*.md`: one file per pattern we actually found (e.g. SSH brute force, BGL hardware/kernel errors, HDFS block failures), each with actions, expected impact, confidence notes
-- [ ] BM25 runbook search tool; withhold the answer when the evidence is weak
-- [ ] **Advisor agent** (ReAct + RAG): answers "Why is X happening?", "What should I do?", "Which system is most at risk?" using read tools + runbooks; returns actions with confidence + expected impact + evidence IDs
-- [ ] LangGraph `interrupt`: actions are proposals and wait for human approval in the UI; nothing executes
+- [x] `knowledge/runbooks/*.md`: one file per pattern we actually found (e.g. SSH brute force, BGL hardware/kernel errors, HDFS block failures), each with actions, expected impact, confidence notes
+- [x] BM25 runbook search tool; withhold the answer when the evidence is weak
+- [x] **Advisor agent** (ReAct + RAG): answers "Why is X happening?", "What should I do?", "Which system is most at risk?" using read tools + runbooks; returns actions with confidence + expected impact + evidence IDs
+- [x] LangGraph `interrupt`: actions are proposals and wait for human approval in the UI; nothing executes
 - [ ] MCP server (`mcp/server.py`) exposing the same tools (`profile`, `detect`, `get_evidence`, `explain`, `causal_graph`, `predict`, `search_runbooks`), each taking `dataset`; agents switch to calling it
-- [ ] UI: chat panel to the Orchestrator; approve/reject buttons for actions
+- [x] UI: chat panel (chat agent picks tools) ; approve/reject buttons for actions
 **Done when:** a typed question gets a grounded answer with clickable evidence IDs, and proposed actions wait for approval.
 
 ### Phase 5 – End-to-end demo + pitch 
