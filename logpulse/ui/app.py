@@ -647,19 +647,21 @@ elif page.startswith("6"):
     st.graphviz_chart(INC_FLOW, use_container_width=True)
     tab_run, tab_chat, tab_eval = st.tabs(["Run an incident", "Ask LogPulse (Orchestrator agent)", "How well does it work? (measured)"])
     with tab_run:
-        from logpulse.agents.incident import resume_incident, stream_incident
+        from logpulse.agents.incident import load_run, previous_runs, resume_incident, stream_incident
         from logpulse.xai.causal import next_appearance
         c1, c2, c3 = st.columns([1, 3, 1])
         ds = c1.selectbox("System", [d for d in ["openssh", "bgl", "hdfs", "proxifier", "healthapp", "windows"] if d in datasets])
         an = load(ds, "anomalies.parquet")
         un = load(ds, "units.parquet")[["unit_id", "split"]]
         pool = an.merge(un, on="unit_id")
-        pool = pool[(pool["split"] == "test") & (pool["severity"] == "High")].sort_values("start")
-        if pool.empty:
-            pool = an.merge(un, on="unit_id").sort_values("start")
-        pool = pool.head(60)
-        labels = {r.anomaly_id: f"{r.anomaly_id} · {r.start} · {r.severity} · {str(r.reason)[:80]}" for r in pool.itertuples()}
-        aid = c2.selectbox("Incident (High anomalies from the test period)", list(labels), format_func=labels.get)
+        hi = pool[pool["severity"] == "High"]
+        pool = (hi if len(hi) else pool).sort_values("start")
+        pool = pool.iloc[::max(1, len(pool) // 80)].head(80)          # spread over the whole log, at most 80
+        labels = {r.anomaly_id: f"{r.anomaly_id} · {r.start} · {r.severity} · {r.split} · {str(r.reason)[:70]}" for r in pool.itertuples()}
+        demo = {"openssh": "A-bd751967d5c3e51c"}.get(ds)
+        keys = list(labels)
+        aid = c2.selectbox("Incident (High anomalies; split shown — agents never use labels)", keys, format_func=labels.get,
+                           index=keys.index(demo) if demo in keys else 0)
         use_llm = c3.checkbox("LLM agents", value=LLM != "none (rules path)", help=f"{LLM_R}. Off = every agent uses its rules path")
         if st.button("▶ Run incident response", type="primary"):
             icons = {"agent": "🤖", "tool": "🛠️", "gate": "🚦", "human": "👤"}
@@ -671,7 +673,19 @@ elif page.startswith("6"):
                         tid, stt, waiting = x
                 box.update(label="Done: waiting for your approval below" if waiting else "Done", state="complete", expanded=False)
             st.session_state["inc"] = {"tid": tid, "state": stt, "waiting": waiting, "reveal": None}
+        prev = previous_runs(ds, aid)
+        if prev:
+            r1, r2 = st.columns([3, 1])
+            lab = {p["thread_id"]: f"{p['at']} · {p['model']} · {'waiting for approval' if p['waiting'] else 'finished'}" for p in prev[:10]}
+            pick = r1.selectbox("Or re-open an earlier run of this incident (from its SQLite checkpoint)", list(lab), format_func=lab.get)
+            if r2.button("Re-open"):
+                stt, waiting = load_run(pick)
+                if stt:
+                    st.session_state["inc"] = {"tid": pick, "state": stt, "waiting": waiting, "reveal": None,
+                                               "reopened": lab[pick]}
         inc = st.session_state.get("inc")
+        if inc and inc.get("reopened") and inc["state"].get("anomaly_id") == aid:
+            st.info(f"Re-opened from checkpoint: run of {inc['reopened']}. Approvals still resume the same graph.")
         if inc and inc["state"].get("anomaly_id") == aid:
             s = inc["state"]
             icon = {"agent": "🤖", "tool": "🛠️", "gate": "🚦", "human": "👤"}

@@ -439,6 +439,7 @@ def start_incident(dataset: str, anomaly_id: str, use_llm: bool = True) -> tuple
     cfg = {"configurable": {"thread_id": tid}}
     graph().invoke({"dataset": dataset, "anomaly_id": anomaly_id, "use_llm": use_llm, "steps": []}, cfg)
     st = graph().get_state(cfg)
+    _remember(tid, dataset, anomaly_id, use_llm, bool(st.next))
     return tid, st.values, bool(st.next)
 
 
@@ -464,4 +465,29 @@ def stream_incident(dataset: str, anomaly_id: str, use_llm: bool = True):
                 for stp in val.get("steps", []):
                     yield "step", stp
     st = graph().get_state(cfg)
+    _remember(tid, dataset, anomaly_id, use_llm, bool(st.next))
     yield "done", (tid, st.values, bool(st.next))
+
+
+RUN_INDEX = config.RUNS_DIR / "incident_threads.jsonl"
+
+
+def _remember(tid: str, dataset: str, anomaly_id: str, use_llm: bool, waiting: bool):
+    from datetime import datetime
+    row = {"thread_id": tid, "dataset": dataset, "anomaly_id": anomaly_id, "at": datetime.now().isoformat(timespec="seconds"),
+           "model": model_name("reasoning") if use_llm and get_llm("reasoning") is not None else "rules", "waiting": waiting}
+    with open(RUN_INDEX, "a", encoding="utf-8") as fh:
+        fh.write(json.dumps(row) + "\n")
+
+
+def previous_runs(dataset: str, anomaly_id: str) -> list[dict]:
+    """Earlier runs of this incident, newest first. Each can be re-opened from its SQLite checkpoint."""
+    if not RUN_INDEX.exists():
+        return []
+    rows = [json.loads(x) for x in RUN_INDEX.read_text(encoding="utf-8").splitlines() if x.strip()]
+    return [r for r in reversed(rows) if r["dataset"] == dataset and r["anomaly_id"] == anomaly_id]
+
+
+def load_run(thread_id: str) -> tuple[dict, bool]:
+    st = graph().get_state({"configurable": {"thread_id": thread_id}})
+    return st.values, bool(st.next)
