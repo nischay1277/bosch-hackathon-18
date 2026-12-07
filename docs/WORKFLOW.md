@@ -14,7 +14,7 @@ Principle: **agents decide, tools compute, code gates.** Times are rough estimat
  ┌─▼── PARSER AGENT (ReAct) ───────────────────────────────┐   ~10–15 min
  │ sample 20 lines → LLM proposes layout → test on 10k     │
  │ (≥99% parsed? else feedback, retry ≤3)                  │
- │ → Drain3 learn / freeze / match → SQLite                │
+ │ → Drain3 learn / freeze / match → Parquet               │
  │ → LLM names templates (batches of 20) → code checks     │
  └─┬───────────────────────────────────────────────────────┘
    │ step 2
@@ -41,7 +41,7 @@ Principle: **agents decide, tools compute, code gates.** Times are rough estimat
  Findings report + dashboard + agent trace → human feedback (confirm / false positive) → memory
 ```
 
-## 2. Shared state (LangGraph `RunState`, checkpointed in SQLite)
+## 2. Shared state (LangGraph `RunState`, checkpointed in SQLite; same thread_id resumes)
 | Field | Written by | Content |
 |---|---|---|
 | `goal`, `dataset`, `run_id` | Orchestrator | what to do, on which data |
@@ -49,7 +49,7 @@ Principle: **agents decide, tools compute, code gates.** Times are rough estimat
 | `layout`, `parse_stats` | Parser | field layout, parse rate, lines, templates, time |
 | `profile` | Log Analysis | fields available, time span, label type, volume |
 | `strategy` | Log Analysis | grouping, window size, detectors, thresholds, validation score |
-| `anomaly_ref` | Log Analysis | pointer to the anomaly rows in SQLite (rows stay out of the state) |
+| `anomaly_ref` | Log Analysis | pointer to the anomaly rows in anomalies.parquet (rows stay out of the state) |
 | `metrics` | Evaluator tool | precision, recall, F1, MCC, false alarms/day, lead time |
 | `findings` | Log Analysis | draft findings with evidence IDs |
 | `critique`, `revision_round` | Critic | verdict per finding, rounds used |
@@ -72,7 +72,7 @@ Day 2: also routes typed questions to the Correlation, Prediction or Advisor age
 | 2 | Propose the header layout using a fixed field vocabulary: `label, unix_ts, date, time, datetime, node, component, level, pid, session_id, content, ignore` | LLM | layout JSON |
 | 3 | `test_layout` on 10k random lines | tool | parse rate + failing examples |
 | 4 | If parse rate < 99%: read failures, revise layout (max 3 tries); still failing → known LogHub layout if the dataset is known, else report failure to the orchestrator | LLM → tool | layout accepted |
-| 5 | `run_parser`: stream 500k-line chunks → split header → mask values → Drain3 **learn** on the training period → **freeze** → **match** the rest (cache: masked message → template ID) → batch insert into SQLite | tool | lines, parse rate, templates, new templates, seconds |
+| 5 | `run_parser`: stream 500k-line chunks → split header → mask values → Drain3 **learn** on the training period → **freeze** → **match** the rest (cache: masked message → template ID) → write numbered Parquet parts (rerun skips finished parts) | tool | lines, parse rate, templates, new templates, seconds |
 | 6 | Check the template-growth curve; too many templates → warn the orchestrator | tool | ok / warning |
 | 7 | `name_templates` in batches of 20: event name, category (memory, disk, network, hardware, auth, app-error, lifecycle, other), variable names | LLM | names |
 | 8 | Check names: variable count = number of `<*>`, category from the fixed list; failures stay unnamed | code | `templates` table updated |
