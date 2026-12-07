@@ -28,7 +28,9 @@ flowchart LR
     LOG -.recalled next time.-> MEM
   end
   G1 --> TL
-  Q[/Chat question/] --> CH[Chat agent<br/>chooses up to 3 read-only tools] --> CR5{Critic + gate}
+  OC[On-call loop - code<br/>replays logs, triggers on High,<br/>groups duplicates, budget] --> TL
+  Q[/Chat question/] --> CH[Orchestrator agent - chat<br/>chooses up to 3 tools,<br/>can delegate to the incident team] --> CR5{Critic + gate}
+  CH -. investigate_incident .-> TL
 ```
 
 ## Agents and why each is an agent
@@ -40,8 +42,13 @@ flowchart LR
 | Correlation | which event pairs to test as "A precedes and predicts B" | timeline, lagged-link (Granger F-test + follow-rate lift) | cause first in this incident, p < 0.01, lift ≥ 1.5; 1 retry with reasons | reasoning |
 | Prediction | what to watch for next and whether to escalate | risk tool (validated on BGL), accepted links | watch items only from links or this incident; escalation must match risk band/severity; no risk words the tool didn't give | reasoning |
 | Advisor | runbook search queries; which actions fit | BM25 runbook search, feedback memory | abstains when no runbook scores ≥ 5; actions only from retrieved runbooks; previously rejected actions withheld; confidence computed by code | reasoning |
-| Chat | which tools answer the question | risk overview, top incidents, explain anomaly, runbooks, profile | refuses calls with unseen anomaly ids; system looked up by code; numbers gated | reasoning |
+| Orchestrator (chat mode) | which tools answer the question, or hand the anomaly to the incident team | risk overview, top incidents, explain anomaly, runbooks, profile, investigate_incident | refuses calls with unseen anomaly ids; system looked up by code; numbers gated | reasoning |
 | Critic | (rules) accept / reject / send back | — | — | none |
+
+**Autonomy with oversight (on-call replay, page 7):** code triggers on High anomalies, attaches duplicates at the
+same location within 60 min to the open incident, and caps investigations per replay. The incident team then runs by
+itself, and every action lands in an approval inbox. Example: HDFS, 6 busiest hours, 3,832 High sessions → 1
+investigation, 3,831 attached.
 
 **Moved to code tonight** (fixed procedures, no findings-dependent choice): the Orchestrator's plan and the detector
 choice (the LLM is used only if asked). **Model routing:** `LLM_MODEL` (llama3.2, fast steps) and
