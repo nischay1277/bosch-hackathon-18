@@ -16,6 +16,7 @@ Bosch BGSW AI Hackathon, VIT Chennai (Mon 7 – Tue 8 Dec 2026). Problem slides:
 | Works but simulated / mocked (say so in the demo) | none yet |
 | Not started / cut | Day 2 items (correlation, prediction, advisor) – not started by design |
 | Repo | https://github.com/nischay1277/bosch-hackathon-18 (local: `D:\bosch\logpulse`, branch `main`) |
+| Open decisions | LLM provider (hosted key? which), UI stack (Streamlit proposed), dataset downloads (BGL + OpenStack + 2 repos), DeepLog comparison on Day 2 (yes/no) |
 
 ## 1. One-line pitch
 LogPulse turns raw application + infrastructure logs into evidence-backed early warnings: every anomaly it raises links back to the exact log lines, templates and time windows that triggered it, and its accuracy is measured against the datasets' own labels.
@@ -243,6 +244,9 @@ Rule: time the first 500k lines and extrapolate. If the projection is over 20 mi
 | | | |
 
 ## 9. Decisions log (append: time, decision, why)
+- 13:10 Mon – Agentic layer: LangGraph orchestrator (fixed graph with conditional edges on Day 1, LLM router for questions on Day 2). Agent 1 uses the LLM to infer unknown log layouts (validated by parse rate) and name templates; Agent 2 uses the LLM to investigate top-K anomalies with evidence tools. Detection itself stays code-only. Hosted LLM needed for reliable tool calling; Ollama + rules as fallback.
+- 13:00 Mon – Parser: Drain3 learn → freeze → match with a message cache; 30-min budget per dataset; LLM-per-line classification rejected (time, determinism, no notion of "normal"); LLM-vs-detectors comparison on ~200 sampled windows planned.
+- 12:55 Mon – Datasets: BGL (infrastructure) + OpenStack (cloud) for the demo, HDFS_v1 as the generalisation run; LogHub 2k samples (16 systems) for parser accuracy.
 - 12:40 Mon – Bosch gave datasets: LogHub + AIT anomaly-detection-log-datasets. Architecture reworked around them: dataset adapters, session/window grouping, 5 detectors (3 from the AIT review), label-based evaluation, LLM template naming. Parser = Drain3; ground-truth templates used only to measure it.
 - 12:35 Mon – Agents: decide only after Bosch's dataset + instructions arrive. Store: SQLite default; DuckDB only if a dataset is too big. CrewAI not planned (LangGraph gives explicit flow, interrupts, checkpointing).
 - 12:25 Mon – Repo = nischay1277/bosch-hackathon-18 (created by Nischay). Open choices: UI stack, LLM provider, which agents to build.
@@ -284,6 +288,25 @@ Unlabelled but useful for exploration: Linux, Apache, OpenSSH, Zookeeper, Spark 
 - Data problems we check and report, not hide: unparsed-line rate, out-of-order timestamps, duplicates, label conflicts (identical sequences labelled both normal and anomalous; the AIT analysis found 14 such sequences in HDFS), and LogHub vs original-source label differences (noted by AIT for BGL).
 
 **Gaps (tell judges honestly):** no CPU/memory/latency metrics; no service-version/environment/dependency fields (Day 2 enrichment will use a small hand-written topology file per dataset, labelled as our assumption); datasets are from different systems, so "application + infrastructure" correlation happens inside one dataset, not across them.
+
+## 13. Architecture review brief (for other LLMs / tools evaluating or upgrading this design)
+**Prompt to paste with this file:**
+> You are reviewing the LogPulse architecture in §4–§7 and §12 of this file. Judge it against the Bosch problem statement in §2 and the constraints below. For each weakness, give (1) the problem, (2) a concrete fix, (3) its cost in hours and (4) whether it fits Day 1 or Day 2. Do not suggest anything that breaks a constraint. Do not invent numbers; mark any estimate as an estimate. Keep what already works; propose changes, not a rewrite.
+
+**Hard constraints:**
+- Hardware: one laptop, 16 GB RAM, RTX 3050 4 GB, Windows 11; D: drive for all data (68 GB free).
+- Time: Day 1 ends at the milestone submission (~17:00 Mon, assumed); ≤30 min from raw file to flagged anomalies per dataset.
+- Data: only the Bosch-given sources (LogHub, AIT repo). No CPU/memory/latency metrics in them.
+- Detection must be deterministic and explainable; numbers shown to judges come from code, never from the LLM.
+- 3–5 agents required by Bosch; LangGraph is the chosen framework.
+- LLM: local Ollama llama3.2 3B available; hosted provider TBD.
+
+**Questions we want reviewed:**
+1. Are D1–D5 the right detectors for BGL (time windows) and OpenStack (sessions)? Anything simpler or stronger that fits the budget?
+2. Is the parser plan (Drain3 learn/freeze/match + LLM layout inference + LLM template naming) the best we can do in a day? Is an LLM refinement step (LILAC-style) worth it?
+3. Are the agents doing real decisions, or would judges see them as wrappers? What would make Agent 2's investigation stronger?
+4. Is the evaluation protocol (AIT split + chronological split, precision/recall/F1/MCC, lead time, learning curve) sound? Any leakage we missed?
+5. What is the biggest risk to the 13:00–17:00 build window, and the fallback?
 
 ---
 
