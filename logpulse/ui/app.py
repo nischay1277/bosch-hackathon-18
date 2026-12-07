@@ -473,8 +473,9 @@ elif page.startswith("5"):
     vers = rows[(rows["node"] == "critic") & (rows["event"] == "verdict")]
     m = lay.get("metrics", {})
     # (title, who, output, colour)  blue = agent, orange = tool / model, green = code gate
-    path = [("Orchestrator agent", "LLM",
-             f"plan: {len(plan.get('datasets', []))} datasets in order; {ds} unit = {plan.get('unit_type', {}).get(ds, '?')}", "#c6dbef"),
+    path = [("Orchestrator", "LLM" if plan.get("made_by") == "llm" else "code (fixed plan)",
+             f"plan: {len(plan.get('datasets', []))} datasets in order; {ds} unit = {plan.get('unit_type', {}).get(ds, '?')}",
+             "#c6dbef" if plan.get("made_by") == "llm" else "#c7e9c0"),
             ("Parser agent", "LLM proposes, code tests",
              f"saved layout re-tested: {m.get('split_pct', '?')}% of {m.get('lines_tested', 0):,} lines split "
              f"(origin: {lay.get('decided_by', '?')})", "#c6dbef"),
@@ -638,7 +639,7 @@ elif page.startswith("6"):
     a->tl->ca->ll->c1->pa; c1->ca [label="reasons, 1 retry", style=dashed]; rk->pa; pa->c2->r; r->aa [label="escalate / High"]; r->w [label="else"];
     aa->rb->aa; mem->aa; aa->c3->h->log; log->mem [style=dashed, label="recalled next time"]; }"""
     st.graphviz_chart(INC_FLOW, use_container_width=True)
-    tab_run, tab_chat, tab_eval = st.tabs(["Run an incident", "Ask LogPulse (chat agent)", "How well does it work? (measured)"])
+    tab_run, tab_chat, tab_eval = st.tabs(["Run an incident", "Ask LogPulse (Orchestrator agent)", "How well does it work? (measured)"])
     with tab_run:
         from logpulse.agents.incident import resume_incident, start_incident
         from logpulse.xai.causal import next_appearance
@@ -744,12 +745,12 @@ elif page.startswith("6"):
                 st.dataframe(pd.read_json(dpath, lines=True), hide_index=True, use_container_width=True)
     with tab_chat:
         from logpulse.agents.chat import ask
-        st.caption(f"The agent ({LLM_R}) chooses which read-only tools to call (up to 3) for your question; the Critic "
+        st.caption(f"The Orchestrator agent ({LLM_R}) chooses which tools to call (up to 3) for your question, and can hand an anomaly to the incident team; the Critic "
                    "refuses calls with unseen anomaly ids; every number in the answer must come from the tool results, "
                    "otherwise the answer is rebuilt from them.")
         ex = st.columns(3)
         for k, q in enumerate(["Which system is most at risk right now?", "What should I do about the SSH attacks?",
-                               "What is going on in BGL?"]):
+                               "Investigate A-bd751967d5c3e51c"]):
             if ex[k].button(q, key=f"ex{k}"):
                 st.session_state["chat_q"] = q
         q = st.chat_input("Ask about the six systems") or st.session_state.pop("chat_q", None)

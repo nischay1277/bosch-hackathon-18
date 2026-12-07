@@ -89,11 +89,32 @@ def system_profile(dataset: str, arg: str = "") -> dict:
     return out
 
 
+USE_LLM_FOR_TEAM = {"on": True}
+
+
+def investigate_incident(dataset: str, arg: str) -> dict:
+    """Delegate to the incident team (Correlation -> Prediction -> Advisor). Actions wait for a human."""
+    from logpulse.agents.incident import start_incident
+    tid, st, waiting = start_incident(dataset, arg.strip(), use_llm=USE_LLM_FOR_TEAM["on"])
+    return {"system": dataset, "anomaly_id": arg.strip(), "thread_id": tid,
+            "chain": [f"{l['cause_name']} precedes and predicts {l['effect_name']} (lag {l['lag_min']} min, lift {l['lift']})"
+                      for l in st.get("chain", [])],
+            "risk_band": st.get("risk", {}).get("band", "n/a"), "escalate": st.get("escalate"),
+            "watch_for": [f"{w['event_id']} {w['name']} within {w['within_min']} min" for w in st.get("watch", [])],
+            "proposed_actions": [f"{p['action_id']}: {p['action']} (confidence {p['confidence']})" for p in st.get("proposals", [])],
+            "withheld": [f"{w['action_id']}: {w['why_withheld']}" for w in st.get("withheld", [])],
+            "advisor_summary": st.get("summary", ""), "waiting_for_human": waiting,
+            "evidence_ids": st["timeline"]["anomaly"]["evidence_ids"][:3],
+            "agents": [f"{x['name']} ({x['by']})" for x in st["steps"] if x["kind"] == "agent"]}
+
+
 TOOLS = {"risk_overview": (risk_overview, "risk band per system now + recent High anomalies (no dataset needed)"),
          "top_incidents": (top_incidents, "latest High anomalies of one system with evidence ids"),
          "explain_anomaly": (explain_anomaly, "what happened in one anomaly (arg = an anomaly id copied from the question or from earlier results)"),
          "find_runbook": (find_runbook, "recommended actions for a problem (arg = short description)"),
-         "system_profile": (system_profile, "size, time range and detection quality of one system")}
+         "system_profile": (system_profile, "size, time range and detection quality of one system"),
+         "investigate_incident": (investigate_incident, "hand one anomaly to the incident team (correlation, prediction, "
+                                  "recommended actions); arg = an anomaly id copied from the question or earlier results")}
 
 
 class Next(BaseModel):
@@ -124,6 +145,8 @@ def _rule_plan(q: str) -> list[tuple[str, str, str]]:
         d = d or next((s for s in SYSTEMS if (config.processed_dir(s) / "anomalies.parquet").exists()
                        and aid.group(0) in set(pd.read_parquet(config.processed_dir(s) / "anomalies.parquet",
                                                                columns=["anomaly_id"])["anomaly_id"])), "")
+        if any(w in ql for w in ("investigate", "handle", "work on", "respond")):
+            return [("investigate_incident", d, aid.group(0))]
         return [("explain_anomaly", d, aid.group(0))] + ([("find_runbook", d, "")] if "do" in ql else [])
     if "risk" in ql or "worst" in ql or "most" in ql:
         return [("risk_overview", "", "")]
@@ -144,7 +167,7 @@ def _system_of(anomaly_id: str) -> str:
 
 def _check_call(tool, ds, arg, question, obs) -> tuple[str, str]:
     """Critic for one tool call: anomaly ids must be real and already seen; the system is looked up by code."""
-    if tool != "explain_anomaly":
+    if tool not in ("explain_anomaly", "investigate_incident"):
         return ds, ""
     seen = question + json.dumps([o["result"] for o in obs], default=str)
     m = re.search(r"A-[0-9a-f]{8,16}", arg or "")
@@ -185,13 +208,19 @@ def _rules_answer(obs: list) -> str:
         elif o["tool"] == "find_runbook":
             parts.append("No runbook fits well." if r.get("abstain") or not r.get("runbooks")
                          else f"Runbook {r['runbooks'][0]['runbook_id']}: " + "; ".join(r["runbooks"][0]["actions"][:2]))
+        elif o["tool"] == "investigate_incident" and "chain" in r:
+            parts.append(f"Incident team on {r['anomaly_id']}: {len(r['chain'])} accepted link(s); risk band {r['risk_band']}; "
+                         + (f"proposed {'; '.join(r['proposed_actions'][:2])}, waiting for a human." if r["proposed_actions"]
+                            else "no action proposed."))
         elif o["tool"] == "system_profile":
             parts.append(f"{r.get('system')}: {r.get('events')} events from {r.get('time_from')} to {r.get('time_to')}.")
     return " ".join(parts) or "I could not find facts for that question."
 
 
 def ask(question: str, use_llm: bool = True) -> dict:
+    """The Orchestrator in chat mode: routing depends on the question, so here it is an agent."""
     t0 = time.perf_counter()
+    USE_LLM_FOR_TEAM["on"] = use_llm
     llm = get_llm("reasoning") if use_llm else None
     obs, plan_by, errs, rejected = [], "rules", [], []
     if llm is not None:
