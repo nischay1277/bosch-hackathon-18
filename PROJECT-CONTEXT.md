@@ -66,6 +66,7 @@ LogPulse turns raw application + infrastructure logs into evidence-backed early 
 
 ## 4. Architecture
 Solid arrows = Day 1. Dotted arrows = Day 2 (later).
+**Full step-by-step workflow (state, each agent's loop, failure paths):** [docs/WORKFLOW.md](docs/WORKFLOW.md).
 **Agentic design principle: agents decide, tools compute, code gates.** Every agent is an LLM loop with its own tools and limits; every number comes from a deterministic tool; a code gate has the final say.
 ```mermaid
 flowchart TD
