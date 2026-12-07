@@ -70,3 +70,10 @@ def test_hosts_and_ips_are_masked():
     p = TemplateParser("proxifier")
     assert p.mask("www.google.com:443 open through proxy proxy.cse.cuhk.edu.hk:5070 HTTPS") == \
         "<HOST> open through proxy <HOST> HTTPS"
+
+
+def test_agent_cannot_silence_an_alert():
+    from logpulse.agents.investigator import apply_verdict
+    assert apply_verdict("High", "downgrade", True) == ("High", True)      # goes to a human, severity kept
+    assert apply_verdict("Medium", "escalate", True) == ("High", False)
+    assert apply_verdict("Medium", "escalate", False) == ("Medium", False)  # Critic rejected -> unchanged

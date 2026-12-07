@@ -177,6 +177,21 @@ def check_proposal(cmp: dict, verdict: str) -> tuple[bool, str]:
     return True, "supported by the baseline comparison"
 
 
+# Measured 2026-12-08 (logpulse/eval/agent_eval.py, BGL, 60 flagged test windows, llama3.2 and qwen2.5:7b):
+# letting the agent lower severity removed 2 of 15 real anomalies to drop 1 of 45 false alarms.
+# So an agent may never silence an alert on its own: a downgrade goes to the human review queue.
+AUTO_DOWNGRADE = False
+
+
+def apply_verdict(old: str | None, verdict: str, accepted: bool) -> tuple[str | None, bool]:
+    """Severity after triage, and whether a human must review it."""
+    if not old or not accepted:
+        return old, False
+    if verdict == "downgrade" and not AUTO_DOWNGRADE:
+        return old, True
+    return new_severity(old, verdict), False
+
+
 def new_severity(old: str, verdict: str) -> str:
     k = SEV.index(old)
     return SEV[max(0, k - 1)] if verdict == "downgrade" else SEV[min(2, k + 1)] if verdict == "escalate" else old

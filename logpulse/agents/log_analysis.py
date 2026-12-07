@@ -13,7 +13,7 @@ import pandas as pd
 from pydantic import BaseModel, Field
 
 from logpulse.agents import analysis_tools as T
-from logpulse.agents.investigator import check_proposal, investigate, new_severity, rule_verdict
+from logpulse.agents.investigator import apply_verdict, check_proposal, investigate, rule_verdict
 from logpulse.agents.llm import get_llm, model_name
 from logpulse.agents.tools import mask_for_llm, trace
 from logpulse.agents.validator import check_claims, check_numbers
@@ -208,8 +208,8 @@ def gate(state) -> dict:
         blocked = check_numbers(reason, facts) + check_claims(reason, inv["tool_facts"][aid])
         if blocked:                           # a number or a claim the facts don't support -> rules reason
             reason, reason_by = rule_verdict(inv["tool_facts"][aid])[1], "rules"
-        final = new_severity(prop["old_severity"], prop["verdict"]) if ok else prop["old_severity"]
-        triage.append({"anomaly_id": aid, "verdict": prop["verdict"], "accepted": ok,
+        final, review = apply_verdict(prop["old_severity"], prop["verdict"], ok)
+        triage.append({"anomaly_id": aid, "verdict": prop["verdict"], "accepted": ok, "needs_human_review": review,
                        "critic": checks.get(aid, {}).get("why"), "old_severity": prop["old_severity"],
                        "final_severity": final, "reason": reason, "reason_by": reason_by,
                        "gate_blocked": blocked})

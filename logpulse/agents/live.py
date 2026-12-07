@@ -19,7 +19,7 @@ from functools import lru_cache
 import numpy as np
 import pandas as pd
 
-from logpulse.agents.investigator import Verdict, check_proposal, new_severity, rule_verdict
+from logpulse.agents.investigator import Verdict, apply_verdict, check_proposal, rule_verdict
 from logpulse.agents.llm import get_llm, model_name
 from logpulse.agents.parser_agent import adapter_from_layout
 from logpulse.agents.tools import mask_for_llm
@@ -242,12 +242,14 @@ def run_live(lines: list[str], dataset: str | None = None, ask_parser_llm: bool 
     bad = bad + check_claims(reason, cmp)  # words must match the facts too, not only numbers
     if bad:
         verdict, reason = rule_verdict(cmp)
-    final = new_severity(sev, verdict) if sev and ok else (sev or ("Medium" if verdict == "escalate" else None))
+    final, review = apply_verdict(sev, verdict, ok)
+    if not sev and verdict == "escalate":
+        final = "Medium"
     _step(steps, "Code gate", "gate", "code",
           ("Passed: every number and claim is in the facts" if not bad else f"Blocked {bad} → rules text used"),
           {"ungrounded_numbers": bad}, t0)
     return {"dataset": pick, "steps": steps, "severity_models": sev, "final_severity": final, "verdict": verdict,
-            "reason": reason, "events": ev, "detectors": det}
+            "needs_human_review": review, "reason": reason, "events": ev, "detectors": det}
 
 
 _FILL = {"<IP>": "10.0.0.7", "<NUM>": "7", "<BLK>": "blk_7", "<HEX>": "0x7", "<HOST>": "host.example.com:80", "<*>": "x"}
