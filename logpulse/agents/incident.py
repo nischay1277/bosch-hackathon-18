@@ -117,7 +117,7 @@ def _ask(llm, schema, prompt):
 
 
 def _llm(state):
-    return get_llm() if state.get("use_llm") else None
+    return get_llm("reasoning") if state.get("use_llm") else None
 
 
 def _ts(x):
@@ -199,7 +199,7 @@ def n_correlation(s: State) -> dict:
         _step("Correlation agent", "agent", by,
               f"Proposed {sum(len(r['pairs']) for r in rounds)} pair(s) in {len(rounds)} round(s)"
               + (" (second round after the Critic sent the reasons back)" if len(rounds) > 1 else ""),
-              {"rounds": rounds, "model": model_name() if llm is not None else "rules"}, t0),
+              {"rounds": rounds, "model": model_name("reasoning") if llm is not None else "rules"}, t0),
         _step("Lagged-link tool", "tool", "code", f"Ran {len(tests)} test(s): Granger F-test + follow-rate lift",
               {"tests": tests}, t0),
         _step("Critic", "agent", "rules check",

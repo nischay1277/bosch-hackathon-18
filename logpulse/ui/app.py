@@ -19,6 +19,7 @@ load_dotenv(config.REPO_ROOT / ".env", override=True)       # pick up LLM_MODEL 
 
 st.set_page_config(page_title="LogPulse", page_icon="📈", layout="wide")
 LLM = os.environ.get("LLM_MODEL") or "none (rules path)"
+LLM_R = os.environ.get("LLM_MODEL_REASONING") or LLM          # bigger model for multi-step agents
 
 
 @st.cache_resource(show_spinner=False)
@@ -35,9 +36,10 @@ def _warm_up_llm() -> bool:
     def _go():
         try:
             from logpulse.agents.llm import get_llm
-            llm = get_llm()
-            if llm is not None:
-                llm.invoke("Reply with OK.")
+            for role in ("fast", "reasoning"):        # both models, so neither demo path has a cold start
+                llm = get_llm(role)
+                if llm is not None:
+                    llm.invoke("Reply with OK.")
         except Exception:
             pass                                   # warm-up is best effort; the demo still works without it
     threading.Thread(target=_go, daemon=True).start()
@@ -62,7 +64,7 @@ st.sidebar.title("📈 LogPulse")
 st.sidebar.caption("Multi-agent log intelligence · agents decide, tools compute, code gates")
 page = st.sidebar.radio("Page", ["1 · Workflow", "2 · Dataset findings", "3 · Try 10 logs (live agents)",
                                  "4 · Anomaly explorer", "5 · Agent trace", "6 · Incident response (M3)"])
-st.sidebar.info(f"**LLM:** `{LLM}` (Ollama, local)\n\n**Models:** Drain3 · robust z-score · cosine distance · "
+st.sidebar.info(f"**LLM:** `{LLM}` (fast steps) · `{LLM_R}` (reasoning agents) · Ollama, local\n\n**Models:** Drain3 · robust z-score · cosine distance · "
                 "IsolationForest · LightGBM (HDFS/BGL) · SHAP")
 if st.sidebar.button("Reload data"):
     st.cache_data.clear()
@@ -99,9 +101,9 @@ COMPONENTS = pd.DataFrame([
     ["Log Analysis agent", "agent (LLM + tools)", LLM, "candidate anomalies", "chooses what to open; confirm / downgrade / escalate + reason", "tool budget 14 calls, 180 s"],
     ["Critic agent", "agent", "rules check", "proposals + tool facts", "accept / reject, send back (≤2 rounds); drift check", "—"],
     ["Code gate", "code", "validator", "all agent text", "pass, or rules text if a number is not in the facts", "LLM never produces a number"],
-    ["Correlation agent (M3)", "agent (LLM + tools)", LLM, "incident timeline (no future data)", "which event pairs to test; event chain", "Critic: cause first, Granger p<0.01, lift≥1.5; 1 retry"],
-    ["Prediction agent (M3)", "agent (LLM + tools)", LLM, "risk tool + accepted links", "watch list + escalate?", "Critic: watch ⊂ links/incident; escalation must match risk"],
-    ["Advisor agent (M3)", "agent (LLM + RAG)", LLM, "incident + chain + risk", "runbook searches, chosen actions", "BM25 abstains; actions ⊂ runbooks; past rejections withheld"],
+    ["Correlation agent (M3)", "agent (LLM + tools)", LLM_R, "incident timeline (no future data)", "which event pairs to test; event chain", "Critic: cause first, Granger p<0.01, lift≥1.5; 1 retry"],
+    ["Prediction agent (M3)", "agent (LLM + tools)", LLM_R, "risk tool + accepted links", "watch list + escalate?", "Critic: watch ⊂ links/incident; escalation must match risk"],
+    ["Advisor agent (M3)", "agent (LLM + RAG)", LLM_R, "incident + chain + risk", "runbook searches, chosen actions", "BM25 abstains; actions ⊂ runbooks; past rejections withheld"],
     ["Human approval (M3)", "human (LangGraph interrupt)", "operator", "proposed actions", "approve / reject + note", "nothing executes; append-only decision log"],
 ], columns=["Component", "Type", "LLM / model", "What goes in", "What comes out", "Guardrail"])
 
@@ -636,7 +638,7 @@ elif page.startswith("6"):
     a->tl->ca->ll->c1->pa; c1->ca [label="reasons, 1 retry", style=dashed]; rk->pa; pa->c2->r; r->aa [label="escalate / High"]; r->w [label="else"];
     aa->rb->aa; mem->aa; aa->c3->h->log; log->mem [style=dashed, label="recalled next time"]; }"""
     st.graphviz_chart(INC_FLOW, use_container_width=True)
-    tab_run, tab_eval = st.tabs(["Run an incident", "How well does it work? (measured)"])
+    tab_run, tab_chat, tab_eval = st.tabs(["Run an incident", "Ask LogPulse (chat agent)", "How well does it work? (measured)"])
     with tab_run:
         from logpulse.agents.incident import resume_incident, start_incident
         from logpulse.xai.causal import next_appearance
@@ -651,7 +653,7 @@ elif page.startswith("6"):
         pool = pool.head(60)
         labels = {r.anomaly_id: f"{r.anomaly_id} · {r.start} · {r.severity} · {str(r.reason)[:80]}" for r in pool.itertuples()}
         aid = c2.selectbox("Incident (High anomalies from the test period)", list(labels), format_func=labels.get)
-        use_llm = c3.checkbox("LLM agents", value=LLM != "none (rules path)", help="Off = every agent uses its rules path")
+        use_llm = c3.checkbox("LLM agents", value=LLM != "none (rules path)", help=f"{LLM_R}. Off = every agent uses its rules path")
         if st.button("▶ Run incident response", type="primary"):
             with st.spinner("Agents working (LLM steps take ~5 s each; rules path ~2 s)..."):
                 tid, stt, waiting = start_incident(ds, aid, use_llm=use_llm)
@@ -740,6 +742,35 @@ elif page.startswith("6"):
         if dpath.exists():
             with st.expander("Decision log (append-only; the Advisor recalls it for similar incidents)"):
                 st.dataframe(pd.read_json(dpath, lines=True), hide_index=True, use_container_width=True)
+    with tab_chat:
+        from logpulse.agents.chat import ask
+        st.caption(f"The agent ({LLM_R}) chooses which read-only tools to call (up to 3) for your question; the Critic "
+                   "refuses calls with unseen anomaly ids; every number in the answer must come from the tool results, "
+                   "otherwise the answer is rebuilt from them.")
+        ex = st.columns(3)
+        for k, q in enumerate(["Which system is most at risk right now?", "What should I do about the SSH attacks?",
+                               "What is going on in BGL?"]):
+            if ex[k].button(q, key=f"ex{k}"):
+                st.session_state["chat_q"] = q
+        q = st.chat_input("Ask about the six systems") or st.session_state.pop("chat_q", None)
+        hist = st.session_state.setdefault("chat", [])
+        if q:
+            with st.spinner("Agent choosing tools..."):
+                hist.append(ask(q, use_llm=LLM != "none (rules path)"))
+        for r in reversed(hist[-5:]):
+            with st.chat_message("user"):
+                st.write(r["question"])
+            with st.chat_message("assistant"):
+                st.write(r["answer"])
+                st.caption(f"Evidence: {', '.join(r['evidence_ids']) or '-'} · tools chosen by {r['tools_chosen_by']} · "
+                           f"answer by {r['answer_by']} (gate: {r['gate']}) · {r['seconds']} s")
+                with st.expander("Tool calls and results"):
+                    for c, o in zip(r["calls"], r["observations"]):
+                        st.markdown(f"**{c['tool']}**({c['dataset']}, {c['arg']!r}) chosen by {c['by']}")
+                        st.json(o["result"], expanded=False)
+                    if r.get("critic_refused"):
+                        st.warning("Critic refused: " + "; ".join(r["critic_refused"]))
+                    st.markdown(f"**From the tools (rules summary):** {r['facts_summary']}")
     with tab_eval:
         ev = _json(config.ARTIFACTS_DIR / "incident_eval.json")
         if ev:

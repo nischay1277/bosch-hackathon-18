@@ -8,8 +8,17 @@ from logpulse.common import config  # noqa: F401  (loads .env)
 LLM_TIMEOUT_S = 60      # local models (Ollama) need longer on the first call while they load
 
 
-def get_llm():
-    model = os.environ.get("LLM_MODEL", "").strip()
+def _model_for(role: str) -> str:
+    """Model routing: 'reasoning' agents (multi-step tool use) may use a bigger model (LLM_MODEL_REASONING);
+    everything else, and reasoning too when that variable is empty, uses LLM_MODEL."""
+    base = os.environ.get("LLM_MODEL", "").strip()
+    if role == "reasoning" and base:
+        return os.environ.get("LLM_MODEL_REASONING", "").strip() or base
+    return base
+
+
+def get_llm(role: str = "fast"):
+    model = _model_for(role)
     if not model:
         return None
     try:
@@ -26,5 +35,5 @@ def get_llm():
         return None
 
 
-def model_name() -> str:
-    return os.environ.get("LLM_MODEL", "").strip() or "none (rules path)"
+def model_name(role: str = "fast") -> str:
+    return _model_for(role) or "none (rules path)"
