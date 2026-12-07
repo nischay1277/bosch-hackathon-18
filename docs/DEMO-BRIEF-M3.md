@@ -11,27 +11,36 @@ runbooks and proposes actions, and a **human approves** every one. A **Critic** 
 tool results, and the LLM never produces a number. We measured where agents help and where they don't: where the
 agent hurt (lowering alert severity), we took that power away."
 
-## 2. Demo script (dashboard page 6 · Incident response)
+## 2. Demo script (about 4 minutes, simple view: "Technical detail" off)
 
-1. **System** `openssh`, incident `A-bd751967d5c3e51c` (High, 2000-12-12 03:25). Keep **LLM agents** ticked. Click **Run**.
-   About 30 s with qwen2.5:7b (rules path about 2 s if Ollama is down: untick the box).
-2. **"What each agent did"**: open the Correlation agent step. Show which pairs it chose, then the Critic step:
-   how many links it kept and why it rejected the others (time order, p-value, lift). Say: "the agent chooses the
-   hypotheses; a statistical test decides; the Critic enforces the rule."
-3. **Event chain**: solid arrows = accepted "A precedes and predicts B" (lag, lift). Dashed = rejected. "Not proof of cause."
-4. **Prediction**: risk band (OpenSSH: *unsupervised, not validated*; switch to BGL to show a validated one).
-   Show the watch list. Click **Reveal what happened next**: the agents never saw logs after the incident, and the
-   table shows whether each watched event really came, beside its base rate.
-5. **Advisor**: summary + actions with confidence (computed by code), runbook, matched signals, evidence IDs.
-   **Reject** one action with a note ("shared NAT, blocks customers"). Approve another. **Submit**.
-6. **Run the same incident again**: the rejected action is now **withheld**, with your note shown. "It learns from the
-   operator without retraining: the feedback memory is an append-only decision log."
-7. **Ask LogPulse** tab: "Which system is most at risk right now?" Open "Tool calls" to show which tools the agent
-   chose, the Critic's refusals, and the gate result.
-8. **How well does it work?** tab: rules vs LLM table, and the BGL risk predictor (PR-AUC vs base rate, onsets
-   warned, lead time).
+The dashboard opens in a simple view written for a business reader. Keep it that way for the story; switch
+**Technical detail** on (top right) only when a technical judge asks "how?".
 
-Backup if the LLM is slow: untick **LLM agents**. Every step runs on its rules path, and the page says "rules".
+1. **Overview**: read the headline sentence ("2 of 6 systems need attention ..."). Point at the cards: each system's
+   status is a word, and each card says how its forecast was measured (tested on real incidents, or an estimate).
+   Click **Investigate an alert**.
+2. **Investigate an alert**: system *OpenSSH · login server*, alert *12 Dec 2000, 04:25 · 602 error messages, far
+   more than usual* (preselected). Click **Investigate this alert**. About a minute with qwen2.5:7b; the status box
+   shows each agent finishing, and the Checker's verdicts.
+3. The progress row shows the three agents done and **Your turn**. Read the four boxes: **What happened** (which
+   messages, how many vs expected) → **How it unfolded** (e.g. "Failed Login Attempt came first; Authentication Failure
+   followed about 1 min later, 3.95× more often than chance") → **What to expect next** → **What we recommend**.
+4. Click **Check this forecast against what really happened**: "the agents never saw this part of the log".
+5. **Reject** "Block the top offending source IPs" with the note "shared NAT, would block customers". **Approve**
+   "Disable password login". Click **Send my decisions**.
+6. Click **Investigate this alert** again: the rejected action is now under "Not suggested again", with your note.
+   "It learns from the operator without retraining: the feedback memory is an append-only decision log."
+7. For a technical judge: switch **Technical detail** on. The same screen now shows the agent graph, every step's
+   input and output, the Granger + lift tests, what the Critic rejected and why, and the evidence ids.
+8. **Ask LogPulse**: "Someone keeps guessing passwords on our servers. How do we stop it?" The agent picks the
+   tools from plain business words (fixed rules miss most of these: see the eval tab).
+9. **Investigate an alert → How well does it work?**: the BGL forecast tiles, "Did the agents' forecasts come
+   true?", "Does the assistant pick the right check?".
+10. Optional: **Autopilot (on call)** → **Start autopilot**: LogPulse decides by itself which alerts to investigate,
+    groups repeats, and fills the approval inbox. Optional: **How it works** (Technical detail on) → MCP server table.
+
+Backup if the LLM is slow: Technical detail on, untick **LLM agents**. Every step runs on its rules path in about
+2 s, and the page says "rules".
 
 ## 3. Numbers to quote (all measured; say "synthetic" / "not validated" where it says so)
 
@@ -39,7 +48,7 @@ Backup if the LLM is slow: untick **LLM agents**. Every step runs on its rules p
 |---|---|---|
 | BGL risk, next 60 min | PR-AUC 0.21 vs base 0.137; 34 of 123 alert onsets warned, median lead 50 min | chronological test split, model chosen on validation |
 | Agent triage downgrades | removed 2 of 15 real anomalies to drop 1 of 45 false alarms → **disabled** (human review) | 60 BGL test alerts with real labels |
-| Incident graph | see page 6 → "How well does it work?" (`artifacts/incident_eval_*.json`) | 6 High test incidents per system, rules vs LLM |
+| Incident graph | see Investigate an alert → "How well does it work?" (`artifacts/incident_eval_*.json`) | 6 High test incidents per system, rules vs LLM |
 
 ## 4. Likely judge questions
 

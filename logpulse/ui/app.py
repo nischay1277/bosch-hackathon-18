@@ -1071,7 +1071,7 @@ elif page.startswith("8"):
                    "refuses calls with unseen anomaly ids; every number in the answer must come from the tool results, "
                    "otherwise the answer is rebuilt from them.")
     ex = st.columns(3)
-    for k, q in enumerate(["Which system is most at risk right now?", "What should I do about the SSH attacks?",
+    for k, q in enumerate(["Which system is most at risk right now?", "Someone keeps guessing passwords on our servers. How do we stop it?",
                            "Investigate A-bd751967d5c3e51c"]):
         if ex[k].button(q, key=f"ex{k}"):
             st.session_state["chat_q"] = q
@@ -1085,9 +1085,13 @@ elif page.startswith("8"):
             st.write(r["question"])
         with st.chat_message("assistant"):
             st.write(r["answer"])
-            st.caption(f"Evidence: {', '.join(r['evidence_ids']) or '-'} · tools chosen by {r['tools_chosen_by']} · "
-                       f"answer by {r['answer_by']} (gate: {r['gate']}) · {r['seconds']} s")
-            with st.expander("Tool calls and results"):
+            if TECH:
+                st.caption(f"Evidence: {', '.join(r['evidence_ids']) or '-'} · tools chosen by {r['tools_chosen_by']} "
+                           f"({r.get('tools_via', 'in-process')}) · answer by {r['answer_by']} (gate: {r['gate']}) · {r['seconds']} s")
+            else:
+                st.caption(f"Answered from {len(r['calls'])} check(s) on the logs in {r['seconds']:.0f} s. "
+                           + ("Every number was checked against them." if r["gate"] == "passed" else "Written from the check results."))
+            with st.expander("Which checks it ran and what they returned"):
                 for c, o in zip(r["calls"], r["observations"]):
                     st.markdown(f"**{c['tool']}**({c['dataset']}, {c['arg']!r}) chosen by {c['by']}")
                     st.json(o["result"], expanded=False)
