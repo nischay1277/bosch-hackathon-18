@@ -132,6 +132,11 @@ if page.startswith("1"):
             elif ev:
                 st.metric("Detection rate (SYNTHETIC injection)", ev.get("mean_detection_rate"),
                           f"false positives {ev.get('false_positive_rate')}", delta_color="off")
+            if d != "hdfs":
+                from logpulse.detect.predict import risk_now
+                rk = risk_now(d)
+                if rk.get("available"):
+                    st.caption(f"Risk now: **{rk['band']}** · {rk['kind']}")
             tri = (an.get("investigation") or {}).get("triage", [])
             st.caption(f"Agent investigated {len(tri)} anomalies (by {(an.get('investigation') or {}).get('by', '-')}) · "
                        f"critic rounds {an.get('rounds', '-')} · gate {'✅' if an.get('gate', {}).get('passed') else '—'}")
