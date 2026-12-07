@@ -33,9 +33,11 @@ class DetectorChoice(BaseModel):
     reason: str
 
 
-def choose_detectors(dataset: str, drop: list[str]) -> tuple[list[str], str, str]:
+def choose_detectors(dataset: str, drop: list[str], ask_llm: bool = False) -> tuple[list[str], str, str]:
     allowed = [d for d in default_detectors(dataset) if d not in drop]
-    llm = get_llm()
+    # Which detectors run is a fixed rule (D1-D3 + D5 always, LightGBM on labelled data, minus what the Critic
+    # dropped for drift). An LLM choice here was always overruled by the plan check, so code decides.
+    llm = get_llm() if ask_llm else None
     if llm is not None:
         try:
             prof = T.load_profile(dataset)
@@ -50,7 +52,7 @@ def choose_detectors(dataset: str, drop: list[str]) -> tuple[list[str], str, str
                     choice.reason + (f" (plan check added {added})" if added else ""))
         except Exception as e:  # timeout / bad output -> rules
             return allowed, "rules", f"LLM failed ({str(e)[:80]}); default set"
-    return allowed, "rules", "default set: D1-D3 always, D5 always, LightGBM only for labelled data" + (
+    return allowed, "code", "fixed rule: D1-D3 always, D5 always, LightGBM only for labelled data" + (
         f"; dropped {drop} after the critic's review" if drop else "")
 
 

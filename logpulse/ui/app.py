@@ -479,8 +479,11 @@ else:
     for k in rounds or [1]:
         d = decs[decs["round"] == k].iloc[0] if len(decs) else {}
         dets = ", ".join(d.get("detectors") or []) if len(decs) else "?"
-        path.append((f"Log Analysis agent · round {k}", f"decided by {d.get('decided_by', '?') if len(decs) else '?'}",
-                     f"chose detectors: {dets}", "#c6dbef"))
+        by_k = d.get("decided_by", "?") if len(decs) else "?"
+        if by_k in ("code", "rules"):              # a fixed rule, not an agent decision
+            path.append((f"Detector plan · round {k}", "code (fixed rule)", f"detectors: {dets}", "#fdd0a2"))
+        else:
+            path.append((f"Log Analysis agent · round {k}", f"decided by {by_k}", f"chose detectors: {dets}", "#c6dbef"))
         last = k == (rounds[-1] if rounds else 1)
         path.append(("Detectors (ML)", "frozen thresholds",
                      (f"ANOMALIES: {int(sev.sum())} flagged · High {int(sev.get('High', 0))} · Medium "

@@ -35,6 +35,10 @@ def test_critic_rejects_unsupported_verdicts():
     assert check_proposal(_cmp(), "escalate")[0] is False           # nothing to escalate on
     assert check_proposal(_cmp(), "downgrade")[0] is True
     assert check_proposal(_cmp(err=5), "confirm")[0] is True
+    usual = {**_cmp(err=40), "expected_error_lines": 38.0}             # errors at the usual training level
+    assert check_proposal(usual, "downgrade")[0] is True
+    spike = {**_cmp(err=400), "expected_error_lines": 38.0}            # 10x the usual errors
+    assert check_proposal(spike, "downgrade")[0] is False
 
 
 def test_severity_moves_one_step_and_stays_in_range():
@@ -53,10 +57,12 @@ def test_plan_check_adds_back_required_detectors(monkeypatch):
             return SimpleNamespace(detectors=["D2"], reason="only D2")
     monkeypatch.setattr(la, "get_llm", lambda: FakeLLM())
     monkeypatch.setattr(la.T, "load_profile", lambda ds: {})
-    dets, by, why = la.choose_detectors("bgl", drop=[])
+    dets, by, why = la.choose_detectors("bgl", drop=[], ask_llm=True)
     assert by == "llm" and {"D1", "D2", "D3", "D5", "LGBM"} <= set(dets) and "plan check added" in why
     dets, _, _ = la.choose_detectors("openssh", drop=["D5"])     # the Critic's drop is respected
     assert "D5" not in dets and {"D1", "D2", "D3"} <= set(dets)
+    dets, by, _ = la.choose_detectors("bgl", drop=[])              # default: code decides, no LLM
+    assert by == "code" and {"D1", "D2", "D3", "D5", "LGBM"} <= set(dets)
 
 
 def test_hosts_and_ips_are_masked():

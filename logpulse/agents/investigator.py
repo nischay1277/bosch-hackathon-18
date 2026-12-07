@@ -78,6 +78,19 @@ def list_candidates(dataset: str, limit: int = 12) -> list[dict]:
     return out
 
 
+def _train_error_share(dataset: str) -> float:
+    units = _ctx(dataset)[0]
+    tr = units["split"].eq("train")
+    return float(units.loc[tr, "n_error"].sum() / max(units.loc[tr, "n_lines"].sum(), 1))
+
+
+def errors_unusual(cmp: dict) -> bool:
+    """Are the error lines above their usual level? Without a baseline (live demo) any error line counts."""
+    if "expected_error_lines" not in cmp:
+        return cmp["error_lines"] > 0
+    return cmp["error_lines"] > 3 * (cmp["expected_error_lines"] + 1) or cmp.get("z_error", 0) > cmp.get("spike_limit", 99)
+
+
 def compare_to_baseline(dataset: str, anomaly_id: str) -> dict:
     """The unit vs the training baseline: volume, errors, new event types, event types far above/below expected."""
     units, counts, tpl, share, fitted, _ = _ctx(dataset)
@@ -97,7 +110,9 @@ def compare_to_baseline(dataset: str, anomaly_id: str) -> dict:
     above.sort(key=lambda d: d["count"] / (d["expected"] + 1), reverse=True)
     below.sort(key=lambda d: d["expected"], reverse=True)
     res = {"anomaly_id": anomaly_id, "severity": a["severity"], "detectors": list(a["detectors"]),
-           "lines": int(n), "error_lines": int(u["n_error"]), "new_event_types": int(u["n_new_templates"]),
+           "lines": int(n), "error_lines": int(u["n_error"]),
+           "expected_error_lines": round(_train_error_share(dataset) * n, 1),   # errors at the usual training level
+           "new_event_types": int(u["n_new_templates"]),
            "above_expected": above[:3], "below_expected": below[:3]}
     if "D3" in fitted:
         z = fitted["D3"].z(pd.DataFrame({"n_error": [u["n_error"]], "n_lines": [n]})).iloc[0]
@@ -130,7 +145,7 @@ def get_explanation(dataset: str, anomaly_id: str) -> dict:
 
 # ---------------- decision rules (shared by the rules path and the Critic) ----------------
 def rule_verdict(cmp: dict) -> tuple[str, str]:
-    if cmp["error_lines"] == 0 and cmp["new_event_types"] == 0 and len(cmp["above_expected"]) == 1 \
+    if not errors_unusual(cmp) and cmp["new_event_types"] == 0 and len(cmp["above_expected"]) == 1 \
             and not cmp["below_expected"]:
         e = cmp["above_expected"][0]
         return "downgrade", (f"benign repetition: only '{e['event']}' is high ({e['count']} vs {e['expected']} "
@@ -153,8 +168,10 @@ def rule_verdict(cmp: dict) -> tuple[str, str]:
 
 def check_proposal(cmp: dict, verdict: str) -> tuple[bool, str]:
     """Critic: is the proposed verdict supported by the tool facts?"""
-    if verdict == "downgrade" and (cmp["error_lines"] > 0 or cmp["new_event_types"] > 0):
-        return False, f"cannot downgrade: {cmp['error_lines']} error lines, {cmp['new_event_types']} new event types"
+    if verdict == "downgrade" and (errors_unusual(cmp) or cmp["new_event_types"] > 0):
+        exp = f" (about {cmp['expected_error_lines']} expected)" if "expected_error_lines" in cmp else ""
+        return False, (f"cannot downgrade: {cmp['error_lines']} error lines{exp}, "
+                       f"{cmp['new_event_types']} new event types")
     if verdict == "escalate" and cmp["error_lines"] == 0 and cmp["new_event_types"] == 0 and not cmp["below_expected"]:
         return False, "cannot escalate: no error lines, no new event types, nothing missing"
     return True, "supported by the baseline comparison"

@@ -41,8 +41,14 @@ def check_plan(plan: dict, requested: list[str]) -> list[str]:
     return problems
 
 
-def make_plan(requested: list[str] | None = None, log=print) -> dict:
+def make_plan(requested: list[str] | None = None, log=print, ask_llm: bool = False) -> dict:
+    """The batch pipeline is a fixed procedure (every dataset, a known unit type), so by default code makes the plan:
+    an LLM here only reordered a list and was overruled by the checks. Agent decisions are kept for steps whose next
+    move depends on what was just found (investigation, linking, advice). ask_llm=True keeps the old LLM path."""
     base = default_plan(requested)
+    if not ask_llm:
+        log(f"orchestrator: fixed pipeline plan (code) {base['datasets']}")
+        return {**base, "made_by": "code", "reason": "fixed procedure: every dataset, its known unit type"}
     llm = get_llm()
     if llm is None:
         log(f"orchestrator: no LLM key -> default plan {base['datasets']}")
