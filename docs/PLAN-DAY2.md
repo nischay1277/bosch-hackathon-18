@@ -74,7 +74,8 @@ Agent count for the slide: Orchestrator, Parser, Log Analysis, Critic (Day 1) + 
 ---
 
 ## E. Order and cut list
-Tonight: **B1 → B2 → B4 → B5 → B6 → B3** (B3 is the open-ended one, so last), then start 3.1–3.2.
+Tonight: **B1 → B2 → B4 → B5 → B6 → B3** (B3 is the open-ended one, so last), then the cheap section H items
+(pytest → evaluation ledger → evidence-ID lookup → judge inject → Responsible AI note, ~2.5 h), then start 3.1–3.2.
 Day 2 morning: 3.3–3.6. Midday: 4.1–4.5. Afternoon: 5 (freeze code 2 h before the demo). 4.6 MCP only if 5 is safe.
 **Cut first:** MCP server → HDFS early-session prediction → human-approval UI polish → B3 Windows tuning.
 **Never cut:** BGL prediction with lead time · event chain on BGL + OpenSSH · Advisor answers with evidence IDs · evaluator.
@@ -92,3 +93,36 @@ One person merges to `main`; every track runs `python -m logpulse.cli run --data
 - One Ollama process serves every call → don't run two full pipelines at once (slows both).
 - 16 GB RAM: BGL kNN and HDFS (11M lines) are the heavy steps; run them one at a time.
 - Time: Milestone 3 + 4 ≈ 15 h of work. Without a split, use the cut list.
+
+---
+
+## H. Ideas checked against the 16-repo analysis (`D:\bosch-prep\hackathon-kit\REPO-ANALYSIS.md`)
+Designed from our problem statement first. Those repos solved *other* statements (chaos, on-call, supply chain:
+agents that change running systems); ours analyses logs and recommends, nothing executes. Taken only where it is
+better for us.
+
+**Adopt**
+| Idea (from the analysis) | Why it is better for us | Where | Est. |
+|---|---|---|---|
+| Honest evaluation ledger: per case, what the agent said, right or wrong, why | We already store `true_label` / `verdict_correct` for every HDFS/BGL triage verdict but never show it. "Agent triage accuracy" is the measurable answer to "how good are your agents?", and the analysis says honesty is scored | UI page 2 + §9 | 45 min |
+| Judges resolve an evidence ID live | Our findings cite evidence IDs; a "paste an evidence ID → raw lines" box proves they are real in one click | UI page 4 | 20 min |
+| Someone else injects (the "hidden test" was the biggest checkpoint item, 30 pts, at one event) | Our 10-log page already takes any pasted lines. Add "inject into these lines" (error burst / new event / volume) so a judge breaks normal lines and watches the agents react | UI page 3 | 45 min |
+| Confidence capped by evidence: final = min(model, evidence) | For Day 2 the LLM never sets confidence: Prediction risk = calibrated probability from validation; Advisor confidence = min(runbook match strength, prediction confidence). Same rule as "the LLM never produces a number" | 3.5, 4.3 | in those steps |
+| Abstain when unsure | Advisor and Correlation say "not enough evidence" instead of guessing (BM25 withhold, no significant lag test → no link) | 3.3, 4.2 | in those steps |
+| Predict, then reveal | Prediction demo replays the BGL test timeline: risk rises → reveal the labelled burst → lead time. Stronger than a metrics table | 3.6 | in 3.6 |
+| Append-only decision log for approvals | Approve/reject of each recommended action is recorded with time and reason; rejection changes nothing. Cheap audit trail | 4.4 | in 4.4 |
+| Pytest for the safety rules | Gate (numbers + claims), Critic `check_proposal`, plan check, masking: small tests are cheap proof and stop regressions tonight | `tests/` | 30 min |
+| Responsible AI & Security note (a scored deliverable at other events) | One page: where the LLM is used, how hallucinations are blocked, what needs approval, how data stays local (Ollama, masking, 127.0.0.1) | `docs/RESPONSIBLE-AI.md` | 20 min |
+| Event-day craft: feature freeze ~15:00, three timed rehearsals, ≤3-min backup video, submit 30 min early, declare AI assistants on the team form | Sourced from teams who went through the same format | section E | — |
+
+**Already in our design (the analysis confirms it):** LangGraph + SQLite checkpointer, `interrupt` approval, pydantic
+outputs, deterministic scoring in code, evidence IDs, rules fallback without a model, UI bound to 127.0.0.1, local LLM
+(other teams lost runs to free-tier quotas of ~20 requests/day; Ollama has none).
+
+**Reject (and why)**
+| Idea | Why not for us |
+|---|---|
+| Separate FastAPI action API, kill switch, rollback | Nothing executes in our system: actions are recommendations waiting for approval. An action API adds attack surface and code to explain with no benefit; the MCP server already gives one shared tool layer |
+| Docker / OTel / Prometheus stack | Our input is historical log archives, not a running app |
+| React front end | Streamlit already works; rewriting the UI overnight risks the demo |
+| Bosch-relevant target app (hawkBit / KUKSA) | Our datasets are fixed by the problem statement (LogHub); no target to swap |
