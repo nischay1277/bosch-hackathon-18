@@ -95,7 +95,7 @@ Allowed kinds: `literal`, `timestamp` (strptime format), `level`, `component`, `
 |---|---|---|
 | Lines split into header + message | ≥ 99% | the locked threshold |
 | Timestamps that parse with the given format | ≥ 99% of split lines | a wrong format would break every time window |
-| Distinct components | more than 1 and fewer than 5% of lines | a cut inside the message makes "components" unique per line |
+| Distinct components | fewer than 5% of lines (OpenSSH has only `sshd`, so no lower bound) | a cut inside the message makes "components" unique per line |
 | Non-empty message | ≥ 99% | a cut too far right swallows the message |
 | Time going backwards | reported, not a fail | Windows jumps back late in the file; we report it |
 

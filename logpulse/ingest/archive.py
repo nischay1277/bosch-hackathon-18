@@ -38,6 +38,34 @@ class LineReader:
         except TRUNCATION_ERRORS:
             self.truncated = True
 
+    def count(self) -> int:
+        """Fast line count (bytes only, no decoding). Respects max_lines; stops cleanly at truncation."""
+        n = 0
+        try:
+            for _ in self._raw_lines():
+                n += 1
+                if self.max_lines and n >= self.max_lines:
+                    break
+        except TRUNCATION_ERRORS:
+            self.truncated = True
+        return n
+
+    def fetch(self, line_nos: set[int]) -> dict[int, str]:
+        """Raw text of specific line numbers (evidence), in one forward pass; decodes only those lines."""
+        want, out = set(line_nos), {}
+        if not want:
+            return out
+        last = max(want)
+        try:
+            for n, raw in enumerate(self._raw_lines(), start=1):
+                if n in want:
+                    out[n] = raw.decode("utf-8", errors="replace").rstrip("\r\n").lstrip("﻿")
+                if n >= last:
+                    break
+        except TRUNCATION_ERRORS:
+            self.truncated = True
+        return out
+
     def _raw_lines(self) -> Iterator[bytes]:
         path = self.source.path
         if path.suffix == ".zip":
