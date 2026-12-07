@@ -76,7 +76,7 @@ def main(n: int, datasets: list[str]):
     load_dotenv(config.REPO_ROOT / ".env")
     from logpulse.agents.incident import start_incident
     from logpulse.agents.llm import model_name
-    out = {"model": model_name(), "n_per_dataset": n, "datasets": {}}
+    out = {"model": model_name("reasoning"), "n_per_dataset": n, "datasets": {}}
     for ds in datasets:
         res = {"rules": [], "llm": []}
         for aid in pick(ds, n):
@@ -90,7 +90,8 @@ def main(n: int, datasets: list[str]):
         out["datasets"][ds] = {mode: summarise(r) for mode, r in res.items() if r}
         out["datasets"][ds]["runs"] = res
         print(ds, json.dumps({k: v for k, v in out["datasets"][ds].items() if k != "runs"}), flush=True)
-    (config.ARTIFACTS_DIR / "incident_eval.json").write_text(json.dumps(out, indent=2, default=str))
+    slug = out["model"].replace("ollama:", "").replace(":", "-").replace("/", "-")
+    (config.ARTIFACTS_DIR / f"incident_eval_{slug}.json").write_text(json.dumps(out, indent=2, default=str))
     return out
 
 

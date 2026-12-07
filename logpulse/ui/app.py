@@ -772,8 +772,8 @@ elif page.startswith("6"):
                         st.warning("Critic refused: " + "; ".join(r["critic_refused"]))
                     st.markdown(f"**From the tools (rules summary):** {r['facts_summary']}")
     with tab_eval:
-        ev = _json(config.ARTIFACTS_DIR / "incident_eval.json")
-        if ev:
+        for evp in sorted(config.ARTIFACTS_DIR.glob("incident_eval_*.json")):
+            ev = _json(evp)
             st.markdown(f"**Incident graph on {ev['n_per_dataset']} High test-period incidents per system** "
                         f"(model `{ev['model']}`), rules path vs LLM agents. Watch-list hit rate = share of watched "
                         "events that really appeared in the window after the incident; base rate = how often they "

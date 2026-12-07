@@ -54,6 +54,11 @@ class Hypotheses(BaseModel):
     pairs: list[Pair] = Field(description="at most 4 pairs to test")
 
 
+class Choice(BaseModel):
+    pair_ids: list[str] = Field(description="at most 4 pair ids from the list, e.g. P2")
+    why: str = Field(description="one short sentence")
+
+
 class WatchItem(BaseModel):
     event_id: str
     within_min: int = Field(description="minutes after the incident, 5 to 60")
@@ -148,6 +153,22 @@ def _rule_pairs(ev, tried):
     return [p[:3] for p in pairs[:MAX_TESTS_PER_ROUND]]
 
 
+def _candidate_pairs(ev, k=12):
+    """Code lists the pairs that are valid at all (both in this incident, cause seen first); the agent chooses."""
+    def unusual(e):
+        return e["during"] / ((e["expected_during"] or 0) + 1)
+    order = sorted(ev, key=lambda e: _ts(e["first_seen"]))
+    out = []
+    for i, a in enumerate(order):
+        for b in order[i + 1:]:
+            gap = (_ts(b["first_seen"]) - _ts(a["first_seen"])).total_seconds()
+            if gap > 0:
+                out.append({"cause": a["event_id"], "effect": b["event_id"], "cause_name": a["name"], "effect_name": b["name"],
+                            "seconds_apart": round(gap, 1), "unusual": round(unusual(a) + unusual(b), 1)})
+    out.sort(key=lambda x: -x["unusual"])
+    return [{"pair_id": f"P{n}", **x} for n, x in enumerate(out[:k], 1)]
+
+
 def n_correlation(s: State) -> dict:
     ds, tl = s["dataset"], s["timeline"]
     ev = tl["events"]
@@ -155,19 +176,22 @@ def n_correlation(s: State) -> dict:
     llm = _llm(s)
     t0 = time.perf_counter()
     tried, tests, accepted, rejected, rounds, feedback = set(), [], [], [], [], ""
-    view = [{k: e[k] for k in ("event_id", "name", "category", "new_type", "first_seen", "before", "during",
-                               "expected_during")} for e in ev]
+    cands = _candidate_pairs(ev)
+    by_id = {c["pair_id"]: c for c in cands}
     for rnd in (1, 2):
         pairs, by, err = None, "rules", None
         if llm is not None:
-            h, err = _ask(llm, Hypotheses,
-                          "You are the Correlation agent for a log incident. Pick up to 4 pairs of event types to test "
-                          "for 'cause appears first and predicts effect'. Use event_id values exactly as given. "
-                          "Prefer pairs where the cause appears earlier and the effect is unusual during the incident "
-                          f"(during much higher than expected_during).\nIncident: {tl['anomaly']['reason'][:300]}\n"
-                          f"Event types (time order): {json.dumps(view)}\nAlready tested: {sorted(tried)}{feedback}")
-            if h is not None and h.pairs:
-                pairs, by = [(p.cause.strip().upper(), p.effect.strip().upper(), p.why) for p in h.pairs], "llm"
+            open_c = [c for c in cands if (c["cause"], c["effect"]) not in tried]
+            h, err = (None, "no untested pairs left") if not open_c else _ask(
+                llm, Choice,
+                "You are the Correlation agent for a log incident. Choose up to 4 pairs to test for 'cause appears "
+                "first and predicts effect'. Pick pairs that would explain the incident: an unusual or error event "
+                "leading to another (higher 'unusual' = further above its normal level).\n"
+                f"Incident: {tl['anomaly']['reason'][:300]}\nPairs: {json.dumps(open_c)}{feedback}")
+            if h is not None and h.pair_ids:
+                pick = [by_id[x.strip().upper()] for x in h.pair_ids if x.strip().upper() in by_id]
+                if pick:
+                    pairs, by = [(c["cause"], c["effect"], h.why) for c in pick], "llm"
         if pairs is None:
             pairs = _rule_pairs(ev, tried)
         pairs = [p for p in pairs if (p[0], p[1]) not in tried][:MAX_TESTS_PER_ROUND]
