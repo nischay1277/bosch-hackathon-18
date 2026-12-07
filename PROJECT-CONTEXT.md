@@ -10,7 +10,7 @@ Bosch BGSW AI Hackathon, VIT Chennai (Mon 7 – Tue 8 Dec 2026). Problem slides:
 | Field | Value |
 |---|---|
 | Problem statement | LogPulse – Predictive Incident Intelligence (§2) |
-| Target data | **TBD – Bosch "provided log dataset (application + infrastructure)"; path not yet received** |
+| Target data | **Given by Bosch:** LogHub (`github.com/logpai/loghub`) and AIT anomaly-detection-log-datasets (`github.com/ait-aecid/anomaly-detection-log-datasets`). Which subsets we demo: **TBD (proposal in §12)** |
 | Team + lanes | TBD (§7) |
 | Works end-to-end (verified live) | nothing yet |
 | Works but simulated / mocked (say so in the demo) | none yet |
@@ -18,7 +18,7 @@ Bosch BGSW AI Hackathon, VIT Chennai (Mon 7 – Tue 8 Dec 2026). Problem slides:
 | Repo | https://github.com/nischay1277/bosch-hackathon-18 (local: `D:\bosch\logpulse`, branch `main`) |
 
 ## 1. One-line pitch
-LogPulse turns raw application + infrastructure logs into evidence-backed early warnings: every anomaly it raises links back to the exact log lines and metric windows that triggered it.
+LogPulse turns raw application + infrastructure logs into evidence-backed early warnings: every anomaly it raises links back to the exact log lines, templates and time windows that triggered it, and its accuracy is measured against the datasets' own labels.
 
 ## 2. Problem statement and judging criteria (transcribed from the slides)
 **Problem statement:**
@@ -26,6 +26,7 @@ LogPulse turns raw application + infrastructure logs into evidence-backed early 
 
 **Explanation (slide):** applications generate massive logs (events, errors, performance signals); engineers usually investigate only after an issue; hard to find patterns and relationships across services. Build an AI system that understands log patterns, detects anomalies, correlates events, predicts failures and recommends preventive actions.
 **Solution flow (slide):** 1 Understand logs → 2 Detect anomalies → 3 Correlate events → 4 Predict failures → 5 Recommend actions.
+**Datasets (given verbally by Bosch, 7 Dec):** LogHub and the AIT anomaly-detection-log-datasets repo (§12).
 
 **Day 1 – "Build the System's Eyes"** (explore logs, understand behaviour, detect early signals)
 1. Ingest & explore: load the provided dataset (application + infrastructure); explore formats/schema (JSON, text, structured); understand sources, services, time range.
@@ -54,108 +55,128 @@ LogPulse turns raw application + infrastructure logs into evidence-backed early 
 ## 3. Requirements → how we meet them (Day 1)
 | # | Requirement | How we meet it | Owner | Status |
 |---|---|---|---|---|
-| R1 | Ingest + explore app & infra logs | Ingest step: format sniffing (JSON / key=value / regex text / CSV), dataset profile (lines, sources, services, time range, levels) | TBD | Not started |
-| R2 | Parse & structure | Drain3 template mining + field extraction → one `events` table in Parquet, queried with DuckDB | TBD | Not started |
-| R3 | Key events & baseline metrics | Per service × time window: volume, error rate, warn rate, top templates, latency/CPU/mem if present | TBD | Not started |
-| R4 | Detect early anomalies (threshold / statistical / ML) | 3 detectors, each explainable: (a) robust z-score spike on rates, (b) novel/rare template, (c) IsolationForest on window template-count vectors | TBD | Not started |
-| R5 | Evidence for every signal | Every anomaly gets an ID and evidence IDs → raw log line ranges + metric window vs baseline, resolvable in the UI | TBD | Not started |
-| R6 | Log Analysis Agent (Milestone 2) | LangGraph agent over these tools; LLM writes the summary only from computed facts; validator rejects unknown numbers/IDs; rules fallback | TBD | Not started |
-| R7 | Summarise insights for Day 2 | `findings.json` (top anomalies, affected services, early signals) + dashboard panel | TBD | Not started |
+| R1 | Ingest + explore app & infra logs | One **dataset adapter** per dataset (header layout, grouping key, label file). Profile: lines, time span, components/nodes, levels, templates, label ratio | TBD | Not started |
+| R2 | Parse & structure (no hand-written per-message rules) | Header: `dateutil` + level vocabulary. Message: **Drain3** learned templates. LLM names each template once (category, variables), checked by code. Stored in SQLite | TBD | Not started |
+| R3 | Key events & baseline metrics | Per time window and per session: volume, error/warn rate, template counts, new templates, inter-arrival time, per-category counts (memory/disk/network/hardware…) | TBD | Not started |
+| R4 | Detect early anomalies (threshold / statistical / ML) | 5 detectors (§4), vote, severity; evaluated against dataset labels | TBD | Not started |
+| R5 | Evidence for every signal | Anomaly → evidence IDs → raw log lines (file + line), template, window vs baseline; resolvable in the UI | TBD | Not started |
+| R6 | Log Analysis Agent (Milestone 2) | LangGraph agent with the detectors as tools; LLM writes the summary from computed facts only; validator; rules fallback | TBD | Not started |
+| R7 | Summarise insights for Day 2 | `findings.json` + dashboard panel: top anomalies, affected components, early signals, lead time where measurable | TBD | Not started |
 
 ## 4. Architecture
 Solid arrows = Day 1. Dotted arrows = Day 2 (later).
 ```mermaid
 flowchart TD
-  RAW["Raw logs - app and infra"] --> ING["Ingest and Parse Agent - format sniff, Drain3 templates"]
-  ING --> DB[("SQLite - events, windows, templates")]
-  DB --> MET["Metrics - volume, error rate, latency per service per window"]
-  MET --> ANA["Log Analysis Agent - spike, novelty, IsolationForest, vote, evidence IDs"]
+  SRC["LogHub and AIT datasets - HDFS, BGL, OpenStack, Hadoop"] --> ADP["Dataset adapter - header layout, grouping key, labels"]
+  ADP --> ING["Agent 1 Ingest and Parse - Drain3 templates, LLM names each template once"]
+  ING --> DB[("SQLite - events, templates, sessions, windows, evidence")]
+  DB --> FEAT["Features - per session and per time window"]
+  FEAT --> ANA["Agent 2 Log Analysis - 5 detectors, vote, severity, evidence IDs"]
+  ANA --> EVAL["Evaluator - precision, recall, F1 against dataset labels"]
   ANA --> SUM["Insight summary - LLM sees computed facts only"]
   SUM --> VAL{"Validator - do all numbers and IDs exist in the facts?"}
   VAL -->|pass| UI["Dashboard"]
   VAL -->|fail| RULES["Rules summary - no LLM"]
   RULES --> UI
-  DB -.-> COR["Day 2 - Correlation Agent - cross-service timeline"]
+  EVAL --> UI
+  DB -.-> COR["Agent 3 Correlation - Day 2"]
   ANA -.-> COR
-  COR -.-> PRE["Day 2 - Prediction Agent - risk H M L, time to failure"]
-  PRE -.-> ADV["Day 2 - Advisor Agent - NL questions, actions need human approval"]
+  COR -.-> PRE["Agent 4 Prediction - Day 2"]
+  PRE -.-> ADV["Agent 5 Advisor - Day 2"]
   ADV -.-> VAL
 ```
 
 **Plain-text version (shows in any viewer):**
 ```text
 DAY 1 - EYES
-  Raw logs (app + infra)
+  LogHub / AIT datasets (HDFS, BGL, OpenStack, Hadoop)
      |
-     v
-  [Agent 1] Ingest & Parse ......... detect format, Drain3 templates, extract fields
+  Dataset adapter ................. header layout, grouping key (session or time window), label file
      |
-     v
-  [SQLite] events / windows / templates
+  [Agent 1] Ingest & Parse ........ dateutil + level words for the header, Drain3 templates for the message,
+     |                              LLM names each template once (category, variables), code checks it
+  [SQLite] events / templates / sessions / windows / evidence
      |
-     v
-  Metrics .......................... volume, error rate, latency per service per window
+  Features ........................ per session: event sequence + counts; per window: rates, new templates, categories
      |
-     v
-  [Agent 2] Log Analysis ........... 3 detectors (spike, novelty, IsolationForest) -> vote -> evidence IDs
+  [Agent 2] Log Analysis .......... 5 detectors -> vote -> severity -> evidence IDs
+     |----> Evaluator ............. precision / recall / F1 vs dataset labels (this is our proof)
      |
-     v
-  Insight summary (LLM, facts only)
-     |
-     v
-  Validator: every number + ID must exist in the facts
-     |-- pass --> Dashboard
-     '-- fail --> Rules summary (no LLM) --> Dashboard
+  Insight summary (LLM, facts only) -> Validator -> pass: Dashboard | fail: rules summary -> Dashboard
 
 DAY 2 - BRAIN & ADVISOR (later)
-  SQLite + anomalies --> [Agent 3] Correlation (cross-service timeline)
-                     --> [Agent 4] Prediction (risk H/M/L, time to failure)
-                     --> [Agent 5] Advisor (NL Q&A, actions need human approval) --> Validator
+  [Agent 3] Correlation (components, nodes, time) -> [Agent 4] Prediction (failure in next window, H/M/L)
+  -> [Agent 5] Advisor (NL Q&A, runbook retrieval, actions need human approval) -> Validator
 ```
+
+**Two ways to group logs (the adapter decides):**
+| Grouping | Datasets | What a "unit" is | Label granularity |
+|---|---|---|---|
+| By session ID | HDFS (block ID), Hadoop (application ID), OpenStack (instance ID) | one block / job / VM lifecycle | per session |
+| By time window | BGL (node + time), Linux, Apache, OpenSSH | one window, e.g. 5 min per node | per line (BGL) → window is anomalous if any line is |
+
+**Detectors in the Log Analysis Agent:**
+| # | Detector | Fires when | Works on | Day 1 |
+|---|---|---|---|---|
+| D1 | New event type | a template never seen in the normal baseline appears | sessions + windows | Must |
+| D2 | Count-vector distance | a session's/window's template-count vector is far from every normal one (idf-weighted) | sessions + windows | Must |
+| D3 | Rate spike | robust z-score (median/MAD) of error, warn or per-category counts > threshold | time windows | Must |
+| D4 | Sequence length / n-gram | unusual length or unseen event pair (2-gram) | sessions | Should |
+| D5 | IsolationForest | window/session feature vector is an outlier | sessions + windows | Should |
+D1, D2 and D4 follow the simple techniques evaluated in the AIT repo (we re-implement them; the repo is GPL-3.0, so we don't copy its code). Votes: ≥2 detectors or an ERROR/FATAL spike → High; 1 detector → Medium/Low by level.
+
+**"Resource usage" without metrics:** these datasets have no CPU/memory/latency columns. The LLM labels each template once with a category (memory, disk, network, hardware, auth, app-error, lifecycle, other), so we can count and spike-detect "memory-related events per window". Labelled in the UI as derived from logs.
 
 **Components (Day 1):**
 | Component | Responsibility | Tech | Why this choice |
 |---|---|---|---|
-| Ingest & Parse | Load files, detect format, extract fields, mine templates | Python, Drain3, pandas | Drain3 is the standard online log-template miner; templates make logs countable and explainable |
-| Store | Structured events + window aggregates | **SQLite (default)**; DuckDB + Parquet only if the dataset is too big | SQLite: stdlib, team knows it, same file as the LangGraph checkpointer. DuckDB is columnar and faster for big GROUP BY time-window queries. Decide on dataset size |
-| Metrics | Baselines per service/window | DuckDB SQL / pandas | Deterministic numbers the LLM is never allowed to invent |
-| Detectors | Spike (median/MAD z-score), novelty (first-seen/rare template at WARN+), pattern (IsolationForest) | numpy, scikit-learn | Covers the slide's "threshold / statistical / ML"; each fires with a stated reason |
-| Log Analysis Agent | Orchestrates tools, ranks anomalies, writes findings | LangGraph (proposed, TBD) | Stretch goal names it; checkpointer + interrupt reused on Day 2 |
-| Validator | Rejects any number/ID in LLM output not present in the facts JSON; falls back to rules text | Python | Grounding enforced in code, not in the prompt |
-| UI | Overview, timeline, anomaly table, evidence drawer, findings | **TBD** (Streamlit + Plotly proposed) | Fastest Python dashboard |
+| Dataset adapters | Per-dataset header layout, grouping key, label loader | Python | New logs (e.g. a hidden test) need only a new adapter, not new code paths |
+| Parser | Header fields + Drain3 templates + template naming | `dateutil`, Drain3, LLM (once per template) | Learns templates instead of hand-written rules; AIT/LogHub ground-truth templates are used only to **measure** our parser |
+| Store | Events, templates, sessions, windows, anomalies, evidence | **SQLite (default)**; DuckDB only if a full dataset is too slow | Stdlib, team knows it, same file as the LangGraph checkpointer |
+| Detectors | D1–D5 above | numpy, pandas, scikit-learn | Simple, explainable, and directly comparable with the AIT baselines |
+| Evaluator | Precision / recall / F1 per detector and for the vote | Python | Real numbers for §8; honest comparison |
+| Log Analysis Agent | Runs detector tools, ranks anomalies, writes findings | LangGraph | Stretch goal names it; checkpointer + interrupt reused on Day 2 |
+| Validator | Rejects any number/ID in LLM text that is not in the facts JSON | Python | Grounding enforced in code, not in the prompt |
+| UI | Overview, timeline, anomaly table, evidence drawer, evaluation panel | **TBD** (Streamlit + Plotly proposed) | Fastest Python dashboard |
 
 **Data contract (draft):**
-- `events` row: `event_id, ts, source (app|infra), service, host, level, template_id, template, params, error_code, latency_ms?, cpu?, mem?, raw, file, line_no`
-- `anomaly`: `anomaly_id, service, window_start, window_end, detectors[], score, severity (H/M/L), reason, evidence_ids[]`
-- `evidence`: `evidence_id, kind (log_lines|metric_window|template), ref (file+line range or SQL), summary`
-- `findings.json`: `{dataset_profile, top_anomalies[], early_signals[], affected_services[], generated_by (llm|rules)}`
+- `events`: `event_id, dataset, ts, component, node, session_id, level, template_id, params, raw, file, line_no, label`
+- `templates`: `template_id, dataset, text, count, first_seen, category, var_names, named_by (llm|rules)`
+- `anomaly`: `anomaly_id, dataset, unit (session|window), unit_id, window_start, window_end, detectors[], score, severity (H/M/L), reason, evidence_ids[]`
+- `evidence`: `evidence_id, kind (log_lines|template|window_stats), ref (file + line range, or SQL), summary`
+- `findings.json`: `{dataset_profile, top_anomalies[], early_signals[], affected_components[], evaluation{}, generated_by (llm|rules)}`
 
 ## 5. Design decisions, including what we borrowed
 | Decision | Borrowed or our own | Why it's the better choice here |
 |---|---|---|
-| Evidence IDs on every claim, re-fetchable live in the UI | Borrowed (incident-zero / earlier BGSW teams; own `oncall-agent` schemas.py) | Mentors resolved evidence IDs live at earlier events; directly answers "early signals with evidence" |
-| "Model proposes, code decides": LLM never computes numbers; validator checks every number/ID | Own (TenantGuard gateway, oncall-agent `policy.py` claim checks) | Stops hallucinated metrics in the summary |
-| Rules fallback that works with no LLM | Borrowed (earlier teams lost runs to free-tier quotas) | Demo survives quota/Wi-Fi loss |
-| Three independent detectors with a vote instead of one model | Own | Each signal has a human-readable reason; agreement raises confidence |
-| Confidence capped by evidence (`min(model, evidence)`) | Borrowed (earlier BGSW teams) | Avoids "confidently wrong" outputs seen at the on-call event |
-| Honest evaluation ledger (precision/recall vs dataset labels, or vs injected faults, labelled as such) | Borrowed (earlier teams) + own (Incident Atlas eval) | Honesty is scored; gives real numbers for §8 |
-| Bind UI to 127.0.0.1 | Borrowed (a team found their dashboard open on venue Wi-Fi) | Safety, zero cost |
-| Day 2 Advisor: BM25 retrieval over runbooks, withhold answer on weak evidence | Own (Incident Atlas) | Already built and evaluated pattern |
-| Day 2 actions behind LangGraph `interrupt` human approval | Own (`D:\bosch-prep\oncall-agent`) | Recommends restarts/scale-ups without executing them unapproved |
+| Use the datasets' labels to measure every detector (precision/recall/F1) | Own | Most teams will only show charts; we show how often we're right |
+| Re-implement the AIT repo's simple detectors (new events, count vectors, sequence length, n-grams) as tools | Borrowed idea (Landauer et al., FSE 2024) | Their review found simple techniques are strong on these datasets; explainable; published numbers to compare against |
+| Drain3 for templates; LogHub/AIT ground-truth templates only as an answer key | Own | No hand-written rules, works on unseen logs, and parser accuracy becomes measurable |
+| LLM names each template once (category, variables), validated by code | Own | "Understands logs" at the cost of a few hundred calls, not millions; enables resource-category signals without metrics |
+| Dataset adapters + two grouping modes (session / time window) | Own (mirrors AIT `--time_window` option) | Same pipeline for HDFS-style and BGL-style logs; robust to a hidden test set |
+| Evidence IDs on every claim, re-fetchable live in the UI | Borrowed (earlier BGSW teams; own `oncall-agent` schemas.py) | Mentors resolved evidence IDs live at earlier events |
+| "Model proposes, code decides": LLM never computes numbers; validator checks every number/ID | Own (TenantGuard, oncall-agent `policy.py`) | Stops hallucinated metrics |
+| Rules fallback with no LLM | Borrowed (earlier teams lost runs to free-tier quotas) | Demo survives quota/Wi-Fi loss |
+| Chronological split in addition to the AIT random split | Own | A real system only knows the past; shows whether results hold over time |
+| Confidence capped by evidence (`min(model, evidence)`) | Borrowed (earlier BGSW teams) | Avoids confidently wrong outputs |
+| Bind UI to 127.0.0.1 | Borrowed | Safety on venue Wi-Fi |
+| Day 2 Advisor: BM25 over runbooks, withhold answer on weak evidence | Own (Incident Atlas) | Already built and evaluated pattern |
+| Day 2 actions behind LangGraph `interrupt` human approval | Own (`D:\bosch-prep\oncall-agent`) | Proposals only; nothing runs unapproved |
 
 ## 6. Responsible AI & security
-- **Where AI is used / not used:** LLM only writes summaries/explanations (Day 1) and answers questions (Day 2). Parsing, metrics, detection and scoring are deterministic code.
-- **How hallucinations are controlled:** LLM sees only a facts JSON; output schema requires evidence IDs; validator rejects unknown numbers/IDs and falls back to the rules summary.
+- **Where AI is used / not used:** LLM names templates (once each), writes summaries (Day 1) and answers questions (Day 2). Parsing, metrics, detection, scoring and evaluation are deterministic code.
+- **How hallucinations are controlled:** LLM sees only a facts JSON; output schema requires evidence IDs; validator rejects unknown numbers/IDs and falls back to the rules summary; template names are checked (variable count, category from a fixed list).
 - **Which actions need human approval:** Day 2 recommended actions (restart, scale, clear queue) are proposals only; nothing executes without approval.
 - **Safety controls:** read-only on the dataset; UI on 127.0.0.1; every LLM call has a timeout + fallback.
-- **Secrets and data handling:** API keys in `.env` (gitignored); logs may contain IPs/user IDs → mask in UI/LLM prompts (TBD).
-- **Known limitations:** TBD after first run.
+- **Secrets and data handling:** API keys in `.env` (gitignored); raw datasets stay out of git (`data/raw/`); LogHub logs are not anonymised (IPs, hostnames) → mask before sending text to a hosted LLM.
+- **Licences:** LogHub data is for research/academic use; AIT repo code is GPL-3.0, so we cite it and re-implement instead of copying.
+- **Known limitations:** no CPU/memory/latency metrics in these datasets (resource signals are derived from log categories); datasets come from different systems and years, so cross-dataset correlation is not meaningful (correlation is within a dataset: OpenStack components, BGL nodes/racks, HDFS datanodes).
 
 ## 7. Team plan
 | Lane | Owner | AI tool (declared on team form) | Folder |
 |---|---|---|---|
-| L1 Ingest & parse | TBD | TBD | `logpulse/ingest/` |
-| L2 Metrics & detectors | TBD | TBD | `logpulse/detect/` |
+| L1 Adapters & parser | TBD | TBD | `logpulse/ingest/` |
+| L2 Features & detectors | TBD | TBD | `logpulse/detect/` |
 | L3 Agent + LLM + validator | Nischay (proposed) | Claude Code | `logpulse/agents/` |
 | L4 Dashboard | TBD | TBD | `logpulse/ui/` |
 | L5 Evaluation, docs, pitch | TBD | TBD | `docs/`, this file |
@@ -163,17 +184,17 @@ DAY 2 - BRAIN & ADVISOR (later)
 **Timeline (Mon; mentor times TBD – confirm):**
 | By | Checkpoint |
 |---|---|
-| 12:45 | Stack chosen, repo + venv up, dataset located |
-| 13:45 | **Risk spike done:** provided dataset parsed by Drain3 → Parquet; profile numbers (Milestone 1) |
-| 15:30 | Metrics + spike/novelty detectors + evidence IDs working end to end (ugly UI ok) |
-| 16:30 | Dashboard demo path works; LLM summary + validator; eval numbers into §8; update this file |
+| 13:30 | Datasets downloaded; LogHub 2k samples parsed by Drain3; parser accuracy vs LogHub templates |
+| 14:30 | **Milestone 1:** full demo datasets in SQLite; profile numbers |
+| 15:45 | D1–D3 + evidence IDs + evaluator working end to end (ugly UI ok) |
+| 16:30 | Dashboard demo path; LLM summary + validator; numbers into §8; update this file |
 | ~17:00 | Milestone submission (assumed from earlier event) → 2-min pitch ready |
 
-**Must (Day 1 demo path):** ingest+parse provided data; per-service window metrics; spike + novelty detectors; evidence IDs; dashboard (overview, timeline, anomaly table, evidence drawer); rules-based findings.
-**Should:** IsolationForest detector; LLM summary with validator; precision/recall vs labels; masking of IPs/IDs.
+**Must (Day 1 demo path):** adapters for 2 datasets; Drain3 parsing; SQLite store; D1–D3; evidence IDs; evaluator; dashboard (overview, timeline, anomaly table, evidence drawer, evaluation); rules-based findings.
+**Should:** D4–D5; LLM template naming; LLM summary + validator; masking; chronological split.
 **Cut today:** correlation, prediction, advisor chat, Docker, auth, live streaming ingestion.
 
-**Riskiest piece:** the provided dataset's shape (formats, whether it has service names, metrics, incident labels). Spike: parse it in ≤1 h. Fallback: LogHub samples (§12) + synthetic incidents.
+**Riskiest piece:** size of full datasets on a 16 GB laptop (HDFS_v1 is 11.2M lines). Spike: load BGL and HDFS in chunks into SQLite and time it. Fallback: AIT pre-processed samples / LogHub 2k samples / a time-bounded slice.
 
 ## 8. Measured results (ONLY real numbers)
 | Metric | Value | How measured |
@@ -181,26 +202,35 @@ DAY 2 - BRAIN & ADVISOR (later)
 | | | |
 
 ## 9. Decisions log (append: time, decision, why)
-- 12:35 Mon – Agents: decide only after Bosch's dataset + instructions arrive. Store: SQLite is acceptable (familiar, stdlib, also the LangGraph checkpointer); DuckDB only if the dataset is large enough that SQLite aggregations get slow. Decide when we see the dataset size. CrewAI not planned (LangGraph gives explicit flow, interrupts, checkpointing).
-- 12:25 Mon – Repo = nischay1277/bosch-hackathon-18 (created by Nischay). Open choices awaiting Nischay: dataset path, UI stack, LLM provider, which agents to build (defaults proposed: Streamlit + Plotly; hosted LLM + Ollama + rules fallback; 2 agents on Day 1).
+- 12:40 Mon – Bosch gave datasets: LogHub + AIT anomaly-detection-log-datasets. Architecture reworked around them: dataset adapters, session/window grouping, 5 detectors (3 from the AIT review), label-based evaluation, LLM template naming. Parser = Drain3; ground-truth templates used only to measure it.
+- 12:35 Mon – Agents: decide only after Bosch's dataset + instructions arrive. Store: SQLite default; DuckDB only if a dataset is too big. CrewAI not planned (LangGraph gives explicit flow, interrupts, checkpointing).
+- 12:25 Mon – Repo = nischay1277/bosch-hackathon-18 (created by Nischay). Open choices: UI stack, LLM provider, which agents to build.
 - 12:15 Mon – Problem = LogPulse. Day 1 scope = Eyes only. Grounded-by-evidence design borrowed from earlier BGSW on-call teams and own oncall-agent / Incident Atlas / TenantGuard.
 
 ## 10. Demo script (≤90 s, Day 1 checkpoint)
-1. Dataset overview: lines, sources, services, time range, parse rate, number of templates.
-2. Timeline: volume and error rate per service; anomaly markers.
-3. Click the top anomaly → which detectors fired, score, reason; evidence drawer shows the raw log lines and the metric window vs baseline.
-4. Early signals panel: novel/rare warnings that appeared before the error burst (lead time in minutes, if timestamps allow).
-5. Findings: 3–5 bullet insights, each with evidence IDs; click an ID → raw lines. Toggle "no LLM" → same facts from rules.
-6. (If labels exist) precision / recall vs the dataset's labels from §8.
+1. Dataset picker (e.g. BGL = infrastructure, HDFS = application): lines, time span, components/nodes, levels, number of templates, parser accuracy vs ground truth.
+2. Timeline: volume, error rate and per-category counts per window; anomaly markers.
+3. Click the top anomaly → which detectors fired, score, reason; evidence drawer shows the raw log lines and the window vs baseline.
+4. Early signals: anomalies flagged before a labelled failure burst, with lead time (BGL).
+5. Findings: 3–5 insights, each with evidence IDs; click an ID → raw lines. Toggle "no LLM" → same facts from rules.
+6. Evaluation panel: precision / recall / F1 per detector and for the vote, from §8.
 
 ## 12. Datasets
-1. **Primary: Bosch's provided dataset** (slide says "application + infrastructure"). Path TBD.
-2. **Fallbacks (verify links before downloading; downloads need Nischay's OK):**
-   - **LogHub** (`github.com/logpai/loghub`): 2k-line labelled samples of 16 systems for dev; full sets on Zenodo. **HDFS_v1** (block-level anomaly labels, app logs), **BGL** (per-line alert labels, infrastructure/hardware), **OpenStack**. Good for parsing + detection + precision/recall.
-   - **Multi-source distributed-system data** (Nedelkoski/Bogatinovski et al., OpenStack testbed, Zenodo): logs + metrics + traces with injected faults. Good for Day 2 correlation.
-   - **RCAEval** benchmark (microservice systems such as Online Boutique / Sock Shop / Train Ticket): metrics + logs + traces with root-cause labels. Good for Day 2 RCA.
-   - **Synthetic incidents** we generate (e.g. DB pool exhaustion → latency → 5xx across services) with known fault times; label as synthetic.
-3. **Gaps to check in any dataset:** single-system LogHub logs have no service field across services, no CPU/memory/latency metrics and no incident timestamps, so they can't show cross-service correlation or lead time on their own.
+**Given by Bosch:** LogHub (`github.com/logpai/loghub`, files on Zenodo record 3227177) and AIT `ait-aecid/anomaly-detection-log-datasets` (parsing, sampling and simple-detector scripts for HDFS, BGL, OpenStack, Hadoop, Thunderbird, ADFA, AWSCTD; small pre-processed samples in the repo).
+
+**LogHub labelled datasets (from the LogHub README):**
+| Dataset | Type | Time span | Lines | Raw size | Labels | Use for us |
+|---|---|---|---|---|---|---|
+| HDFS_v1 | Application (distributed file system) | 38.7 h | 11,175,629 | 1.47 GiB | per block (session) | Day 1 app demo; session detectors |
+| BGL | Infrastructure (Blue Gene/L supercomputer) | 214.7 days | 4,747,963 | 708.76 MiB | per line | Day 1 infra demo; time windows; Day 2 prediction + lead time |
+| OpenStack | Cloud infrastructure (nova components) | N.A. | 207,820 | 58.61 MiB | per instance | Day 2 cross-component correlation |
+| Hadoop | Application (MapReduce jobs) | N.A. | 394,308 | 48.61 MiB | per job, fault types (LogHub issue #56 notes label caveats) | Day 2 root-cause categories |
+| Thunderbird | Infrastructure (supercomputer) | 244 days | 211,212,192 | 29.60 GiB | per line | Too big for the laptop; skip |
+Unlabelled but useful for exploration: Linux, Apache, OpenSSH, Zookeeper, Spark (LogHub 2k samples).
+
+**Reference numbers (the AIT repo's own, NOT ours):** on HDFS (Xu version, their 1% training split), their count-vector clustering with idf reached F1 ≈ 0.958, new-event detection F1 ≈ 0.527, 2-gram F1 ≈ 0.854. We compare against these only on the same split and say so.
+
+**Gaps (tell judges honestly):** no CPU/memory/latency metrics; no service-version/environment/dependency fields (Day 2 enrichment will use a small hand-written topology file per dataset, labelled as our assumption); datasets are from different systems, so "application + infrastructure" correlation happens inside one dataset, not across them.
 
 ---
 
