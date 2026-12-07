@@ -28,6 +28,12 @@ GV_LEGEND = "Teal = agents (decide) · white = tools and ML models (compute) · 
 BAND_MD = {"Incident now": ":red[**Incident now**]", "High": ":red[**High**]", "Medium": ":orange[**Medium**]",
            "Low": ":green[**Low**]"}
 BAND_CLS = {"Incident now": "w-bad", "High": "w-bad", "Medium": "w-warn", "Low": "w-good"}
+# Plain words for a business reader (simple view). Technical names stay in the technical view.
+NAME = {"bgl": ("BGL", "supercomputer"), "hdfs": ("HDFS", "storage cluster"), "openssh": ("OpenSSH", "login server"),
+        "proxifier": ("Proxifier", "network proxy"), "healthapp": ("HealthApp", "health app backend"),
+        "windows": ("Windows", "Windows servers")}
+PLAIN_BAND = {"Incident now": "Incident now", "High": "High risk", "Medium": "Some risk", "Low": "Normal", "n/a": "No forecast"}
+BAND_CLS.update({"n/a": "muted"})
 KIND_MD = {"agent": ":blue[**agent**]", "tool": ":gray[**tool**]", "gate": ":green[**gate**]", "human": ":orange[**human**]"}
 
 CSS = f"""
@@ -84,6 +90,19 @@ h1 {{ letter-spacing:-0.01em; }}
 .w-good {{ color:var(--ilai); font-weight:650; }} .w-live {{ color:var(--mayil); font-weight:650; }}
 .muted {{ color:var(--muted); }} .small {{ font-size:12.5px; color:var(--muted); }}
 .empty {{ display:flex; gap:14px; align-items:center; color:var(--muted); font-size:14px; padding:8px 0; }}
+.headline {{ font-size:26px; font-weight:700; line-height:1.25; letter-spacing:-0.01em; margin:8px 0 2px 0; color:var(--mai); }}
+.headline-sub {{ color:var(--muted); font-size:15px; }}
+.cards {{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }}
+@media (max-width:900px) {{ .cards {{ grid-template-columns:repeat(2,minmax(0,1fr)); }} }}
+.card {{ background:var(--maavu); border-radius:12px; padding:14px 16px; display:flex; flex-direction:column; gap:3px; }}
+.card .name {{ font-weight:700; font-size:16px; }} .card .what {{ color:var(--muted); font-size:13px; }}
+.card .state {{ font-size:20px; margin-top:6px; }} .card .line {{ font-size:14px; }} .card .how {{ font-size:12.5px; color:var(--muted); }}
+.stepper {{ display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; }}
+@media (max-width:760px) {{ .stepper {{ grid-template-columns:minmax(0,1fr); }} }}
+.step {{ background:var(--maavu); border-radius:10px; padding:10px 12px; font-size:13.5px; line-height:1.35; }}
+.step b {{ display:block; font-size:12px; font-weight:650; color:var(--muted); margin-bottom:2px; }}
+.step.done b {{ color:var(--ilai); }} .step.you {{ background:var(--mamb-tint); }} .step.you b {{ color:var(--mamb-ink); }}
+.plain {{ font-size:15px; line-height:1.55; }} .plain ul {{ margin:4px 0 0 0; padding-left:20px; }} .plain li {{ margin:3px 0; }}
 code {{ color:var(--mai) !important; background:var(--tint) !important; }}
 @media (prefers-reduced-motion: reduce) {{ * {{ transition:none !important; animation:none !important; }} }}
 </style>
@@ -126,3 +145,44 @@ def _kolam() -> str:
 
 def empty(text: str) -> None:
     st.html(f'<div class="empty">{_kolam()}<span>{esc(text)}</span></div>')
+
+
+def plain_band_html(band: str) -> str:
+    return f'<span class="{BAND_CLS.get(band, "muted")}">{esc(PLAIN_BAND.get(band, band))}</span>'
+
+
+def measured_plain(kind: str | None) -> str:
+    k = str(kind or "")
+    if "NOT validated" in k:
+        return "Estimate: no past incidents to test it on"
+    if "supervised" in k:
+        return "Forecast tested on real past incidents"
+    return "No time-based forecast for this system"
+
+
+def plain_reason(reason: str) -> str:
+    """Detector reason in plain words, e.g. 'D3: 602 error lines (z=3.5)' -> '602 error lines, far more than usual'."""
+    import re
+    out = []
+    for part in str(reason).split(";"):
+        part = part.strip()
+        if part.startswith("D1:") and (m := re.search(r"(\d+) new event type", part)):
+            out.append(f"{m.group(1)} kinds of message never seen before")
+        elif part.startswith("D3:"):
+            m = re.search(r"(\d+) error lines", part)
+            n = re.search(r"(\d+) lines \(", part)
+            if m and int(m.group(1)) > 0:
+                out.append(f"{m.group(1)} error messages, far more than usual")
+            elif n:
+                out.append(f"{n.group(1)} messages, far more than usual")
+        elif part.startswith("D2:"):
+            out.append("an unusual mix of messages")
+        elif part.startswith("D5:"):
+            out.append("an unusual pattern")
+        elif part.startswith("LGBM:"):
+            out.append("looks like past incidents")
+    seen = []
+    for x in out:
+        if x not in seen:
+            seen.append(x)
+    return ", ".join(seen[:2]) or str(reason)[:60]

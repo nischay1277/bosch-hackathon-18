@@ -44,7 +44,7 @@ What did not work is reported too: per-midplane prediction, precursor events and
 ```powershell
 .venv\Scripts\streamlit run logpulse/ui/app.py --server.address 127.0.0.1
 ```
-Run it from the repo root so `.streamlit/config.toml` (theme, font) loads. Tabs: Overview (risk per system, recent agent activity) → Incident response → On-call replay → Ask LogPulse (chat) → Anomalies → Systems → Try 10 logs → How it works → Agent trace. The look follows the team's OpenPath "Pulli" design system (flat fills, status as words: red High, amber Medium, green Low; Geist font, OFL licence in `logpulse/ui/static/`). Evaluations:
+Run it from the repo root so `.streamlit/config.toml` (theme, font) loads. It opens in a **simple view** for non-technical readers: Overview (one-line headline, a card per system, recent agent activity) → Investigate an alert (the agents' result as a plain story: what happened, how it unfolded, what to expect, what we recommend, approve/reject) → Autopilot (on call) → Ask LogPulse → How it works. The **Technical detail** switch (top right) adds model names, tests, evidence ids, graphs and the Anomalies, Systems, Try 10 logs and Agent trace tabs. The look follows the team's OpenPath "Pulli" design system (flat fills, status as words: red High, amber Medium, green Low; Geist font, OFL licence in `logpulse/ui/static/`). Evaluations:
 ```powershell
 .venv\Scripts\python -m logpulse.eval.incident_eval --n 6
 ```

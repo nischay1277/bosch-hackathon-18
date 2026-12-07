@@ -65,8 +65,9 @@ def load(ds: str, name: str) -> pd.DataFrame:
 
 datasets = [d for d in config.DATASETS if (config.processed_dir(d) / "units.parquet").exists()]
 # Top bar and tabs (OpenPath teacher layout). The code below keys each page by its number.
-NAV = {"Overview": "0", "Incident response": "6", "On-call replay": "7", "Ask LogPulse": "8", "Anomalies": "4",
-       "Systems": "2", "Try 10 logs": "3", "How it works": "1", "Agent trace": "5"}
+NAV = {"Overview": "0", "Investigate an alert": "6", "Autopilot (on call)": "7", "Ask LogPulse": "8",
+       "How it works": "1", "Anomalies": "4", "Systems": "2", "Try 10 logs": "3", "Agent trace": "5"}
+TECH_ONLY = {"Anomalies", "Systems", "Try 10 logs", "Agent trace"}     # shown when "Technical detail" is on
 
 
 def _go(name: str) -> None:
@@ -75,19 +76,26 @@ def _go(name: str) -> None:
 
 with st.container(key="topbar"):
     from logpulse.agents.llm import ollama_up
-    h1, h2, h3 = st.columns([6, 4, 1.3], vertical_alignment="center")
+    h1, h2, h3 = st.columns([5.5, 4, 1.8], vertical_alignment="center")
     h1.html('<div class="lp-brand">LogPulse <span>for on-call engineers</span></div>'
-            f'<div class="lp-sub">{len(datasets)} log systems · agents decide, tools compute, code gates, a human approves</div>')
+            f'<div class="lp-sub">Watches {len(datasets)} log systems, spots trouble early and suggests what to do. A person approves every action.</div>')
+    TECH = h3.toggle("Technical detail", key="tech", help="Show model names, tests, raw evidence and the deeper pages")
     up = LLM != "none (rules path)" and ollama_up()
     short = lambda m: m.split(":", 1)[-1]  # noqa: E731
-    h2.html('<div class="lp-status">' + (f'<span class="dot"></span>Local LLM on: <b>{T.esc(short(LLM_R))}</b> reasoning · '
-                                         f'<b>{T.esc(short(LLM))}</b> fast' if up else
-                                         '<span class="dot off"></span>LLM off: every agent runs its rules path')
-            + f'<br>Updated {time.strftime("%H:%M:%S")}</div>')
-    if h3.button("Reload data", use_container_width=True):
+    if TECH:
+        status = (f'<span class="dot"></span>Local LLM on: <b>{T.esc(short(LLM_R))}</b> reasoning · <b>{T.esc(short(LLM))}</b> fast'
+                  if up else '<span class="dot off"></span>LLM off: every agent runs its rules path')
+    else:
+        status = ('<span class="dot"></span>AI agents on (running on this laptop)' if up
+                  else '<span class="dot off"></span>AI off: agents use their built-in rules')
+    h2.html(f'<div class="lp-status">{status}<br>Updated {time.strftime("%H:%M:%S")}</div>')
+    if TECH and h3.button("Reload data", use_container_width=True):
         st.cache_data.clear()
+    pages = [p for p in NAV if TECH or p not in TECH_ONLY]
+    if st.session_state.get("nav_page") not in pages:
+        st.session_state["nav_page"] = "Overview"
     with st.container(key="nav"):
-        choice = st.radio("Page", list(NAV), horizontal=True, label_visibility="collapsed", key="nav_page")
+        choice = st.radio("Page", pages, horizontal=True, label_visibility="collapsed", key="nav_page")
 page = NAV[choice] + " · " + choice
 
 FLOW = """digraph G { rankdir=TB; nodesep=0.3; ranksep=0.5; bgcolor="transparent"; node [shape=box, style="rounded,filled", color="#c3cfd1", fontcolor="#18212b", fontname=Helvetica, fontsize=11]; edge [color="#4f5d63", fontcolor="#4f5d63", fontsize=9];
@@ -151,81 +159,121 @@ def _measured(kind: str | None) -> str:
 if page.startswith("0"):
     ro = _risk_overview()
     rows = ro["systems"]
-    top = rows[0]
     decs = _jsonl(config.RUNS_DIR / "decisions.jsonl")
     runs = _jsonl(config.RUNS_DIR / "incident_threads.jsonl")
-    busy = sum(1 for r in rows if (r["vs_usual"] or 0) > 1.2)          # 20% above that system's usual day
-    n_lab = sum(config.DATASETS[d].labelled for d in datasets)
-    T.figs([(str(len(datasets)), f"log systems watched · {n_lab} with real labels", ""),
-            (f"{busy} of {len(rows)}", "systems with 20% more High anomalies than usual in their last day", "warn" if busy else "good"),
-            (top["system"].upper(), f"most at risk now · band {top['risk_band_now']}",
-             "bad" if top["risk_band_now"] in ("High", "Incident now") else "warn"),
-            (str(len(decs)), "actions approved or rejected by a human", "good" if decs else "")])
+    urgent = [r for r in rows if r["risk_band_now"] in ("Incident now", "High")]
+    busy = [r for r in rows if r not in urgent and (r["vs_usual"] or 0) > 1.2]   # 20% above that system's usual day
+    if urgent:
+        head = (f"{len(urgent)} of {len(rows)} systems need attention: "
+                + ", ".join(f"{T.NAME[r['system']][0]} ({T.PLAIN_BAND[r['risk_band_now']].lower()})" for r in urgent) + ".")
+    else:
+        head = f"All {len(rows)} systems look normal right now."
+    sub = (f"{len(busy)} more {'is' if len(busy) == 1 else 'are'} busier than usual: "
+           + ", ".join(T.NAME[r["system"]][0] for r in busy) + "." if busy else "No other system is busier than usual.")
+    st.html(f'<div class="headline">{T.esc(head)}</div><div class="headline-sub">{T.esc(sub)} '
+            "AI agents investigate every serious alert and suggest what to do. A person approves every action.</div>")
     b1, b2 = st.columns([1.3, 4], vertical_alignment="center")
-    b1.button("Open incident response", type="primary", use_container_width=True, on_click=_go, args=("Incident response",))
-    b2.caption("Pick a High anomaly. The Correlation, Prediction and Advisor agents investigate it, the Critic checks "
-               "each step, and every proposed action waits for your approval.")
-    left, right = st.columns(2)
-    with left.container(key="box_risk"):
-        st.markdown("#### Risk now, per system")
-        body = "".join(f"<tr><td><b>{T.esc(r['system'])}</b></td><td>{T.band_html(r['risk_band_now'])}</td>"
-                       f"<td class='num'>{r['high_anomalies_last_day_of_log']}</td><td class='num'>{r['high_per_day_usual']}</td>"
-                       f"<td class='small'>{T.esc(_measured(r['risk_kind']))}</td></tr>" for r in rows)
-        st.html("<table class='rows'><tr><th>System</th><th>Risk band</th><th>High, last day</th><th>Usual per day</th>"
-                "<th>How measured</th></tr>" + body + "</table>")
-        st.caption(ro["note"][0].upper() + ro["note"][1:] + ".")
-    with right.container(key="box_feed"):
-        st.markdown("#### Recent agent activity")
+    b1.button("Investigate an alert", type="primary", use_container_width=True, on_click=_go, args=("Investigate an alert",))
+    b2.caption("The agents explain what happened, what may happen next and what to do, in about a minute.")
+    cards = []
+    for r in rows:
+        name, what = T.NAME.get(r["system"], (r["system"], ""))
+        usual = r["high_per_day_usual"]
+        cards.append(f'<div class="card"><div class="name">{T.esc(name)}</div><div class="what">{T.esc(what)}</div>'
+                     f'<div class="state">{T.plain_band_html(r["risk_band_now"])}</div>'
+                     f'<div class="line">{r["high_anomalies_last_day_of_log"]:,} serious alerts in the last day '
+                     f'<span class="muted">({"usually " + format(usual, ",") + " a day" if usual >= 0.1 else "usually almost none"})</span></div>'
+                     f'<div class="how">{T.esc(T.measured_plain(r["risk_kind"]))}</div></div>')
+    st.html('<div class="cards">' + "".join(cards) + "</div>")
+    with st.container(key="box_feed"):
+        st.markdown("#### What the agents did recently")
         items = []
         for r in runs:
-            how = ("<span class='w-warn'>actions sent for approval</span>" if r.get("waiting")
-                   else "<span class='w-good'>finished, nothing to approve</span>")
-            items.append((r["at"], f"Incident team on <b>{T.esc(r['dataset'])}</b> {T.esc(r['anomaly_id'])} "
-                                   f"({T.esc(r.get('model', ''))}): {how}"))
+            nm = T.NAME.get(r["dataset"], (r["dataset"],))[0]
+            how = ("<span class='w-warn'>actions waiting for approval</span>" if r.get("waiting")
+                   else "<span class='w-good'>nothing needed</span>")
+            extra = f" · {T.esc(r['anomaly_id'])} · {T.esc(r.get('model', ''))}" if TECH else ""
+            items.append((r["at"], f"Investigated a serious alert on <b>{T.esc(nm)}</b>: {how}{extra}"))
         for d in decs:
-            cls = "w-good" if d["decision"] == "approve" else "w-bad"
-            items.append((d["at"], f"Human <span class='{cls}'>{T.esc(d['decision'])}d</span> {T.esc(d['action_id'])} "
-                                   f"on <b>{T.esc(d['dataset'])}</b>: {T.esc(str(d.get('action', ''))[:70])}"))
+            nm = T.NAME.get(d["dataset"], (d["dataset"],))[0]
+            cls, word = ("w-good", "approved") if d["decision"] == "approve" else ("w-bad", "rejected")
+            items.append((d["at"], f"A person <span class='{cls}'>{word}</span> “{T.esc(str(d.get('action', ''))[:70])}” "
+                                   f"on <b>{T.esc(nm)}</b>"))
         items.sort(key=lambda x: x[0], reverse=True)
         if items:
             st.html("<ul class='feed'>" + "".join(f"<li><time>{T.esc(a[5:16].replace('T', ' '))}</time><span>{t}</span></li>"
                                                   for a, t in items[:8]) + "</ul>")
         else:
-            T.empty("No incident runs yet. Open incident response to start one.")
-    st.markdown("#### Each system")
-    cols = st.columns(3)
-    for k, d in enumerate(datasets):
-        prof, ev = _json(config.processed_dir(d) / "profile.json"), _json(config.artifacts_dir(d) / "evaluation.json")
-        an = _json(config.processed_dir(d) / "analysis.json")
-        with cols[k % 3].container(key=f"box_sys_{d}"):
-            st.markdown(f"**{d.upper()}** · " + ("real labels" if config.DATASETS[d].labelled else "unlabelled"))
-            st.caption(f"{prof.get('events', 0):,} events · {prof.get('time_span', '')} · "
-                       f"{(prof.get('templates_learned') or 0) + (prof.get('templates_new_after_freeze') or 0)} event types")
-            if ev.get("kind") == "labelled":
-                lg = ev["detectors"].get("LGBM")
-                st.metric("Test F1 (real labels, " + ("LightGBM)" if lg else "all detectors)"),
-                          (lg or ev["ensemble_any"]).get("f1"),
-                          help="chronological test split, thresholds frozen on validation")
-            elif ev:
-                st.metric("Detection rate (SYNTHETIC injection)", ev.get("mean_detection_rate"),
-                          f"false positives {ev.get('false_positive_rate')}", delta_color="off")
-            r = next((x for x in rows if x["system"] == d), {})
-            if r:
-                st.markdown(f"Risk now: {T.BAND_MD.get(r['risk_band_now'], r['risk_band_now'])} · {_measured(r['risk_kind'])}")
-            tri = (an.get("investigation") or {}).get("triage", [])
-            st.caption(f"Log Analysis agent opened {len(tri)} anomalies (by {(an.get('investigation') or {}).get('by', '-')}) · "
-                       f"critic rounds {an.get('rounds', '-')} · gate {'passed' if an.get('gate', {}).get('passed') else 'not run'}")
+            T.empty("Nothing yet. Press “Investigate an alert” to start one.")
+    if TECH:
+        st.markdown("#### Technical detail")
+        n_lab = sum(config.DATASETS[d].labelled for d in datasets)
+        T.figs([(str(len(datasets)), f"log systems watched · {n_lab} with real labels", ""),
+                (f"{len(urgent) + len(busy)} of {len(rows)}", "systems at risk or 20% busier than usual", "warn" if busy or urgent else "good"),
+                (rows[0]["system"].upper(), f"most at risk now · band {rows[0]['risk_band_now']}", "bad" if urgent else "warn"),
+                (str(len(decs)), "actions approved or rejected by a human", "good" if decs else "")])
+        with st.container(key="box_risk"):
+            body = "".join(f"<tr><td><b>{T.esc(r['system'])}</b></td><td>{T.band_html(r['risk_band_now'])}</td>"
+                           f"<td class='num'>{r['high_anomalies_last_day_of_log']}</td><td class='num'>{r['high_per_day_usual']}</td>"
+                           f"<td class='num'>{r['vs_usual']}</td><td class='small'>{T.esc(r['risk_kind'])}</td></tr>" for r in rows)
+            st.html("<table class='rows'><tr><th>System</th><th>Risk band</th><th>High, last day</th><th>Usual per day</th>"
+                    "<th>vs usual</th><th>Risk kind</th></tr>" + body + "</table>")
+            st.caption(ro["note"][0].upper() + ro["note"][1:] + ".")
+        cols = st.columns(3)
+        for k, d in enumerate(datasets):
+            prof, ev = _json(config.processed_dir(d) / "profile.json"), _json(config.artifacts_dir(d) / "evaluation.json")
+            an = _json(config.processed_dir(d) / "analysis.json")
+            with cols[k % 3].container(key=f"box_sys_{d}"):
+                st.markdown(f"**{d.upper()}** · " + ("real labels" if config.DATASETS[d].labelled else "unlabelled"))
+                st.caption(f"{prof.get('events', 0):,} events · {prof.get('time_span', '')} · "
+                           f"{(prof.get('templates_learned') or 0) + (prof.get('templates_new_after_freeze') or 0)} event types")
+                if ev.get("kind") == "labelled":
+                    lg = ev["detectors"].get("LGBM")
+                    st.metric("Test F1 (real labels, " + ("LightGBM)" if lg else "all detectors)"),
+                              (lg or ev["ensemble_any"]).get("f1"),
+                              help="chronological test split, thresholds frozen on validation")
+                elif ev:
+                    st.metric("Detection rate (SYNTHETIC injection)", ev.get("mean_detection_rate"),
+                              f"false positives {ev.get('false_positive_rate')}", delta_color="off")
+                tri = (an.get("investigation") or {}).get("triage", [])
+                st.caption(f"Log Analysis agent opened {len(tri)} anomalies (by {(an.get('investigation') or {}).get('by', '-')}) · "
+                           f"critic rounds {an.get('rounds', '-')} · gate {'passed' if an.get('gate', {}).get('passed') else 'not run'}")
 
 # ---------------- 1. How it works ----------------
 elif page.startswith("1"):
     st.title("How LogPulse works")
-    st.caption(T.GV_LEGEND)
-    st.graphviz_chart(FLOW, use_container_width=True)
-    st.markdown(f"**LLMs (local, Ollama):** `{LLM_R}` for the reasoning agents · `{LLM}` for fast steps. "
-                "**Models and tools:** Drain3 · robust z-score · cosine distance · IsolationForest · LightGBM (HDFS/BGL) · "
-                "SHAP · Granger test · BM25.")
-    st.subheader("Every component: what goes in, what comes out")
-    st.dataframe(COMPONENTS, hide_index=True, use_container_width=True)
+    st.html('<div class="stepper">'
+            '<div class="step done"><b>1 · Read</b>Reads the log files of 6 systems as they are written.</div>'
+            '<div class="step done"><b>2 · Spot</b>Learns what normal looks like and flags anything unusual.</div>'
+            '<div class="step done"><b>3 · Investigate</b>Three AI agents find what led to it, what may come next, '
+            'and what to do.</div>'
+            '<div class="step done"><b>4 · Check</b>A checker rejects any claim the data does not support.</div>'
+            '<div class="step you"><b>5 · You decide</b>Nothing is done until a person approves it.</div></div>')
+    pj = _json(config.artifacts_dir("bgl") / "predictor.json")
+    trust = ["Every number on screen is computed from the logs by code, never written by the AI.",
+             "Actions come only from our runbooks; when no runbook fits, LogPulse says so instead of guessing.",
+             "When you reject an action, LogPulse remembers and does not suggest it again for a similar incident."]
+    if pj:
+        h = pj["horizons"][str(pj["default_horizon_min"])]
+        lt = h["lead_time_test"]
+        trust.insert(0, f"Tested on real incidents (BGL supercomputer, data it never trained on): it warned before "
+                        f"{lt['warned_before']} of {lt['onsets']} incidents, typically {lt['lead_minutes_median']:.0f} minutes ahead. "
+                        f"When it says “High risk”, an incident follows within {pj['default_horizon_min']} minutes "
+                        f"{h['test']['precision_high']:.0%} of the time, against {h['test']['base_rate']:.0%} at a random moment.")
+    with st.container(key="box_trust"):
+        st.markdown("#### Why you can trust it")
+        st.html('<div class="plain"><ul>' + "".join(f"<li>{T.esc(x)}</li>" for x in trust) + "</ul></div>")
+    if TECH:
+        st.markdown("#### Technical detail")
+        st.caption(T.GV_LEGEND)
+        st.graphviz_chart(FLOW, use_container_width=True)
+        st.markdown(f"**LLMs (local, Ollama):** `{LLM_R}` for the reasoning agents · `{LLM}` for fast steps. "
+                    "**Models and tools:** Drain3 · robust z-score · cosine distance · IsolationForest · LightGBM (HDFS/BGL) · "
+                    "SHAP · Granger test · BM25.")
+        st.subheader("Every component: what goes in, what comes out")
+        st.dataframe(COMPONENTS, hide_index=True, use_container_width=True)
+    else:
+        st.caption("Turn on “Technical detail” (top right) for the full architecture, models and tests.")
 
 # ---------------- 2. Dataset findings ----------------
 elif page.startswith("2"):
@@ -715,9 +763,10 @@ format needs no hand-written parser, and the LLM never parses lines itself (slow
 
 # ---------------- 6. Incident response (Milestone 3) ----------------
 elif page.startswith("6"):
-    st.title("Incident response: agents correlate, predict, recommend")
-    st.caption("Each agent's next step depends on what the one before it found. Tools compute every number, "
-               "the Critic checks each agent output, and a human approves every action. Nothing executes on its own.")
+    st.title("Investigate an alert")
+    st.caption("Three AI agents work one after another: the first finds what led to the alert, the second says what may "
+               "happen next, the third picks actions from our runbooks. A checker reviews each step. Nothing is done "
+               "until you approve it.")
     INC_FLOW = """digraph G { rankdir=LR; bgcolor="transparent"; node [shape=box, style="rounded,filled", color="#c3cfd1", fontcolor="#18212b", fontname=Helvetica, fontsize=10]; edge [color="#4f5d63", fontcolor="#4f5d63", fontsize=9];
     a [label="Anomaly\\n(from detectors)", fillcolor="#e8eff0"]; tl [label="Timeline tool\\n(no future data)", fillcolor="#faf9f6"];
     ca [label="Correlation agent\\npicks pairs to test", fillcolor="#d9ecef"]; ll [label="Lagged-link tool\\nGranger + lift", fillcolor="#faf9f6"];
@@ -730,36 +779,47 @@ elif page.startswith("6"):
     w [label="Keep watching", fillcolor="#e8eff0"];
     a->tl->ca->ll->c1->pa; c1->ca [label="reasons, 1 retry", style=dashed]; rk->pa; pa->c2->r; r->aa [label="escalate / High"]; r->w [label="else"];
     aa->rb->aa; mem->aa; aa->c3->h->log; log->mem [style=dashed, label="recalled next time"]; }"""
-    st.graphviz_chart(INC_FLOW, use_container_width=True)
-    tab_run, tab_eval = st.tabs(["Run an incident", "How well does it work? (measured)"])
+    if TECH:
+        st.graphviz_chart(INC_FLOW, use_container_width=True)
+    tab_run, tab_eval = st.tabs(["Investigate", "How well does it work?"])
     with tab_run:
         from logpulse.agents.incident import load_run, previous_runs, resume_incident, stream_incident
         from logpulse.xai.causal import next_appearance
-        c1, c2, c3 = st.columns([1, 3, 1])
-        ds = c1.selectbox("System", [d for d in ["openssh", "bgl", "hdfs", "proxifier", "healthapp", "windows"] if d in datasets])
+        c1, c2 = st.columns([1, 3])
+        ds = c1.selectbox("System", [d for d in ["openssh", "bgl", "hdfs", "proxifier", "healthapp", "windows"] if d in datasets],
+                          format_func=lambda d: f"{T.NAME[d][0]} · {T.NAME[d][1]}", key="inc_ds")
         an = load(ds, "anomalies.parquet")
         un = load(ds, "units.parquet")[["unit_id", "split"]]
         pool = an.merge(un, on="unit_id")
         hi = pool[pool["severity"] == "High"]
         pool = (hi if len(hi) else pool).sort_values("start")
         pool = pool.iloc[::max(1, len(pool) // 80)].head(80)          # spread over the whole log, at most 80
-        labels = {r.anomaly_id: f"{r.anomaly_id} · {r.start} · {r.severity} · {r.split} · {str(r.reason)[:70]}" for r in pool.itertuples()}
+        if TECH:
+            labels = {r.anomaly_id: f"{r.anomaly_id} · {r.start} · {r.severity} · {r.split} · {str(r.reason)[:70]}" for r in pool.itertuples()}
+        else:
+            labels = {r.anomaly_id: f"{pd.Timestamp(r.start):%d %b %Y, %H:%M} · {T.plain_reason(r.reason)}" for r in pool.itertuples()}
         demo = {"openssh": "A-bd751967d5c3e51c"}.get(ds)
         keys = list(labels)
-        aid = c2.selectbox("Incident (High anomalies; split shown — agents never use labels)", keys, format_func=labels.get,
-                           index=keys.index(demo) if demo in keys else 0)
-        use_llm = c3.checkbox("LLM agents", value=LLM != "none (rules path)", help=f"{LLM_R}. Off = every agent uses its rules path")
-        if st.button("Run incident response", type="primary"):
-            with st.status("Agents working: each step appears as it finishes", expanded=True) as box:
+        aid = c2.selectbox("Incident (High anomalies; split shown — agents never use labels)" if TECH else "Serious alert",
+                           keys, format_func=labels.get, index=keys.index(demo) if demo in keys else 0)
+        use_llm = (st.checkbox("LLM agents", value=LLM != "none (rules path)", help=f"{LLM_R}. Off = every agent uses its rules path")
+                   if TECH else LLM != "none (rules path)")
+        if st.button("Investigate this alert", type="primary"):
+            with st.status("The agents are working. Each step appears as it finishes (about a minute).", expanded=True) as box:
                 for kind, x in stream_incident(ds, aid, use_llm=use_llm):
                     if kind == "step":
-                        box.write(f"{T.KIND_MD.get(x['kind'], '')} **{x['name']}** ({x['by']}, {x['seconds']} s): {x['summary'][:220]}")
+                        if TECH:
+                            box.write(f"{T.KIND_MD.get(x['kind'], '')} **{x['name']}** ({x['by']}, {x['seconds']} s): {x['summary'][:220]}")
+                        elif x["kind"] == "agent" and x["name"] != "Critic":
+                            box.write(f"**{x['name']}** finished: {x['summary'][:160]}")
+                        elif x["name"] == "Critic":
+                            box.write(f":green[**Checker**] {x['summary'][:120]}")
                     else:
                         tid, stt, waiting = x
-                box.update(label="Done: waiting for your approval below" if waiting else "Done", state="complete", expanded=False)
+                box.update(label="Done. Your decision is needed below." if waiting else "Done.", state="complete", expanded=False)
             st.session_state["inc"] = {"tid": tid, "state": stt, "waiting": waiting, "reveal": None}
         prev = previous_runs(ds, aid)
-        if prev:
+        if prev and TECH:
             r1, r2 = st.columns([3, 1])
             lab = {p["thread_id"]: f"{p['at']} · {p['model']} · {'waiting for approval' if p['waiting'] else 'finished'}" for p in prev[:10]}
             pick = r1.selectbox("Or re-open an earlier run of this incident (from its SQLite checkpoint)", list(lab), format_func=lab.get)
@@ -773,120 +833,217 @@ elif page.startswith("6"):
             st.info(f"Re-opened from checkpoint: run of {inc['reopened']}. Approvals still resume the same graph.")
         if inc and inc["state"].get("anomaly_id") == aid:
             s = inc["state"]
-            st.subheader("1 · What each agent did")
-            for k, stp in enumerate(s["steps"], 1):
-                who = stp["by"] if stp["kind"] != "agent" or stp["name"] == "Critic" else f"{stp['by']}"
-                with st.expander(f"{k}. {stp['kind']} · **{stp['name']}** ({who}, {stp['seconds']} s): {stp['summary'][:160]}"):
-                    st.write(stp["summary"])
-                    st.json(stp["detail"], expanded=False)
             tl = s["timeline"]
-            st.subheader("2 · Correlation: event chain")
-            st.caption("Solid arrow = the Critic accepted 'A precedes and predicts B' (Granger p < 0.01 and lift ≥ 1.5 in the "
-                       "history before the incident). Dashed = tested and rejected. A link is not proof of cause.")
-            dot = ["digraph C { rankdir=LR; bgcolor=\"transparent\"; edge [color=\"#18212b\", fontcolor=\"#4f5d63\", fontsize=9]; node [shape=box, style=\"rounded,filled\", color=\"#c3cfd1\", fontcolor=\"#18212b\", fontname=Helvetica, fontsize=10];"]
-            used = {x for l in s.get("chain", []) + s.get("rejected_links", []) for x in (l["cause"], l["effect"])}
-            for e in tl["events"]:
-                if e["event_id"] in used or len(used) == 0:
-                    col = "#f7e3e5" if e["errors"] or e["new_type"] else "#faf9f6"
-                    dot.append(f'"{e["event_id"]}" [label="{e["event_id"]} {e["name"][:28]}\\nfirst {str(e["first_seen"])[11:19]} · {e["during"]}× during", fillcolor="{col}"];')
-            for l in s.get("chain", []):
-                dot.append(f'"{l["cause"]}" -> "{l["effect"]}" [label="lag {l["lag_min"]} min\\nlift {l["lift"]}×", penwidth=2];')
-            for l in s.get("rejected_links", []):
-                if l["cause"] in used and l["effect"] in used:
-                    dot.append(f'"{l["cause"]}" -> "{l["effect"]}" [style=dashed, color="#92a2a6", fontcolor="#5d6a6f", label="rejected"];')
-            dot.append("}")
-            st.graphviz_chart("\n".join(dot), use_container_width=True)
-            if s.get("together"):
-                st.caption("Started in the same second (one burst): " + " · ".join(", ".join(g) for g in s["together"]))
-            st.subheader("3 · Prediction")
-            rk = s.get("risk", {})
-            p1, p2, p3 = st.columns(3)
-            p1.markdown(f"Risk band now: {T.BAND_MD.get(rk.get('band'), rk.get('band', 'n/a'))}  \n"
-                        f":gray[{rk.get('kind', rk.get('reason', ''))}]")
-            if rk.get("test_precision_high") is not None:
-                p2.metric(f"High-band precision on test (next {rk['horizon_min']} min)", rk["test_precision_high"],
-                          f"base rate {rk['test_base_rate']}", delta_color="off")
-                p3.metric("Minutes since last alert", rk.get("minutes_since_alert"))
-            else:
-                p2.caption(rk.get("kind") or rk.get("reason", ""))
-            st.write(f"**Escalate to the Advisor:** {s.get('escalate')}")
-            if s.get("watch"):
-                st.dataframe(pd.DataFrame(s["watch"])[["event_id", "name", "within_min", "why", "source"]], hide_index=True,
-                             use_container_width=True)
-                if st.button("Reveal what happened next (the agents never saw this)"):
-                    rows = []
-                    for w in s["watch"]:
-                        r = next_appearance(ds, w["event_id"], tl["anomaly"]["end"], int(w["within_min"]), s["where"])
-                        rows.append({"event_id": w["event_id"], "name": w["name"], "within_min": w["within_min"],
-                                     "appeared": "yes" if r["appeared"] else "no", "first_at": r["first_at"],
-                                     "base_rate (any window this long, 72 h before)": r["base_rate"]})
-                    inc["reveal"] = rows
-                if inc.get("reveal"):
-                    st.dataframe(pd.DataFrame(inc["reveal"]), hide_index=True, use_container_width=True)
-            if s.get("route") == "advise":
-                st.subheader("4 · Advisor: recommended actions (waiting for a human)")
-                st.info(s.get("summary", ""))
-                for w in s.get("withheld", []):
-                    st.warning(f"Withheld **{w['action_id']}** ({w['action']}): {w['why_withheld']}")
-                props = s.get("proposals", [])
-                if props:
-                    st.dataframe(pd.DataFrame(props)[["action_id", "action", "confidence", "impact", "risk", "runbook",
-                                                      "matched_signals", "evidence_ids"]], hide_index=True, use_container_width=True)
-                if inc["waiting"] and props:
+            ev_by = {e["event_id"]: e for e in tl["events"]}
+            nm = lambda i: ev_by.get(i, {}).get("name", i)  # noqa: E731
+            names = {stp["name"] for stp in s["steps"]}
+            advised = s.get("route") == "advise"
+            decided = not inc["waiting"] and s.get("decisions") is not None
+            # progress in plain words
+            st.html('<div class="stepper">'
+                    f'<div class="step done"><b>Done</b>Collected the events around the alert</div>'
+                    f'<div class="step {"done" if "Correlation agent" in names else ""}"><b>Done</b>Correlation agent linked what came first</div>'
+                    f'<div class="step {"done" if "Prediction agent" in names else ""}"><b>Done</b>Prediction agent said what may come next</div>'
+                    + (f'<div class="step done"><b>Done</b>Advisor agent picked actions from the runbooks</div>' if advised
+                       else '<div class="step"><b>Not needed</b>No actions: LogPulse keeps watching</div>')
+                    + (f'<div class="step done"><b>Done</b>You decided</div>' if decided else
+                       f'<div class="step you"><b>Your turn</b>Approve or reject the actions below</div>' if advised and inc["waiting"]
+                       else '<div class="step"><b>-</b>Nothing to approve</div>')
+                    + "</div>")
+            a = tl["anomaly"]
+            left, right = st.columns(2)
+            with left.container(key="box_story_what"):
+                st.markdown("#### What happened")
+                top = sorted(tl["events"], key=lambda e: -(e["during"] / ((e.get("expected_during") or 0) + 1)))[:3]
+                lines = []
+                for e in top:
+                    exp = e.get("expected_during")
+                    usual = f" (about {exp:,.0f} expected)" if exp is not None else ""
+                    new = " · <span class='w-warn'>never seen before</span>" if e.get("new_type") else ""
+                    lines.append(f"<li><b>{T.esc(e['name'])}</b>: {e['during']:,} times{usual}{new}</li>")
+                st.html(f'<div class="plain">From {pd.Timestamp(a["start"]):%d %b %Y, %H:%M} to {pd.Timestamp(a["end"]):%H:%M}, '
+                        f'the {T.esc(T.NAME[ds][1])} showed {T.esc(T.plain_reason(a["reason"]))}. The most unusual messages:'
+                        f'<ul>{"".join(lines)}</ul></div>')
+            with right.container(key="box_story_how"):
+                st.markdown("#### How it unfolded")
+                chain = s.get("chain", [])
+                if chain:
+                    items = [f"<li><b>{T.esc(nm(l['cause']))}</b> came first; <b>{T.esc(nm(l['effect']))}</b> followed about "
+                             f"{l['lag_min']} min later. In the week before, this order happened {l['lift']}× more often "
+                             "than by chance.</li>" for l in chain[:3]]
+                    st.html(f'<div class="plain"><ul>{"".join(items)}</ul></div>')
+                else:
+                    st.html('<div class="plain">No reliable order between the events was found, so the agents do not claim '
+                            "what led to what.</div>")
+                if s.get("together"):
+                    st.caption("Started in the same second, as one burst: "
+                               + " · ".join(", ".join(nm(x) for x in g) for g in s["together"]))
+                st.caption("“Came first” means it happened earlier and helps predict the next one. It is not proof of cause.")
+            left, right = st.columns(2)
+            with left.container(key="box_story_next"):
+                st.markdown("#### What to expect next")
+                rk = s.get("risk", {})
+                band = rk.get("band", "n/a")
+                soon = {"Incident now": "an incident is in progress", "High": "high", "Medium": "some", "Low": "low"}.get(band, "no forecast")
+                st.html(f'<div class="plain">Risk of more trouble soon: <span class="{T.BAND_CLS.get(band, "muted")}">{soon}</span> '
+                        f'<span class="small">({T.esc(T.measured_plain(rk.get("kind")))})</span></div>')
+                if s.get("watch"):
+                    first = {}
+                    for w in s["watch"]:                     # same message name can come from two event types
+                        first.setdefault(w["name"], w)
+                    w_items = "".join(f"<li><b>{T.esc(w['name'])}</b> within {w['within_min']} min</li>" for w in first.values())
+                    st.html(f'<div class="plain">The Prediction agent says to watch for:<ul>{w_items}</ul></div>')
+                    if st.button("Check this forecast against what really happened"):
+                        rows = []
+                        for w in s["watch"]:
+                            r = next_appearance(ds, w["event_id"], tl["anomaly"]["end"], int(w["within_min"]), s["where"])
+                            rows.append({"event_id": w["event_id"], "name": w["name"], "within_min": w["within_min"],
+                                         "appeared": "yes" if r["appeared"] else "no", "first_at": r["first_at"],
+                                         "base_rate (any window this long, 72 h before)": r["base_rate"]})
+                        inc["reveal"] = rows
+                    if inc.get("reveal"):
+                        rv = inc["reveal"]
+                        hit = sum(r["appeared"] == "yes" for r in rv)
+                        st.html('<div class="plain">' + f"<b>{hit} of {len(rv)}</b> came true. The agents never saw this part of the log."
+                                + "<ul>" + "".join(
+                                    f"<li>{T.esc(r['name'])}: " + (f"<span class='w-good'>appeared</span> at {T.esc(str(r['first_at'])[11:16])}"
+                                                                    if r["appeared"] == "yes" else "<span class='w-bad'>did not appear</span>")
+                                    + f" <span class='small'>(by chance: {(r['base_rate (any window this long, 72 h before)'] or 0):.0%})</span></li>"
+                                    for r in rv) + "</ul></div>")
+                else:
+                    st.html('<div class="plain">Nothing specific to watch for.</div>')
+            with right.container(key="box_story_do"):
+                st.markdown("#### What we recommend")
+                if not advised:
+                    st.html('<div class="plain">No action needed now. The risk is low and nothing is escalating; '
+                            "LogPulse keeps watching.</div>")
+                else:
+                    if s.get("summary"):
+                        st.html(f'<div class="plain">{T.esc(s["summary"])}</div>')
+                    for w in s.get("withheld", []):
+                        st.html(f'<div class="plain small">Not suggested again: “{T.esc(w["action"])}”. '
+                                f"{T.esc(w['why_withheld'])}.</div>")
+                    props = s.get("proposals", [])
+                    if not props:
+                        st.html('<div class="plain">No runbook fits this alert well enough, so LogPulse does not guess an '
+                                "action. A person should look at it.</div>")
                     dec = {}
                     for p in props:
-                        a1, a2 = st.columns([1, 3])
-                        choice = a1.radio(p["action_id"], ["approve", "reject", "skip"], index=2, horizontal=True,
-                                          key=f"d_{inc['tid']}_{p['action_id']}")
-                        note = a2.text_input("note (why)", key=f"n_{inc['tid']}_{p['action_id']}", label_visibility="collapsed",
-                                             placeholder=f"note for {p['action_id']} (optional: remembered for similar incidents)")
-                        if choice != "skip":
-                            dec[p["action_id"]] = {"decision": choice, "note": note}
-                    if st.button("Submit decisions"):
-                        inc["state"] = resume_incident(inc["tid"], dec)
-                        inc["waiting"] = False
-                        st.rerun()
-                elif not inc["waiting"] and s.get("decisions") is not None:
-                    st.success(s["steps"][-1]["summary"])
-            else:
-                st.info("Not escalated and not High: the Prediction agent keeps watching; the Advisor was not called.")
-        dpath = config.RUNS_DIR / "decisions.jsonl"
-        if dpath.exists():
-            with st.expander("Decision log (append-only; the Advisor recalls it for similar incidents)"):
-                st.dataframe(pd.read_json(dpath, lines=True), hide_index=True, use_container_width=True)
+                        conf = p.get("confidence", "")
+                        ccls = "w-good" if conf == "High" else "w-warn"
+                        st.html(f'<div class="plain"><b>{T.esc(p["action"])}</b><br><span class="small">Confidence: '
+                                f'<span class="{ccls}">{T.esc(conf)}</span> · Expected effect: {T.esc(p.get("impact", ""))} · '
+                                f'Risk: {T.esc(p.get("risk", ""))}</span></div>')
+                        if inc["waiting"]:
+                            choice = st.radio(p["action_id"], ["Approve", "Reject", "Decide later"], index=2, horizontal=True,
+                                              key=f"d_{inc['tid']}_{p['action_id']}", label_visibility="collapsed")
+                            note = st.text_input("note (why)", key=f"n_{inc['tid']}_{p['action_id']}", label_visibility="collapsed",
+                                                 placeholder="Why? (optional, remembered for similar alerts)")
+                            if choice != "Decide later":
+                                dec[p["action_id"]] = {"decision": choice.lower(), "note": note}
+                    if inc["waiting"] and props:
+                        if st.button("Send my decisions", type="primary"):
+                            inc["state"] = resume_incident(inc["tid"], dec)
+                            inc["waiting"] = False
+                            st.rerun()
+                    elif decided:
+                        st.success(s["steps"][-1]["summary"])
+            if TECH or st.toggle("Show the agents' working: every step, the tests and the evidence"):
+                st.subheader("1 · What each agent did")
+                for k, stp in enumerate(s["steps"], 1):
+                    with st.expander(f"{k}. {stp['kind']} · **{stp['name']}** ({stp['by']}, {stp['seconds']} s): {stp['summary'][:160]}"):
+                        st.write(stp["summary"])
+                        st.json(stp["detail"], expanded=False)
+                st.subheader("2 · Correlation: event chain")
+                st.caption("Solid arrow = the Critic accepted 'A precedes and predicts B' (Granger p < 0.01 and lift ≥ 1.5 in the "
+                           "history before the incident). Dashed = tested and rejected. A link is not proof of cause.")
+                dot = ["digraph C { rankdir=LR; bgcolor=\"transparent\"; edge [color=\"#18212b\", fontcolor=\"#4f5d63\", fontsize=9]; node [shape=box, style=\"rounded,filled\", color=\"#c3cfd1\", fontcolor=\"#18212b\", fontname=Helvetica, fontsize=10];"]
+                used = {x for l in s.get("chain", []) + s.get("rejected_links", []) for x in (l["cause"], l["effect"])}
+                for e in tl["events"]:
+                    if e["event_id"] in used or len(used) == 0:
+                        col = "#f7e3e5" if e["errors"] or e["new_type"] else "#faf9f6"
+                        dot.append(f'"{e["event_id"]}" [label="{e["event_id"]} {e["name"][:28]}\\nfirst {str(e["first_seen"])[11:19]} · {e["during"]}× during", fillcolor="{col}"];')
+                for l in s.get("chain", []):
+                    dot.append(f'"{l["cause"]}" -> "{l["effect"]}" [label="lag {l["lag_min"]} min\\nlift {l["lift"]}×", penwidth=2];')
+                for l in s.get("rejected_links", []):
+                    if l["cause"] in used and l["effect"] in used:
+                        dot.append(f'"{l["cause"]}" -> "{l["effect"]}" [style=dashed, color="#92a2a6", fontcolor="#5d6a6f", label="rejected"];')
+                dot.append("}")
+                st.graphviz_chart("\n".join(dot), use_container_width=True)
+                st.subheader("3 · Prediction")
+                rk = s.get("risk", {})
+                st.markdown(f"Risk band now: {T.BAND_MD.get(rk.get('band'), rk.get('band', 'n/a'))} · "
+                            f":gray[{rk.get('kind', rk.get('reason', ''))}]")
+                if rk.get("test_precision_high") is not None:
+                    p2, p3 = st.columns(2)
+                    p2.metric(f"High-band precision on test (next {rk['horizon_min']} min)", rk["test_precision_high"],
+                              f"base rate {rk['test_base_rate']}", delta_color="off")
+                    p3.metric("Minutes since last alert", rk.get("minutes_since_alert"))
+                st.write(f"**Escalate to the Advisor:** {s.get('escalate')}")
+                if s.get("watch"):
+                    st.dataframe(pd.DataFrame(s["watch"])[["event_id", "name", "within_min", "why", "source"]], hide_index=True,
+                                 use_container_width=True)
+                if inc.get("reveal"):
+                    st.dataframe(pd.DataFrame(inc["reveal"]), hide_index=True, use_container_width=True)
+                if advised and s.get("proposals"):
+                    st.subheader("4 · Advisor: proposed actions")
+                    st.dataframe(pd.DataFrame(s["proposals"])[["action_id", "action", "confidence", "impact", "risk", "runbook",
+                                                               "matched_signals", "evidence_ids"]], hide_index=True, use_container_width=True)
+                dpath = config.RUNS_DIR / "decisions.jsonl"
+                if dpath.exists():
+                    st.subheader("Decision log (append-only; the Advisor recalls it for similar incidents)")
+                    st.dataframe(pd.read_json(dpath, lines=True), hide_index=True, use_container_width=True)
     with tab_eval:
-        for evp in sorted(config.ARTIFACTS_DIR.glob("incident_eval_*.json")):
-            ev = _json(evp)
-            st.markdown(f"**Incident graph on {ev['n_per_dataset']} High test-period incidents per system** "
-                        f"(model `{ev['model']}`), rules path vs LLM agents. Watch-list hit rate = share of watched "
-                        "events that really appeared in the window after the incident; base rate = how often they "
-                        "appear in any window that long.")
-            rows = []
-            for d, r in ev["datasets"].items():
-                for mode in ("rules", "llm"):
-                    if mode in r:
-                        rows.append({"system": d, "path": mode, **r[mode]})
-            st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True)
         pj = _json(config.artifacts_dir("bgl") / "predictor.json")
+        evals = [_json(p) for p in sorted(config.ARTIFACTS_DIR.glob("incident_eval_*.json"))]
         if pj:
-            st.markdown("**Risk predictor, BGL (real labels, chronological test split)**")
             h = pj["horizons"][str(pj["default_horizon_min"])]
-            m1, m2, m3, m4 = st.columns(4)
-            m1.metric(f"PR-AUC, next {pj['default_horizon_min']} min", h["test"]["pr_auc"], f"base rate {h['test']['base_rate']}", delta_color="off")
-            m2.metric("High band precision / recall", f"{h['test']['precision_high']} / {h['test']['recall_high']}")
-            m3.metric("Alert onsets warned before", f"{h['lead_time_test']['warned_before']} of {h['lead_time_test']['onsets']}")
-            m4.metric("Median lead time", f"{h['lead_time_test']['lead_minutes_median']} min")
-            st.caption(f"Model chosen on validation: {h['chosen']} (val PR-AUC {h['val_pr_auc']}). "
-                       "Honest limits: we also tested per-midplane prediction, single precursor event types and HDFS early "
-                       "warning; none beat simple baselines on the test period (scripts in logpulse/eval/predict_framings).")
+            lt = h["lead_time_test"]
+            T.figs([(f"{lt['warned_before']} of {lt['onsets']}", "real BGL incidents warned about in advance", "good"),
+                    (f"{lt['lead_minutes_median']:.0f} min", "typical warning time before the incident", ""),
+                    (f"{h['test']['precision_high']:.0%}", f"of “High risk” warnings followed by an incident within {pj['default_horizon_min']} min", ""),
+                    (f"{h['test']['base_rate']:.0%}", "chance of an incident at a random moment", "")])
+            st.caption("Measured on the last 20% of the BGL log, which the model never saw while training.")
+        if evals:
+            st.markdown("#### Did the agents' forecasts come true?")
+            rows = []
+            for ev in evals:
+                for d, r in ev["datasets"].items():
+                    m = r.get("llm") or r.get("rules")
+                    if m and m.get("watch_hit_rate") is not None:
+                        rows.append({"System": T.NAME.get(d, (d,))[0], "AI model": ev["model"].split(":")[-1],
+                                     "Watched messages that appeared": f"{m['watch_hit_rate']:.0%}",
+                                     "By chance": f"{m['watch_base_rate']:.0%}"})
+            if rows:
+                st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True)
+                st.caption(f"{evals[0]['n_per_dataset']} serious alerts per system from the part of each log kept back for testing.")
+        if TECH:
+            st.markdown("#### Technical detail")
+            for ev in evals:
+                st.markdown(f"**Incident graph on {ev['n_per_dataset']} High test-period incidents per system** "
+                            f"(model `{ev['model']}`), rules path vs LLM agents. Watch-list hit rate = share of watched "
+                            "events that really appeared in the window after the incident; base rate = how often they "
+                            "appear in any window that long.")
+                rows = [{"system": d, "path": mode, **r[mode]} for d, r in ev["datasets"].items() for mode in ("rules", "llm") if mode in r]
+                st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True)
+            if pj:
+                h = pj["horizons"][str(pj["default_horizon_min"])]
+                m1, m2 = st.columns(2)
+                m1.metric(f"PR-AUC, next {pj['default_horizon_min']} min", h["test"]["pr_auc"], f"base rate {h['test']['base_rate']}", delta_color="off")
+                m2.metric("High band precision / recall", f"{h['test']['precision_high']} / {h['test']['recall_high']}")
+                st.caption(f"Model chosen on validation: {h['chosen']} (val PR-AUC {h['val_pr_auc']}). "
+                           "Honest limits: we also tested per-midplane prediction, single precursor event types and HDFS early "
+                           "warning; none beat simple baselines on the test period (scripts in logpulse/eval/predict_framings).")
 
 # ---------------- 8. Ask LogPulse (Orchestrator agent, chat) ----------------
 elif page.startswith("8"):
     st.title("Ask LogPulse")
+    st.caption("Ask in plain English. An AI agent picks which checks to run and answers only from what they return.")
     from logpulse.agents.chat import ask
-    st.caption(f"The Orchestrator agent ({LLM_R}) chooses which tools to call (up to 3) for your question, and can hand an anomaly to the incident team; the Critic "
-               "refuses calls with unseen anomaly ids; every number in the answer must come from the tool results, "
-               "otherwise the answer is rebuilt from them.")
+    if TECH:
+        st.caption(f"The Orchestrator agent ({LLM_R}) chooses which tools to call (up to 3) for your question, and can hand an anomaly to the incident team; the Critic "
+                   "refuses calls with unseen anomaly ids; every number in the answer must come from the tool results, "
+                   "otherwise the answer is rebuilt from them.")
     ex = st.columns(3)
     for k, q in enumerate(["Which system is most at risk right now?", "What should I do about the SSH attacks?",
                            "Investigate A-bd751967d5c3e51c"]):
@@ -914,19 +1071,25 @@ elif page.startswith("8"):
 
 # ---------------- 7. On-call replay (autonomous) ----------------
 elif page.startswith("7"):
-    st.title("On-call replay: LogPulse acts on its own, a human approves")
-    st.caption("Replays a stretch of past logs as if live. Code triggers (a High anomaly starts an investigation; "
-               "the same location within 60 min is attached to the open incident; a budget caps LLM time). "
-               "The incident team runs by itself. Every proposed action lands in the approval inbox below.")
+    st.title("Autopilot: LogPulse on call")
+    st.caption("Plays back the busiest 6 hours of a system's past logs as if they were happening now. LogPulse decides by "
+               "itself which alerts to investigate, groups repeats of the same problem, and puts every suggested action in "
+               "an inbox for a person to approve.")
+    if TECH:
+        st.caption("Code triggers: a High anomaly starts an investigation; the same location within 60 min is attached to "
+                   "the open incident; a budget caps LLM time.")
     from logpulse.agents.incident import resume_incident
     from logpulse.agents.oncall import busiest_period, replay
     c1, c2, c3, c4 = st.columns([1, 2, 1, 1])
-    ds = c1.selectbox("System", [d for d in ["healthapp", "bgl", "openssh", "proxifier", "windows", "hdfs"] if d in datasets], key="oc_ds")
-    start = c2.text_input("Start (log time)", value=str(busiest_period(ds)), help="default: the busiest 6 hours of High anomalies")
-    hours = c3.slider("Hours", 1, 12, 6)
-    budget = c4.slider("Max investigations", 1, 5, 2)
-    use_llm = st.checkbox("LLM agents", value=LLM != "none (rules path)", key="oc_llm", help=f"{LLM_R}; off = rules path (seconds)")
-    if st.button("Start on-call replay", type="primary"):
+    ds = c1.selectbox("System", [d for d in ["healthapp", "bgl", "openssh", "proxifier", "windows", "hdfs"] if d in datasets],
+                      format_func=lambda d: f"{T.NAME[d][0]} · {T.NAME[d][1]}", key="oc_ds")
+    start, hours, budget, use_llm = str(busiest_period(ds)), 6, 2, LLM != "none (rules path)"
+    if TECH:
+        start = c2.text_input("Start (log time)", value=start, help="default: the busiest 6 hours of High anomalies")
+        hours = c3.slider("Hours", 1, 12, hours)
+        budget = c4.slider("Max investigations", 1, 5, budget)
+        use_llm = st.checkbox("LLM agents", value=use_llm, key="oc_llm", help=f"{LLM_R}; off = rules path (seconds)")
+    if st.button("Start autopilot", type="primary"):
         feed, end = [], None
         with st.status("On call...", expanded=True) as box:
             for ev in replay(ds, start, hours=hours, max_investigations=budget, use_llm=use_llm):
@@ -942,10 +1105,10 @@ elif page.startswith("7"):
         end = oc["end"]
         s1, s2, s3, s4 = st.columns(4)
         s1.metric("Investigated by the agents", end["stats"]["investigated"])
-        s2.metric("Attached to an open incident", end["stats"]["attached"])
-        s3.metric("Queued for a human (budget)", end["stats"]["queued"])
+        s2.metric("Repeats grouped into an open incident", end["stats"]["attached"])
+        s3.metric("Left for a person (time limit)", end["stats"]["queued"])
         s4.metric("Actions waiting for approval", sum(len(i["proposals"]) for i in end["inbox"]))
-        st.subheader("Approval inbox")
+        st.subheader("Waiting for your approval")
         if not end["inbox"]:
             T.empty("Nothing waiting: the Advisor abstained or nothing was escalated.")
         for item in end["inbox"]:
