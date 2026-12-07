@@ -61,7 +61,7 @@ datasets = [d for d in config.DATASETS if (config.processed_dir(d) / "units.parq
 st.sidebar.title("📈 LogPulse")
 st.sidebar.caption("Multi-agent log intelligence · agents decide, tools compute, code gates")
 page = st.sidebar.radio("Page", ["1 · Workflow", "2 · Dataset findings", "3 · Try 10 logs (live agents)",
-                                 "4 · Anomaly explorer", "5 · Agent trace"])
+                                 "4 · Anomaly explorer", "5 · Agent trace", "6 · Incident response (M3)"])
 st.sidebar.info(f"**LLM:** `{LLM}` (Ollama, local)\n\n**Models:** Drain3 · robust z-score · cosine distance · "
                 "IsolationForest · LightGBM (HDFS/BGL) · SHAP")
 if st.sidebar.button("Reload data"):
@@ -69,7 +69,7 @@ if st.sidebar.button("Reload data"):
 
 FLOW = """digraph G { rankdir=TB; nodesep=0.3; ranksep=0.5; node [shape=box, style="rounded,filled", fontname=Helvetica, fontsize=11];
 raw [label="Raw logs\\n(.zip / .tar.gz stream)", fillcolor="#eeeeee"];
-orch [label="Orchestrator agent\\nplan + routing\\n(LLM)", fillcolor="#c6dbef"];
+orch [label="Orchestrator\\nfixed plan (code)\\nLLM only on request", fillcolor="#c7e9c0"];
 parser [label="Parser agent\\nheader layout\\n(LLM, tested)", fillcolor="#c6dbef"];
 drain [label="Drain3 tool\\nfrozen templates", fillcolor="#fdd0a2"];
 units [label="Units + counts\\nsessions / windows", fillcolor="#fdd0a2"];
@@ -79,12 +79,13 @@ la [label="Log Analysis agent\\ninvestigation loop\\n(LLM + tools)", fillcolor="
 critic [label="Critic agent\\nchecks proposals\\n(≤2 rounds)", fillcolor="#c6dbef"];
 gate [label="Code gate\\nnumbers must be facts", fillcolor="#c7e9c0"];
 out [label="findings.json\\ndashboard", fillcolor="#eeeeee"];
+inc [label="Incident response (M3)\\nCorrelation · Prediction · Advisor agents\\n+ human approval", fillcolor="#c6dbef"];
 {rank=same; raw; orch; parser; drain; units;} {rank=same; out; gate; critic; la; ev; det;}
-raw->orch->parser->drain->units; units->det; det->ev->la->critic->gate->out;
+raw->orch->parser->drain->units; units->det; det->ev->la->critic->gate->out; out->inc [label="High anomaly"];
 critic->la [label="revise", style=dashed, constraint=false]; }"""
 
 COMPONENTS = pd.DataFrame([
-    ["Orchestrator agent", "agent (LLM)", LLM, "list of datasets / 10 raw lines", "plan (order, steps) / which system the lines came from", "plan check rejects invalid plans"],
+    ["Orchestrator", "code (LLM only on request)", "fixed plan", "list of datasets / 10 raw lines", "plan (order, steps) / which system the lines came from", "a fixed procedure needs no LLM; plan check if the LLM is asked"],
     ["Parser agent", "agent (LLM)", LLM, "200 sampled lines (IPs masked)", "header layout (regex) saved in layout.json", "must split ≥99% of the first 200k lines; ≤3 tries; built-in fallback"],
     ["Drain3 template tool", "tool / model", "Drain3 (sim 0.4, depth 4)", "message text", "event type (template id), NEW if never seen", "learn on train, then frozen"],
     ["Template naming", "agent (LLM)", LLM, "top 40 templates", "plain-English names", "no digits allowed; cached"],
@@ -98,6 +99,10 @@ COMPONENTS = pd.DataFrame([
     ["Log Analysis agent", "agent (LLM + tools)", LLM, "candidate anomalies", "chooses what to open; confirm / downgrade / escalate + reason", "tool budget 14 calls, 180 s"],
     ["Critic agent", "agent", "rules check", "proposals + tool facts", "accept / reject, send back (≤2 rounds); drift check", "—"],
     ["Code gate", "code", "validator", "all agent text", "pass, or rules text if a number is not in the facts", "LLM never produces a number"],
+    ["Correlation agent (M3)", "agent (LLM + tools)", LLM, "incident timeline (no future data)", "which event pairs to test; event chain", "Critic: cause first, Granger p<0.01, lift≥1.5; 1 retry"],
+    ["Prediction agent (M3)", "agent (LLM + tools)", LLM, "risk tool + accepted links", "watch list + escalate?", "Critic: watch ⊂ links/incident; escalation must match risk"],
+    ["Advisor agent (M3)", "agent (LLM + RAG)", LLM, "incident + chain + risk", "runbook searches, chosen actions", "BM25 abstains; actions ⊂ runbooks; past rejections withheld"],
+    ["Human approval (M3)", "human (LangGraph interrupt)", "operator", "proposed actions", "approve / reject + note", "nothing executes; append-only decision log"],
 ], columns=["Component", "Type", "LLM / model", "What goes in", "What comes out", "Guardrail"])
 
 # ---------------- 1. Workflow ----------------
@@ -427,9 +432,10 @@ elif page.startswith("4"):
                     f"vs {cf['threshold']}: {'back to normal' if cf['flips_to_normal'] else 'still flagged'}")
 
 # ---------------- 5. Agent trace ----------------
-else:
+elif page.startswith("5"):
     st.title("Agent trace: how the agents moved through the graph")
-    runs = sorted(config.RUNS_DIR.glob("*.jsonl"), key=lambda p: p.stat().st_mtime, reverse=True)
+    runs = sorted((p for p in config.RUNS_DIR.glob("*.jsonl") if p.name not in ("decisions.jsonl", "incidents.jsonl")),
+                  key=lambda p: p.stat().st_mtime, reverse=True)
     if not runs:
         st.info("Run: python -m logpulse.cli run --dataset all")
         st.stop()
@@ -611,3 +617,151 @@ format needs no hand-written parser, and the LLM never parses lines itself (slow
 """)
     with st.expander("Raw trace (all events)"):
         st.dataframe(rows[["ts", "node", "dataset", "event"]], hide_index=True, use_container_width=True)
+
+# ---------------- 6. Incident response (Milestone 3) ----------------
+elif page.startswith("6"):
+    st.title("Incident response: agents correlate, predict, recommend")
+    st.caption("Each agent's next step depends on what the one before it found. Tools compute every number, "
+               "the Critic checks each agent output, and a human approves every action. Nothing executes on its own.")
+    INC_FLOW = """digraph G { rankdir=LR; node [shape=box, style="rounded,filled", fontname=Helvetica, fontsize=10];
+    a [label="Anomaly\\n(from detectors)", fillcolor="#eeeeee"]; tl [label="Timeline tool\\n(no future data)", fillcolor="#fdd0a2"];
+    ca [label="Correlation agent\\npicks pairs to test", fillcolor="#c6dbef"]; ll [label="Lagged-link tool\\nGranger + lift", fillcolor="#fdd0a2"];
+    c1 [label="Critic\\ncause first, p<0.01,\\nlift≥1.5", fillcolor="#c7e9c0"];
+    rk [label="Risk tool\\n(validated on BGL)", fillcolor="#fdd0a2"]; pa [label="Prediction agent\\nwatch list + escalate?", fillcolor="#c6dbef"];
+    c2 [label="Critic\\nwatch ⊂ links/incident\\nescalation vs risk", fillcolor="#c7e9c0"]; r [label="Route\\n(code)", shape=diamond, fillcolor="#c7e9c0"];
+    aa [label="Advisor agent\\nwrites searches,\\npicks actions", fillcolor="#c6dbef"]; rb [label="Runbook search\\nBM25, abstains", fillcolor="#fdd0a2"];
+    mem [label="Feedback memory\\npast decisions", fillcolor="#fdd0a2"]; c3 [label="Critic\\nactions ⊂ runbooks", fillcolor="#c7e9c0"];
+    h [label="Human approval\\n(LangGraph interrupt)", fillcolor="#fde0ef"]; log [label="decisions.jsonl\\n(append-only)", fillcolor="#eeeeee"];
+    w [label="Keep watching", fillcolor="#eeeeee"];
+    a->tl->ca->ll->c1->pa; c1->ca [label="reasons, 1 retry", style=dashed]; rk->pa; pa->c2->r; r->aa [label="escalate / High"]; r->w [label="else"];
+    aa->rb->aa; mem->aa; aa->c3->h->log; log->mem [style=dashed, label="recalled next time"]; }"""
+    st.graphviz_chart(INC_FLOW, use_container_width=True)
+    tab_run, tab_eval = st.tabs(["Run an incident", "How well does it work? (measured)"])
+    with tab_run:
+        from logpulse.agents.incident import resume_incident, start_incident
+        from logpulse.xai.causal import next_appearance
+        c1, c2, c3 = st.columns([1, 3, 1])
+        ds = c1.selectbox("System", [d for d in ["openssh", "bgl", "hdfs", "proxifier", "healthapp", "windows"] if d in datasets])
+        an = load(ds, "anomalies.parquet")
+        un = load(ds, "units.parquet")[["unit_id", "split"]]
+        pool = an.merge(un, on="unit_id")
+        pool = pool[(pool["split"] == "test") & (pool["severity"] == "High")].sort_values("start")
+        if pool.empty:
+            pool = an.merge(un, on="unit_id").sort_values("start")
+        pool = pool.head(60)
+        labels = {r.anomaly_id: f"{r.anomaly_id} · {r.start} · {r.severity} · {str(r.reason)[:80]}" for r in pool.itertuples()}
+        aid = c2.selectbox("Incident (High anomalies from the test period)", list(labels), format_func=labels.get)
+        use_llm = c3.checkbox("LLM agents", value=LLM != "none (rules path)", help="Off = every agent uses its rules path")
+        if st.button("▶ Run incident response", type="primary"):
+            with st.spinner("Agents working (LLM steps take ~5 s each; rules path ~2 s)..."):
+                tid, stt, waiting = start_incident(ds, aid, use_llm=use_llm)
+            st.session_state["inc"] = {"tid": tid, "state": stt, "waiting": waiting, "reveal": None}
+        inc = st.session_state.get("inc")
+        if inc and inc["state"].get("anomaly_id") == aid:
+            s = inc["state"]
+            icon = {"agent": "🤖", "tool": "🛠️", "gate": "🚦", "human": "👤"}
+            st.subheader("1 · What each agent did")
+            for k, stp in enumerate(s["steps"], 1):
+                who = stp["by"] if stp["kind"] != "agent" or stp["name"] == "Critic" else f"{stp['by']}"
+                with st.expander(f"{icon.get(stp['kind'], '•')} {k}. **{stp['name']}** ({who}, {stp['seconds']} s): {stp['summary'][:160]}"):
+                    st.write(stp["summary"])
+                    st.json(stp["detail"], expanded=False)
+            tl = s["timeline"]
+            st.subheader("2 · Correlation: event chain")
+            st.caption("Solid arrow = the Critic accepted 'A precedes and predicts B' (Granger p < 0.01 and lift ≥ 1.5 in the "
+                       "history before the incident). Dashed = tested and rejected. A link is not proof of cause.")
+            dot = ["digraph C { rankdir=LR; node [shape=box, style=\"rounded,filled\", fontname=Helvetica, fontsize=10];"]
+            used = {x for l in s.get("chain", []) + s.get("rejected_links", []) for x in (l["cause"], l["effect"])}
+            for e in tl["events"]:
+                if e["event_id"] in used or len(used) == 0:
+                    col = "#fcbba1" if e["errors"] or e["new_type"] else "#deebf7"
+                    dot.append(f'"{e["event_id"]}" [label="{e["event_id"]} {e["name"][:28]}\\nfirst {str(e["first_seen"])[11:19]} · {e["during"]}× during", fillcolor="{col}"];')
+            for l in s.get("chain", []):
+                dot.append(f'"{l["cause"]}" -> "{l["effect"]}" [label="lag {l["lag_min"]} min\\nlift {l["lift"]}×", penwidth=2];')
+            for l in s.get("rejected_links", []):
+                if l["cause"] in used and l["effect"] in used:
+                    dot.append(f'"{l["cause"]}" -> "{l["effect"]}" [style=dashed, color=gray, fontcolor=gray, label="rejected"];')
+            dot.append("}")
+            st.graphviz_chart("\n".join(dot), use_container_width=True)
+            if s.get("together"):
+                st.caption("Started in the same second (one burst): " + " · ".join(", ".join(g) for g in s["together"]))
+            st.subheader("3 · Prediction")
+            rk = s.get("risk", {})
+            p1, p2, p3 = st.columns(3)
+            p1.metric("Risk band now", rk.get("band", "n/a"), help=rk.get("kind", rk.get("reason", "")))
+            if rk.get("test_precision_high") is not None:
+                p2.metric(f"High-band precision on test (next {rk['horizon_min']} min)", rk["test_precision_high"],
+                          f"base rate {rk['test_base_rate']}", delta_color="off")
+                p3.metric("Minutes since last alert", rk.get("minutes_since_alert"))
+            else:
+                p2.caption(rk.get("kind") or rk.get("reason", ""))
+            st.write(f"**Escalate to the Advisor:** {s.get('escalate')}")
+            if s.get("watch"):
+                st.dataframe(pd.DataFrame(s["watch"])[["event_id", "name", "within_min", "why", "source"]], hide_index=True,
+                             use_container_width=True)
+                if st.button("🔎 Reveal what happened next (the agents never saw this)"):
+                    rows = []
+                    for w in s["watch"]:
+                        r = next_appearance(ds, w["event_id"], tl["anomaly"]["end"], int(w["within_min"]), s["where"])
+                        rows.append({"event_id": w["event_id"], "name": w["name"], "within_min": w["within_min"],
+                                     "appeared": "✅ yes" if r["appeared"] else "❌ no", "first_at": r["first_at"],
+                                     "base_rate (any window this long, 72 h before)": r["base_rate"]})
+                    inc["reveal"] = rows
+                if inc.get("reveal"):
+                    st.dataframe(pd.DataFrame(inc["reveal"]), hide_index=True, use_container_width=True)
+            if s.get("route") == "advise":
+                st.subheader("4 · Advisor: recommended actions (waiting for a human)")
+                st.info(s.get("summary", ""))
+                for w in s.get("withheld", []):
+                    st.warning(f"Withheld **{w['action_id']}** ({w['action']}): {w['why_withheld']}")
+                props = s.get("proposals", [])
+                if props:
+                    st.dataframe(pd.DataFrame(props)[["action_id", "action", "confidence", "impact", "risk", "runbook",
+                                                      "matched_signals", "evidence_ids"]], hide_index=True, use_container_width=True)
+                if inc["waiting"] and props:
+                    dec = {}
+                    for p in props:
+                        a1, a2 = st.columns([1, 3])
+                        choice = a1.radio(p["action_id"], ["approve", "reject", "skip"], index=2, horizontal=True,
+                                          key=f"d_{inc['tid']}_{p['action_id']}")
+                        note = a2.text_input("note (why)", key=f"n_{inc['tid']}_{p['action_id']}", label_visibility="collapsed",
+                                             placeholder=f"note for {p['action_id']} (optional: remembered for similar incidents)")
+                        if choice != "skip":
+                            dec[p["action_id"]] = {"decision": choice, "note": note}
+                    if st.button("Submit decisions"):
+                        inc["state"] = resume_incident(inc["tid"], dec)
+                        inc["waiting"] = False
+                        st.rerun()
+                elif not inc["waiting"] and s.get("decisions") is not None:
+                    st.success(s["steps"][-1]["summary"])
+            else:
+                st.info("Not escalated and not High: the Prediction agent keeps watching; the Advisor was not called.")
+        dpath = config.RUNS_DIR / "decisions.jsonl"
+        if dpath.exists():
+            with st.expander("Decision log (append-only; the Advisor recalls it for similar incidents)"):
+                st.dataframe(pd.read_json(dpath, lines=True), hide_index=True, use_container_width=True)
+    with tab_eval:
+        ev = _json(config.ARTIFACTS_DIR / "incident_eval.json")
+        if ev:
+            st.markdown(f"**Incident graph on {ev['n_per_dataset']} High test-period incidents per system** "
+                        f"(model `{ev['model']}`), rules path vs LLM agents. Watch-list hit rate = share of watched "
+                        "events that really appeared in the window after the incident; base rate = how often they "
+                        "appear in any window that long.")
+            rows = []
+            for d, r in ev["datasets"].items():
+                for mode in ("rules", "llm"):
+                    if mode in r:
+                        rows.append({"system": d, "path": mode, **r[mode]})
+            st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True)
+        pj = _json(config.artifacts_dir("bgl") / "predictor.json")
+        if pj:
+            st.markdown("**Risk predictor, BGL (real labels, chronological test split)**")
+            h = pj["horizons"][str(pj["default_horizon_min"])]
+            m1, m2, m3, m4 = st.columns(4)
+            m1.metric(f"PR-AUC, next {pj['default_horizon_min']} min", h["test"]["pr_auc"], f"base rate {h['test']['base_rate']}", delta_color="off")
+            m2.metric("High band precision / recall", f"{h['test']['precision_high']} / {h['test']['recall_high']}")
+            m3.metric("Alert onsets warned before", f"{h['lead_time_test']['warned_before']} of {h['lead_time_test']['onsets']}")
+            m4.metric("Median lead time", f"{h['lead_time_test']['lead_minutes_median']} min")
+            st.caption(f"Model chosen on validation: {h['chosen']} (val PR-AUC {h['val_pr_auc']}). "
+                       "Honest limits: we also tested per-midplane prediction, single precursor event types and HDFS early "
+                       "warning; none beat simple baselines on the test period (scripts in logpulse/eval/predict_framings).")
