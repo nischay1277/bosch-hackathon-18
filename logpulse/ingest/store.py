@@ -121,7 +121,7 @@ def parse_dataset(dataset: str, max_lines: int | None = None, adapter: Adapter |
         log(f"[{dataset}] resuming after line {st['lines_done']:,} (next part {st['part']})")
     else:
         st = {"lines_done": 0, "part": 0, "total": total, "learn_until": int(total * config.SPLIT["train"]),
-              "parser": TemplateParser(), "new_parser": TemplateParser(), "counts": Counter(), "first_seen": {},
+              "parser": TemplateParser(dataset), "new_parser": TemplateParser(dataset), "counts": Counter(), "first_seen": {},
               "unparsed": 0, "continuation": 0, "seconds": 0.0, "carry": {}, "sliced_at": None, "projected_min": None}
         log(f"[{dataset}] {total:,} lines; Drain3 learns on lines 1-{st['learn_until']:,}, then freezes")
     labels = hdfs_block_labels() if dataset == "hdfs" else None

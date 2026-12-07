@@ -128,12 +128,27 @@ def test_layout(dataset: str, adapter: Adapter, lines: list[str]) -> dict:
     return m
 
 
+# One worked example in the prompt (a made-up system, not one of our datasets). It compiles with compile_spec.
+EXAMPLE_LINE = "2024-01-05 10:22:01 WARN [worker-3] Disk almost full"
+EXAMPLE_SPEC = json.dumps({"fields": [
+    {"kind": "timestamp", "format": "%Y-%m-%d %H:%M:%S"}, {"kind": "literal", "text": " "}, {"kind": "level"},
+    {"kind": "literal", "text": " ["}, {"kind": "component", "until": "]"}, {"kind": "literal", "text": "] "},
+    {"kind": "message"}], "year_in_timestamp": True})
+
+
+def _invalid_feedback(e: Exception) -> str:
+    return f"Your previous answer was rejected before testing: {str(e)[:200]}. Follow the rules and the example."
+
+
 def _propose(llm, dataset: str, sample: list[str], feedback: str | None) -> LayoutSpec:
     prompt = (
         "You describe the fixed header of log lines so code can split header from message.\n"
         "Return a LayoutSpec: an ordered list of fields. Kinds: literal (exact text incl. spaces/brackets), "
         "timestamp (strptime format), level, component (use `until` if it can contain spaces), pid, word, skip, "
         "label, message (always last). Set year_in_timestamp=false if the timestamp has no year.\n"
+        "Rules: the timestamp is ONE field of kind timestamp with a strptime format (never a literal); every space, "
+        "bracket or colon between fields is a literal field; the last field is kind message.\n"
+        f"Example (a different system). Line: {EXAMPLE_LINE}\nLayoutSpec: {EXAMPLE_SPEC}\n"
         f"Dataset: {dataset}. Sample lines (IPs and hosts masked):\n" + "\n".join(sample[:SAMPLE_SIZE])
         + (f"\n\nYour previous layout failed the test:\n{feedback}" if feedback else ""))
     return llm.with_structured_output(LayoutSpec).invoke(prompt)
@@ -178,6 +193,7 @@ def run_parser_agent(dataset: str, log=print) -> dict:
                     "\n".join(mask_for_llm(x) for x in m["failing_examples"])
             except Exception as e:  # invalid JSON, bad format, timeout: counts as a try
                 attempts.append({"source": f"llm try {attempt}", "error": str(e)[:200]})
+                feedback = _invalid_feedback(e)   # the error goes back to the LLM
     attempts.append({"source": "builtin", **{k: v for k, v in mb.items() if k != "failing_examples"}})
 
     layout = {"dataset": dataset, **{k: v for k, v in best.items() if k != "metrics"},
@@ -217,5 +233,6 @@ def dry_run_llm(dataset: str, n_lines: int = 20_000) -> dict:
         except Exception as e:  # invalid output or a bad format counts as a try, like in the real run
             attempts.append({"try": attempt, "error": str(e)[:160], "pass": False,
                              "seconds": round(time.perf_counter() - t0, 1)})
+            feedback = _invalid_feedback(e)
     return {"lines_tested": len(lines), "attempts": attempts, "passed": any(a.get("pass") for a in attempts),
             "model": model_name()}

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import time
 import os
 import sys
 from pathlib import Path
@@ -18,6 +19,32 @@ load_dotenv(config.REPO_ROOT / ".env", override=True)       # pick up LLM_MODEL 
 
 st.set_page_config(page_title="LogPulse", page_icon="📈", layout="wide")
 LLM = os.environ.get("LLM_MODEL") or "none (rules path)"
+
+
+@st.cache_resource(show_spinner=False)
+def _live_cache() -> dict:
+    """10-log demo results, shared by every browser session of this server (key = lines, dataset, options)."""
+    return {}
+
+
+@st.cache_resource(show_spinner=False)
+def _warm_up_llm() -> bool:
+    """Load the model into Ollama once when the dashboard starts, so the first demo click has no cold start."""
+    import threading
+
+    def _go():
+        try:
+            from logpulse.agents.llm import get_llm
+            llm = get_llm()
+            if llm is not None:
+                llm.invoke("Reply with OK.")
+        except Exception:
+            pass                                   # warm-up is best effort; the demo still works without it
+    threading.Thread(target=_go, daemon=True).start()
+    return True
+
+
+_warm_up_llm()
 
 
 def _json(p: Path) -> dict:
@@ -190,7 +217,9 @@ elif page.startswith("3"):
                             ["lines from a window our detectors flagged", "lines from a quiet training window"],
                             horizontal=False, help="Only fills the text box. The agents are NOT told which one it is.")
     kind = "anomalous" if kind_label.startswith("lines from a window") else "normal"
-    ask_llm = c[2].checkbox("Also ask the Parser agent's LLM to propose a header layout for these lines", value=True)
+    ask_llm = c[2].checkbox("Also ask the Parser agent's LLM to propose a header layout for these lines (+~30 s)",
+                            value=False)
+    fresh = c[2].checkbox("Run fresh (ignore the cached result for these exact lines)", value=False)
     src = ds if ds in samples else next(iter(samples), None)
     default = "\n".join((samples.get(src, {}) or {}).get(kind, [])[:10]) if src else ""
     text = st.text_area("Log lines (paste or edit, one per line)", default, height=230, key=f"{src}-{kind}")
@@ -199,8 +228,19 @@ elif page.startswith("3"):
 
         import logpulse.agents.live as live_mod
         importlib.reload(live_mod)                       # always the current code, even on a long-running server
-        with st.spinner(f"Running the agents with {LLM} ..."):
-            res = live_mod.run_live(text.splitlines()[:10], None if ds.startswith("auto") else ds, ask_parser_llm=ask_llm)
+        cache, key = _live_cache(), (text, ds, ask_llm)
+        if key in cache and not fresh:
+            res, when = cache[key]
+            st.caption(f"Result of the run at {when} for these exact lines (cached so the demo is instant). "
+                       "Tick 'Run fresh' to run the agents again.")
+        else:
+            with st.spinner(f"Running the agents with {LLM} ..."):
+                res = live_mod.run_live(text.splitlines()[:10], None if ds.startswith("auto") else ds,
+                                        ask_parser_llm=ask_llm)
+            cache[key] = (res, time.strftime("%H:%M:%S"))
+        if LLM != "none (rules path)" and any(s["kind"] == "agent" and s["decided_by"] == "rules" for s in res["steps"]):
+            st.info("One agent step used its rules path (the LLM did not answer in time or its answer was rejected). "
+                    "That is the designed fallback: the result is still checked by the Critic and the gate.")
         S = {s["agent"]: s for s in res["steps"]}
 
         def stage(n, title, who, step, inp, out_fn):

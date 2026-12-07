@@ -25,13 +25,22 @@ MASKS = [
     (r"(?<![\w.])[-+]?\d+(?:\.\d+)?(?![\w.])", "NUM"),
 ]
 
+# Per-dataset masks, applied before the shared ones (each system bundle has its own frozen parser).
+EXTRA_MASKS = {
+    # Proxifier names a host:port in every connection line. Without this mask a host that keeps recurring
+    # (proxy.cse.cuhk.edu.hk:5070) becomes its own event type, so one event ("connection open through proxy")
+    # was split into two and the test period looked like a new mix of events (D2 false positives).
+    "proxifier": [(r"(?<![\w.-])[A-Za-z][\w-]*(?:\.[\w-]+)+:\d+(?![\w.])", "HOST")],
+}
 
-def make_miner() -> TemplateMiner:
+
+def make_miner(dataset: str | None = None) -> TemplateMiner:
     cfg = TemplateMinerConfig()
     cfg.drain_sim_th = 0.4          # how similar a message must be to join a template
     cfg.drain_depth = 4             # prefix-tree depth
     cfg.drain_max_children = 100
-    cfg.masking_instructions = [MaskingInstruction(pattern, name) for pattern, name in MASKS]
+    cfg.masking_instructions = [MaskingInstruction(pattern, name)
+                                for pattern, name in EXTRA_MASKS.get(dataset, []) + MASKS]
     cfg.mask_prefix, cfg.mask_suffix = "<", ">"
     cfg.parametrize_numeric_tokens = True
     cfg.profiling_enabled = False
@@ -39,8 +48,8 @@ def make_miner() -> TemplateMiner:
 
 
 class TemplateParser:
-    def __init__(self) -> None:
-        self.miner = make_miner()
+    def __init__(self, dataset: str | None = None) -> None:
+        self.miner = make_miner(dataset)
         self.cache: dict[str, int] = {}   # masked message -> template id
         self.misses: set[str] = set()     # masked messages that matched nothing after the freeze
 

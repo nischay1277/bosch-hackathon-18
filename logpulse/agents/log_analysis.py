@@ -16,7 +16,7 @@ from logpulse.agents import analysis_tools as T
 from logpulse.agents.investigator import check_proposal, investigate, new_severity, rule_verdict
 from logpulse.agents.llm import get_llm, model_name
 from logpulse.agents.tools import mask_for_llm, trace
-from logpulse.agents.validator import check_numbers
+from logpulse.agents.validator import check_claims, check_numbers
 from logpulse.common import config
 from logpulse.common.schema import Findings
 from logpulse.detect.detectors import NEVER_CUT
@@ -203,12 +203,14 @@ def gate(state) -> dict:
         aid = prop["anomaly_id"]
         ok = checks.get(aid, {}).get("accepted", False)
         reason, reason_by = prop["reason"], prop["by"]
-        if check_numbers(reason, facts):
+        blocked = check_numbers(reason, facts) + check_claims(reason, inv["tool_facts"][aid])
+        if blocked:                           # a number or a claim the facts don't support -> rules reason
             reason, reason_by = rule_verdict(inv["tool_facts"][aid])[1], "rules"
         final = new_severity(prop["old_severity"], prop["verdict"]) if ok else prop["old_severity"]
         triage.append({"anomaly_id": aid, "verdict": prop["verdict"], "accepted": ok,
                        "critic": checks.get(aid, {}).get("why"), "old_severity": prop["old_severity"],
-                       "final_severity": final, "reason": reason, "reason_by": reason_by})
+                       "final_severity": final, "reason": reason, "reason_by": reason_by,
+                       "gate_blocked": blocked})
     if config.DATASETS[ds].labelled and triage:      # report only: labels are never shown to the agent
         an = pd.read_parquet(config.processed_dir(ds) / "anomalies.parquet", columns=["anomaly_id", "unit_id"])
         units = pd.read_parquet(config.processed_dir(ds) / "units.parquet", columns=["unit_id", "label"])

@@ -23,7 +23,7 @@ from logpulse.agents.investigator import Verdict, check_proposal, new_severity, 
 from logpulse.agents.llm import get_llm, model_name
 from logpulse.agents.parser_agent import adapter_from_layout
 from logpulse.agents.tools import mask_for_llm
-from logpulse.agents.validator import check_numbers
+from logpulse.agents.validator import check_claims, check_numbers
 from logpulse.common import config
 from logpulse.ingest.tags import normalise_level
 
@@ -46,7 +46,8 @@ def bundle(dataset: str) -> dict:
     seen = set(json.loads((art / "train_templates.json").read_text()))
     return {"layout": layout, "adapter": adapter_from_layout(dataset, layout), "parser": drain["parser"],
             "new_parser": drain["new_parser"], "fitted": fitted, "thr": thr, "tpl": tpl, "share": share,
-            "seen": seen, "median_lines": float(units.loc[tr, "n_lines"].median())}
+            "seen": seen, "misaligned": any(t >= 100_000 for t in seen),   # same rule as features.build_units
+            "median_lines": float(units.loc[tr, "n_lines"].median())}
 
 
 def _step(steps, agent, kind, decided_by, summary, detail, t0):
@@ -143,7 +144,7 @@ def run_live(lines: list[str], dataset: str | None = None, ask_parser_llm: bool 
         ev.append({"line": p["line"], "message": p["message"][:160], "template_id": tid, "event": (str(tpl.at[tid, "name"]) if known else "NEW event type"),
                    "template": (str(tpl.at[tid, "text"])[:90] if known else key[:90]), "category": cat,
                    "level": p["level"], "seen_in_training": tid in b["seen"] if tid is not None else False,
-                   "new_event_type": tid is None or tid >= 100_000,
+                   "new_event_type": tid is None or ((tid not in b["seen"]) if b["misaligned"] else tid >= 100_000),
                    "is_error": p["level"] in ("ERROR", "FATAL") or cat == "error",
                    "is_warn": p["level"] == "WARN" or cat == "warning"})
     evdf = pd.DataFrame(ev)
@@ -238,11 +239,7 @@ def run_live(lines: list[str], dataset: str | None = None, ask_parser_llm: bool 
     # 7. Code gate
     t0 = time.perf_counter()
     bad = check_numbers(reason, facts)
-    low = reason.lower()                 # claim check: words must match the facts too, not only numbers
-    if "new event" in low and cmp["new_event_types"] == 0:
-        bad = bad + ["claims new event types, facts have 0"]
-    if "error" in low and cmp["error_lines"] == 0 and "no error" not in low:
-        bad = bad + ["claims errors, facts have 0 error lines"]
+    bad = bad + check_claims(reason, cmp)  # words must match the facts too, not only numbers
     if bad:
         verdict, reason = rule_verdict(cmp)
     final = new_severity(sev, verdict) if sev and ok else (sev or ("Medium" if verdict == "escalate" else None))

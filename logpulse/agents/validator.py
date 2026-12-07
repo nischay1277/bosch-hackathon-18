@@ -50,3 +50,15 @@ def check_numbers(text: str, facts: dict) -> list[str]:
         if not _matches(tok, known):
             bad.append(tok)
     return bad
+
+
+def check_claims(text: str, cmp: dict) -> list[str]:
+    """Words must match the facts too: a reason may not claim new event types or errors that the
+    baseline comparison (compare_to_baseline output) says are 0. Empty list = passes."""
+    low, bad = text.lower(), []
+    if "new event" in low and cmp.get("new_event_types", 1) == 0 and "no new event" not in low \
+            and "0 new event" not in low:
+        bad.append("claims new event types, facts have 0")
+    if "error" in low and cmp.get("error_lines", 1) == 0 and "no error" not in low and "0 error" not in low:
+        bad.append("claims errors, facts have 0 error lines")
+    return bad

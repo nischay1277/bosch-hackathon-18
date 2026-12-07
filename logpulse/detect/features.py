@@ -125,9 +125,13 @@ def build_units(dataset: str, log=print) -> dict:
     # Features (p_/c_) use only templates seen in training units.
     train_ids = set(units.loc[units["split"] == "train", "unit_id"])
     seen = set(counts.loc[counts["unit_id"].isin(train_ids), "template_id"])
-    # BGL keeps creating message types inside its training period (806 new after the Drain3 freeze), so there
-    # "new" = not seen in any training unit (the train time boundary); this is the definition BGL was built with.
-    is_new = ~counts["template_id"].isin(seen) if dataset == "bgl" else counts["template_id"] >= NEW_TEMPLATE_OFFSET
+    # Drain3 freezes at 60% of the LINES; the split is by TIME. If post-freeze templates already occur inside
+    # training units (log not in time order: BGL, Proxifier), the freeze is not the train boundary, so there
+    # "new" = not seen in any training unit. Otherwise "new" = created after the freeze. Decided from train only.
+    misaligned = bool(((counts["template_id"] >= NEW_TEMPLATE_OFFSET) & counts["unit_id"].isin(train_ids)).any())
+    is_new = ~counts["template_id"].isin(seen) if misaligned else counts["template_id"] >= NEW_TEMPLATE_OFFSET
+    log(f"[{dataset}] new event type = {'not seen in a training unit' if misaligned else 'created after the Drain3 freeze'}"
+        f" (post-freeze templates inside training units: {misaligned})")
     new = counts[is_new].groupby("unit_id")["template_id"].nunique()
     units["n_new_templates"] = units["unit_id"].map(new).fillna(0).astype("int64")
     units = units[UNITS_COLUMNS]
