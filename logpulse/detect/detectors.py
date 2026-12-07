@@ -83,7 +83,7 @@ class D5IsolationForest:
     description = "Unusual combination of event mix and rates (IsolationForest, explained with SHAP)."
 
     def fit(self, X, y=None, X_val=None, y_val=None):
-        self.cols = [c for c in X.columns if c.startswith("p_")] + ["log_lines", "error_rate", "warn_rate"]
+        self.cols = [c for c in X.columns if c.startswith(("p_", "c_"))] + ["log_lines", "error_rate", "warn_rate"]
         train = X[self.cols]
         if len(train) > 100_000:
             train = train.sample(100_000, random_state=SEED)
@@ -101,7 +101,7 @@ class LGBMSupervised:
 
     def fit(self, X, y=None, X_val=None, y_val=None):
         from lightgbm import LGBMClassifier
-        self.cols = [c for c in X.columns if c.startswith("p_")] + ["log_lines", "error_rate", "warn_rate", "new_templates"]
+        self.cols = [c for c in X.columns if c.startswith(("p_", "c_"))] + ["log_lines", "error_rate", "warn_rate", "new_templates"]
         self.model = LGBMClassifier(n_estimators=200, learning_rate=0.05, num_leaves=31, class_weight="balanced",
                                     random_state=SEED, deterministic=True, force_row_wise=True, n_jobs=1, verbose=-1)
         self.model.fit(X[self.cols].to_numpy(dtype=np.float32), y.astype(int))

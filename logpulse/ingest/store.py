@@ -160,6 +160,8 @@ def parse_dataset(dataset: str, max_lines: int | None = None, adapter: Adapter |
             if dataset == "hdfs":
                 m = BLOCK_ID.search(msg)
                 session = m.group(0) if m else None
+            elif dataset == "bgl":                      # BGL units are per node x time window
+                session = f.get("node")
             rows.append((line_no, f["ts"], f.get("component"), f.get("level"), tid, session, f.get("label")))
 
         if line_no % config.CHUNK_LINES == 0:         # chunk boundary: write part, save state

@@ -13,3 +13,5 @@ streamlit
 plotly
 pydantic
 python-dotenv
+langchain
+langchain-ollama

@@ -13,6 +13,7 @@ import pandas as pd
 from pydantic import BaseModel, Field
 
 from logpulse.agents import analysis_tools as T
+from logpulse.agents.investigator import check_proposal, investigate, new_severity, rule_verdict
 from logpulse.agents.llm import get_llm, model_name
 from logpulse.agents.tools import mask_for_llm, trace
 from logpulse.agents.validator import check_numbers
@@ -119,11 +120,23 @@ def log_analysis(state) -> dict:
     det = run_detection(ds, dets)
     ev = evaluate(ds)
     facts = build_facts(ds, det, ev)
+    # investigation loop: the agent chooses which anomalies to open and what to call next
+    feedback = state.get("critic", {}).get(ds, {}).get("feedback", []) if rnd > 1 else []
+    inv = investigate(ds, feedback=feedback)
+    for st in inv["steps"]:
+        trace(state["run_id"], "log_analysis", "tool_call", ds, round=rnd, by=inv["by"], **st)
+    facts["investigation"] = inv
+    chosen = [p["anomaly_id"] for p in inv["proposals"]]
+    if chosen:                                 # report the anomalies the agent chose to investigate
+        an = T.top_anomalies(ds, 50)
+        an = an[an["anomaly_id"].isin(chosen)].set_index("anomaly_id").loc[chosen].reset_index()
+        facts["top_anomalies"] = [T.anomaly_report(ds, r).model_dump(mode="json") for _, r in an.iterrows()]
     _facts_path(ds).write_text(json.dumps(facts, indent=2, default=str))
     draft, by = draft_summary(facts)
     return {"analysis": {**state.get("analysis", {}),
                          ds: {"round": rnd, "detectors": dets, "decided_by": decided_by, "reason": why,
-                              "draft": draft, "generated_by": by, "anomalies": det["anomalies"]}}}
+                              "draft": draft, "generated_by": by, "anomalies": det["anomalies"],
+                              "investigated_by": inv["by"], "proposals": len(inv["proposals"])}}}
 
 
 def critic(state) -> dict:
@@ -145,13 +158,23 @@ def critic(state) -> dict:
     bad = check_numbers(a["draft"], facts)
     if bad:
         issues.append(f"numbers not found in the facts: {bad[:5]}")
-    revise = bool(drop) and a["round"] < MAX_ROUNDS
+    # re-check every proposal against the same tool facts
+    inv = facts.get("investigation", {})
+    checks, feedback = {}, []
+    for prop in inv.get("proposals", []):
+        ok, why = check_proposal(inv["tool_facts"][prop["anomaly_id"]], prop["verdict"])
+        checks[prop["anomaly_id"]] = {"accepted": ok, "why": why}
+        if not ok:
+            issues.append(f"{prop['anomaly_id']} {prop['verdict']} rejected: {why}")
+            feedback.append(f"{prop['anomaly_id']}: {prop['verdict']} rejected ({why})")
+    revise = (bool(drop) or (bool(feedback) and inv.get("by") == "llm")) and a["round"] < MAX_ROUNDS
     verdict = "revise" if revise else "accept"
     trace(state["run_id"], "critic", "verdict", ds, verdict=verdict, issues=issues, round=a["round"])
     hist = state.get("critic", {}).get(ds, {}).get("history", []) if a["round"] > 1 else []
     hist = hist + [{"round": a["round"], "verdict": verdict, "issues": issues, "detectors": a["detectors"]}]
     return {"critic": {**state.get("critic", {}), ds: {"verdict": verdict, "issues": issues, "drop_detectors": drop,
-                                                       "round": a["round"], "history": hist}}}
+                                                       "round": a["round"], "history": hist, "checks": checks,
+                                                       "feedback": feedback}}}
 
 
 def route_critic(state) -> str:
@@ -170,6 +193,32 @@ def gate(state) -> dict:
     signals = [f"{s['template']} ({s['text'][:60]}) is {s['lift']}x more frequent {s['where']} High anomalies "
                f"({s['seen_in']} of {s['of']})" for s in facts["early_signals"]]
     comps = [f"{x['component']}: {x['error_lines']} error lines, {x['lines']} lines" for x in facts["affected_components"]]
+    # apply the accepted proposals (triage); reasons with numbers that are not in the facts get the rules reason
+    inv, checks, triage = facts.get("investigation", {}), c.get("checks", {}), []
+    for prop in inv.get("proposals", []):
+        aid = prop["anomaly_id"]
+        ok = checks.get(aid, {}).get("accepted", False)
+        reason, reason_by = prop["reason"], prop["by"]
+        if check_numbers(reason, facts):
+            reason, reason_by = rule_verdict(inv["tool_facts"][aid])[1], "rules"
+        final = new_severity(prop["old_severity"], prop["verdict"]) if ok else prop["old_severity"]
+        triage.append({"anomaly_id": aid, "verdict": prop["verdict"], "accepted": ok,
+                       "critic": checks.get(aid, {}).get("why"), "old_severity": prop["old_severity"],
+                       "final_severity": final, "reason": reason, "reason_by": reason_by})
+    if config.DATASETS[ds].labelled and triage:      # report only: labels are never shown to the agent
+        an = pd.read_parquet(config.processed_dir(ds) / "anomalies.parquet", columns=["anomaly_id", "unit_id"])
+        units = pd.read_parquet(config.processed_dir(ds) / "units.parquet", columns=["unit_id", "label"])
+        lab = an.merge(units, on="unit_id").set_index("anomaly_id")["label"]
+        for t in triage:
+            t["true_label"] = None if pd.isna(lab.get(t["anomaly_id"])) else int(lab.get(t["anomaly_id"]))
+            t["verdict_correct"] = None if t["true_label"] is None else (
+                (t["true_label"] == 0) if t["verdict"] == "downgrade" else (t["true_label"] == 1))
+    tri = {t["anomaly_id"]: t for t in triage}
+    for r in facts["top_anomalies"]:
+        t = tri.get(r["anomaly"]["anomaly_id"])
+        if t and t["accepted"] and t["final_severity"] != t["old_severity"]:
+            r["anomaly"]["severity"] = t["final_severity"]
+            r["anomaly"]["reason"] += f" | triage: {t['verdict']} from {t['old_severity']}: {t['reason']}"
     findings = Findings(dataset_profile=facts["profile"], top_anomalies=facts["top_anomalies"], early_signals=signals,
                         affected_components=comps, evaluation=facts["evaluation"], generated_by=by)
     out = config.processed_dir(ds)
@@ -177,7 +226,10 @@ def gate(state) -> dict:
     caveats = [i for h in c.get("history", []) for i in h["issues"] if "drift" in i]
     analysis = {"dataset": ds, "summary": summary, "generated_by": by, "model": model_name() if by == "llm" else None,
                 "rounds": a["round"], "detectors": a["detectors"], "detector_choice": a["reason"],
-                "critic_issues": c.get("issues", []), "critic_history": c.get("history", []), "caveats": caveats, "gate": {"ungrounded_numbers": bad,
+                "critic_issues": c.get("issues", []), "critic_history": c.get("history", []), "caveats": caveats,
+                "investigation": {"by": inv.get("by"), "fallback_reason": inv.get("fallback_reason"),
+                                  "steps": inv.get("steps", []), "triage": triage},
+                "gate": {"ungrounded_numbers": bad,
                                                                                      "passed": not bad}}
     (out / "analysis.json").write_text(json.dumps(analysis, indent=2))
     return {"findings": {**state.get("findings", {}), ds: {"summary": summary, "anomalies": a["anomalies"],

@@ -23,14 +23,21 @@ BASELINE_METRICS = ["n_lines", "n_error", "n_warn", "error_rate", "n_new_templat
 
 
 def load_features(dataset: str) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """(units, X): X has one row per unit: share of each learned event type (p_T*) + rates + raw counts."""
+    """(units, X): one row per unit. For every event type seen in training: its share of the unit (p_T*) and its
+    log count (c_T*); shares alone get diluted when one event repeats (a hot HDFS block served 203 times made
+    every other event look 'missing'). Plus rates and raw counts."""
     import numpy as np
     out = config.processed_dir(dataset)
     units = pd.read_parquet(out / "units.parquet")
     counts = pd.read_parquet(out / "counts.parquet")
-    learned = [c for c in counts.columns if c.startswith("T") and int(c[1:]) < NEW_TEMPLATE_OFFSET]
+    tt = config.artifacts_dir(dataset) / "train_templates.json"
+    seen = set(json.loads(tt.read_text())) if tt.exists() else None
+    learned = [c for c in counts.columns if c.startswith("T")
+               and (int(c[1:]) in seen if seen is not None else int(c[1:]) < NEW_TEMPLATE_OFFSET)]
     n = units["n_lines"].to_numpy(dtype=np.float32)
-    X = pd.DataFrame(counts[learned].to_numpy(dtype=np.float32) / n[:, None], columns=[f"p_{c}" for c in learned])
+    C = counts[learned].to_numpy(dtype=np.float32)
+    X = pd.concat([pd.DataFrame(C / n[:, None], columns=[f"p_{c}" for c in learned]),
+                   pd.DataFrame(np.log1p(C), columns=[f"c_{c}" for c in learned])], axis=1)
     X["log_lines"] = np.log1p(n)
     X["error_rate"] = units["n_error"].to_numpy(dtype=np.float32) / n
     X["warn_rate"] = units["n_warn"].to_numpy(dtype=np.float32) / n
@@ -72,33 +79,57 @@ def chrono_split(n: int) -> list[str]:
     return ["train" if i < a else "val" if i < b else "test" for i in range(n)]
 
 
+UNIT_MODE = {"hdfs": "session", "bgl": "node_window"}     # everything else: global time windows
+# BGL location = midplane (rack-midplane, e.g. R02-M1 = 512 compute nodes); per single node gave 2M sparse units
+LOC_EXPR = "coalesce(nullif(regexp_extract(session_id, '^(R[0-9]+-M[0-9])', 1), ''), session_id)"
+
+
+def unit_condition(dataset: str, row) -> str:
+    """SQL condition (events alias e) selecting the lines of one unit."""
+    mode = UNIT_MODE.get(dataset, "window")
+    if mode == "session":
+        return f"e.session_id = '{row['unit_id']}'"
+    cond = f"e.ts >= TIMESTAMP '{row['start']}' AND e.ts < TIMESTAMP '{row['end']}'"
+    if mode == "node_window":
+        cond += f" AND {LOC_EXPR.replace('session_id', 'e.session_id')} = '{str(row['unit_id']).split('@')[0]}'"
+    return cond
+
+
 def build_units(dataset: str, log=print) -> dict:
     con = duckdb.connect()
     con.execute(f"CREATE VIEW ev AS {events_sql(dataset)}")
-    if dataset == "hdfs":
+    mode = UNIT_MODE.get(dataset, "window")
+    if mode == "session":
         unit_type, window = "session", None
-        key = "session_id"
-        where = "WHERE session_id IS NOT NULL"
-        start, end = "min(ts)", "max(ts)"
+        key, where, start, end = "session_id", "WHERE session_id IS NOT NULL", "min(ts)", "max(ts)"
     else:
-        unit_type, window = "window", pick_window(con, dataset)
+        unit_type, window = ("node_window" if mode == "node_window" else "window"), pick_window(con, dataset)
         interval = WINDOWS[window]
-        key = f"time_bucket(INTERVAL '{interval}', ts)"
-        where = ""
+        con.execute(f"CREATE OR REPLACE VIEW ev AS SELECT *, time_bucket(INTERVAL '{interval}', ts) AS bucket "
+                    f"FROM ({events_sql(dataset)})")
+        if mode == "node_window":
+            key, where = f"{LOC_EXPR} || '@' || CAST(bucket AS VARCHAR)", "WHERE session_id IS NOT NULL"
+        else:
+            key, where = "bucket", ""
         start, end = "min(bucket)", f"min(bucket) + INTERVAL '{interval}'"
-        con.execute(f"CREATE OR REPLACE VIEW ev AS SELECT *, {key} AS bucket FROM ({events_sql(dataset)})")
-        key = "bucket"
     units = con.execute(f"""
         SELECT CAST({key} AS VARCHAR) AS unit_id, '{unit_type}' AS unit_type, {start} AS start, {end} AS "end",
                count(*) AS n_lines, sum(is_error::INT)::BIGINT AS n_error, sum(is_warn::INT)::BIGINT AS n_warn,
-               count(DISTINCT CASE WHEN is_new THEN template_id END) AS n_new_templates,
-               max(label) AS label
+               0 AS n_new_templates, max(label) AS label
         FROM ev {where} GROUP BY {key} ORDER BY start, unit_id""").df()
     units["split"] = chrono_split(len(units))
-    units = units[UNITS_COLUMNS]
 
     counts = con.execute(f"""SELECT CAST({key} AS VARCHAR) AS unit_id, template_id, count(*) AS n
                              FROM ev {where} GROUP BY 1, 2""").df()
+    # "new event type" = a template never seen in any TRAINING unit (the freeze is at the train time boundary,
+    # not at 60% of the lines, so the train units have none by construction)
+    train_ids = set(units.loc[units["split"] == "train", "unit_id"])
+    seen = set(counts.loc[counts["unit_id"].isin(train_ids), "template_id"])
+    new = counts[~counts["template_id"].isin(seen)].groupby("unit_id")["template_id"].nunique()
+    units["n_new_templates"] = units["unit_id"].map(new).fillna(0).astype("int64")
+    units = units[UNITS_COLUMNS]
+    (config.artifacts_dir(dataset) / "train_templates.json").write_text(json.dumps(sorted(int(t) for t in seen)))
+
     wide = counts.pivot_table(index="unit_id", columns="template_id", values="n", fill_value=0, aggfunc="sum")
     wide.columns = [f"T{c}" for c in wide.columns]
     wide = wide.reindex(units["unit_id"]).fillna(0).astype("int32").reset_index()

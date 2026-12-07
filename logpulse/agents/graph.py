@@ -88,6 +88,8 @@ def ingest(state: RunState) -> dict:
     stats = parse_dataset(ds, adapter=adapter_from_layout(ds, layout), layout_source=layout["decided_by"])
     build_units(ds)
     prof = build_profile(ds)
+    from logpulse.ingest.naming import name_templates
+    name_templates(ds)           # LLM names for the top event types (cached), rules names for the rest
     summary = {"events": prof["events"], "templates": prof["templates_learned"] + prof["templates_new_after_freeze"],
                "header_split_pct": stats["header_split_pct"], "unit_type": prof["unit_type"], "window": prof["window"]}
     return {"ingest": {**state.get("ingest", {}), ds: summary}}

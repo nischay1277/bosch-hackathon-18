@@ -43,9 +43,8 @@ def anomaly_report(dataset: str, row: pd.Series) -> AnomalyReport:
 
 
 def _unit_cond(dataset: str, row) -> str:
-    if dataset == "hdfs":
-        return f"e.session_id = '{row['unit_id']}'"
-    return f"e.ts >= TIMESTAMP '{row['start']}' AND e.ts < TIMESTAMP '{row['end']}'"
+    from logpulse.detect.features import unit_condition
+    return unit_condition(dataset, row)
 
 
 def affected_components(dataset: str, anomalies: pd.DataFrame, k: int = 5) -> list[dict]:
@@ -72,8 +71,9 @@ def early_signals(dataset: str, k: int = 3, min_lift: float = 3.0) -> list[dict]
     counts = pd.read_parquet(out / "counts.parquet")
     an = pd.read_parquet(out / "anomalies.parquet", columns=["unit_id", "severity"])
     high = units.index[units["unit_id"].isin(an.loc[an["severity"] == "High", "unit_id"]) & units["split"].ne("train")]
-    if dataset == "hdfs":
-        rows, kind = list(high), "inside flagged sessions"
+    from logpulse.detect.features import UNIT_MODE
+    if dataset in UNIT_MODE:      # sessions / per-node windows: the previous row is not the previous time step
+        rows, kind = list(high), "inside flagged units"
     else:
         rows, kind = [i - 1 for i in high if i - 1 >= 0 and (i - 1) not in set(high)], "in the window before"
     if not rows:

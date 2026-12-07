@@ -2,7 +2,8 @@
 
 Writes data/processed/<ds>/anomalies.parquet, evidence.parquet, detector_scores.parquet, explanations.json
 and the frozen bundle artifacts/<ds>/detectors.pkl + thresholds.json.
-Severity: High = 2+ detectors or an error spike (D3 z_error above its frozen limit); Medium = 1 detector;
+Severity, labelled (HDFS, BGL): noisy-OR of the flagging detectors' validation precision; >=0.8 High, >=0.4 Medium.
+Severity, unlabelled: High = 2+ detectors or an error spike (D3 z_error above its frozen limit); Medium = 1 detector;
 Low = only D1 with a single new event type.
 """
 from __future__ import annotations
@@ -17,7 +18,7 @@ import pandas as pd
 from logpulse.common import config, ids
 from logpulse.common.schema import ANOMALIES_COLUMNS, EVIDENCE_COLUMNS
 from logpulse.detect.detectors import REGISTRY
-from logpulse.detect.features import load_features
+from logpulse.detect.features import load_features, unit_condition
 from logpulse.ingest.archive import LineReader
 
 TOP_K_EVIDENCE = 30      # anomalies that get full evidence (raw lines, templates, SHAP, counterfactual)
@@ -56,10 +57,37 @@ def score_all(fitted: dict, X: pd.DataFrame) -> pd.DataFrame:
     return s
 
 
-def vote(scores: pd.DataFrame, X: pd.DataFrame, fitted: dict) -> pd.DataFrame:
+HIGH_CONF, MEDIUM_CONF = 0.8, 0.4
+
+
+def severity_weights(scores: pd.DataFrame, units: pd.DataFrame, fitted: dict) -> dict:
+    """Labelled data: weight = the detector's precision on the VALIDATION split (smoothed toward the anomaly base rate,
+    so a detector that never fired on validation gets the base rate, not 0.5)."""
+    va = units["split"].eq("val").to_numpy()
+    y = units.loc[va, "label"].fillna(0).astype(int).to_numpy()
+    base = float(y.mean()) if len(y) else 0.0
+    w = {}
+    for n in fitted:
+        f = scores.loc[va, f"{n}_flag"].to_numpy()
+        w[n] = round(float((y[f].sum() + base) / (f.sum() + 1)), 4)
+    return w
+
+
+def vote(scores: pd.DataFrame, X: pd.DataFrame, fitted: dict, weights: dict | None = None) -> pd.DataFrame:
     flags = [f"{n}_flag" for n in fitted]
     n_flags = scores[flags].sum(axis=1)
     sev = pd.Series(None, index=scores.index, dtype="object")
+    if weights:
+        # labelled: confidence = noisy-OR of the flagging detectors' validation precision
+        miss = pd.Series(1.0, index=scores.index)
+        for n in fitted:
+            miss = miss * scores[f"{n}_flag"].map({True: 1 - weights[n], False: 1.0})
+        conf = 1 - miss
+        sev[(n_flags > 0)] = "Low"
+        sev[(n_flags > 0) & (conf >= MEDIUM_CONF)] = "Medium"
+        sev[(n_flags > 0) & (conf >= HIGH_CONF)] = "High"
+        return pd.DataFrame({"severity": sev, "n_detectors": n_flags, "score": conf.round(4).where(n_flags > 0, 0.0)})
+    # unlabelled: count votes (2+ detectors or an error spike = High)
     sev[n_flags == 1] = "Medium"
     if "D1_flag" in scores:
         sev[(n_flags == 1) & scores["D1_flag"] & (X["new_templates"] == 1)] = "Low"
@@ -115,7 +143,8 @@ def run_detection(dataset: str, detectors: list[str] | None = None, log=print) -
     names = detectors or default_detectors(dataset)
     fitted = fit_detectors(units, X, names, log)
     scores = score_all(fitted, X)
-    voted = vote(scores, X, fitted)
+    weights = severity_weights(scores, units, fitted) if config.DATASETS[dataset].labelled else None
+    voted = vote(scores, X, fitted, weights)
     z = fitted["D3"].z(X) if "D3" in fitted else pd.DataFrame({"z_error": 0.0, "z_lines": 0.0}, index=X.index)
 
     flagged = voted.index[voted["severity"].notna()]
@@ -150,7 +179,8 @@ def run_detection(dataset: str, detectors: list[str] | None = None, log=print) -
     (out / "explanations.json").write_text(json.dumps(explanations, indent=2, default=str))
     with open(art / "detectors.pkl", "wb") as f:
         pickle.dump(fitted, f)
-    thresholds = {n: {"threshold": d.threshold, "description": d.description} for n, d in fitted.items()}
+    thresholds = {n: {"threshold": d.threshold, "description": d.description,
+                      **({"severity_weight": weights[n]} if weights else {})} for n, d in fitted.items()}
     (art / "thresholds.json").write_text(json.dumps(thresholds, indent=2))
     counts = an_out["severity"].value_counts().to_dict() if len(an_out) else {}
     log(f"[{dataset}] detectors {list(fitted)}: {len(an_out):,} anomalies {counts}")
@@ -160,7 +190,9 @@ def run_detection(dataset: str, detectors: list[str] | None = None, log=print) -
 def _deep_evidence(dataset, top, units, X, fitted, an, explanations) -> list[dict]:
     """Raw log lines, top event types, SHAP and a counterfactual for the top anomalies."""
     out_dir = config.processed_dir(dataset)
-    texts = pd.read_parquet(out_dir / "templates.parquet").set_index("template_id")["text"]
+    tpl = pd.read_parquet(out_dir / "templates.parquet").set_index("template_id")
+    texts = tpl["text"]
+    names = tpl["name"] if "name" in tpl else pd.Series(dtype=object)
     counts = pd.read_parquet(out_dir / "counts.parquet")
     train_mask = units["split"].eq("train").to_numpy()
     train_share = counts.loc[train_mask].drop(columns="unit_id").sum() / max(units.loc[train_mask, "n_lines"].sum(), 1)
@@ -169,10 +201,7 @@ def _deep_evidence(dataset, top, units, X, fitted, an, explanations) -> list[dic
     tpl_path = (out_dir / "templates.parquet").as_posix()
     picks, evidence = {}, []
     for k, a in top.iterrows():
-        if dataset == "hdfs":
-            cond = f"e.session_id = '{a['unit_id']}'"
-        else:
-            cond = f"e.ts >= TIMESTAMP '{a['start']}' AND e.ts < TIMESTAMP '{a['end']}'"
+        cond = unit_condition(dataset, a)
         lo, hi = con.execute(f"SELECT min(line_no), max(line_no) FROM read_parquet('{ev_path}') e WHERE {cond}").fetchone()
         sample = [r[0] for r in con.execute(
             f"""SELECT e.line_no FROM read_parquet('{ev_path}') e JOIN read_parquet('{tpl_path}') t USING (template_id)
@@ -192,7 +221,7 @@ def _deep_evidence(dataset, top, units, X, fitted, an, explanations) -> list[dic
         row = counts.iloc[i].drop("unit_id")
         top_t = row[row > 0].sort_values(ascending=False).head(3)
         n_lines = float(units.loc[i, "n_lines"])
-        desc = "; ".join(f"{c} x{int(v)} (expected {train_share.get(c, 0) * n_lines:.1f}): {str(texts.get(int(c[1:]), ''))[:90]}"
+        desc = "; ".join(f"{c} x{int(v)} (expected {train_share.get(c, 0) * n_lines:.1f}) [{names.get(int(c[1:])) or ''}]: {str(texts.get(int(c[1:]), ''))[:90]}"
                          for c, v in top_t.items())
         ref_t = f"counts.parquet unit_id={a['unit_id']} top templates"
         evidence.append({"evidence_id": ids.evidence_id(dataset, "template", ref_t), "kind": "template", "ref": ref_t,

@@ -5,7 +5,7 @@ import os
 
 from logpulse.common import config  # noqa: F401  (loads .env)
 
-LLM_TIMEOUT_S = 30
+LLM_TIMEOUT_S = 60      # local models (Ollama) need longer on the first call while they load
 
 
 def get_llm():
@@ -17,7 +17,10 @@ def get_llm():
     except ImportError:
         return None   # provider packages not installed yet
     try:
-        return init_chat_model(model, timeout=LLM_TIMEOUT_S, max_retries=1, temperature=0)
+        # Ollama: fixed seed (repeatable), capped output (no runaway generations), a real client timeout
+        extra = ({"seed": 42, "num_predict": 512, "num_ctx": 8192, "client_kwargs": {"timeout": LLM_TIMEOUT_S}}
+                 if model.startswith("ollama:") else {})
+        return init_chat_model(model, timeout=LLM_TIMEOUT_S, max_retries=1, temperature=0, **extra)
     except Exception:
         return None
 

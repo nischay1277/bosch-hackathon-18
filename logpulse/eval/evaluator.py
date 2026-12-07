@@ -40,6 +40,7 @@ def evaluate_labelled(dataset: str) -> dict:
         name = c[:-5]
         res["detectors"][name] = _metrics(y, t[c].astype(int).to_numpy(), days, t[f"{name}_score"].to_numpy())
     res["ensemble_any"] = _metrics(y, t["severity"].notna().astype(int).to_numpy(), days, t["score"].fillna(0).to_numpy())
+    res["ensemble_medium_up"] = _metrics(y, t["severity"].isin(["High", "Medium"]).astype(int).to_numpy(), days)
     res["ensemble_high"] = _metrics(y, t["severity"].eq("High").astype(int).to_numpy(), days)
     return res
 

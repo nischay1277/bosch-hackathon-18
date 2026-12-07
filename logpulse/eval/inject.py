@@ -31,6 +31,7 @@ def _counts(X: pd.DataFrame) -> pd.DataFrame:
 def _rebuild(C: pd.DataFrame, n_lines, n_error, new_t, n_warn_rate) -> pd.DataFrame:
     n = np.asarray(n_lines, dtype=np.float32)
     X = C.div(n, axis=0).astype(np.float32)
+    X = pd.concat([X, np.log1p(C).rename(columns=lambda c: "c_" + c[2:]).astype(np.float32)], axis=1)
     X["log_lines"] = np.log1p(n)
     X["error_rate"] = np.asarray(n_error, dtype=np.float32) / n
     X["warn_rate"] = np.asarray(n_warn_rate, dtype=np.float32)
