@@ -1,7 +1,7 @@
 # LogPulse – Team brief: architecture + demo (Day 1, Milestone 2)
 
 Read this once before the demo. Everything here matches the code on `main` and the numbers come from the
-latest full run (`runs/m2-final.jsonl`, `artifacts/<dataset>/evaluation.json`). Deeper detail: `docs/PROJECT-CONTEXT.md`.
+latest full run (`runs/m2-final.jsonl` + `runs/m2-final-bgl.jsonl`, `artifacts/<dataset>/evaluation.json`). Deeper detail: `docs/PROJECT-CONTEXT.md`.
 
 ---
 
@@ -58,6 +58,10 @@ raw archive (.zip/.tar.gz, streamed, never extracted)
 ### Where the LLM is actually used (be precise if asked)
 1. **Orchestrator** – picks the detector plan (code adds back any required detector it drops).
 2. **Parser agent** – proposes the header layout (regex + fields); code tests it before it is adopted.
+   **Be honest if asked:** all 6 saved layouts came from the built-in adapters (made before the LLM was on, and
+   reused because they still pass). In a live test llama3.2 (3B) failed all 3 tries on Proxifier (invalid layouts),
+   so the code test rejected it and the built-in adapter stayed. That is the guardrail working; a bigger model
+   (Gemini, llama3.1 8B) is the upgrade. Page 5 has a button to run this live (~1 min per try).
 3. **Template naming** – short names for the top 40 event types per dataset (cached).
 4. **Log Analysis agent** – the investigation loop: tools `list_candidates`, `compare_to_baseline`,
    `get_log_lines`, `get_explanation`, `propose`, `finish`; budget 14 tool calls / 180 s; if llama3.2 does not
@@ -84,7 +88,16 @@ Unlabelled: 2+ detectors or an error spike = High.
 ---
 
 ## 5. Results (real numbers – say "synthetic" for the 4 unlabelled datasets)
-_Final numbers from the `m2-final` run are being added (run in progress). Until then use PROJECT-CONTEXT §9._
+| Dataset | How measured | Result | Per injected type (unlabelled) |
+|---|---|---|---|
+| hdfs (labelled) | 115,013 test sessions, 1.46% anomalous | LightGBM P 0.9988 · R 0.9946 · **F1 0.9967** · MCC 0.9967 · PR-AUC 0.9982; any detector F1 0.9699 | — |
+| bgl (labelled) | 17,736 test units (midplane × 30 min), 21.84% anomalous | LightGBM P 0.381 · R 0.9688 · **F1 0.5469** · MCC 0.4398; Medium-and-up alerts F1 0.5466 · MCC 0.4396; any detector F1 0.4257 | — |
+| windows | SYNTHETIC injection, 100 test units, 50 per type | mean detection **0.51** · false-positive rate 0.13 | error burst 1.0 · new event 1.0 · volume spike 0.02 · mix shift 0.02 |
+| healthapp | SYNTHETIC injection, 460 test units, 50 per type | mean detection **0.775** · false-positive rate 0.037 | error burst 1.0 · new event 1.0 · volume spike 0.1 · mix shift 1.0 |
+| openssh | SYNTHETIC injection, 876 test units, 50 per type | mean detection **0.91** · false-positive rate 0.0263 | error burst 1.0 · new event 1.0 · volume spike 0.64 · mix shift 1.0 |
+| proxifier | SYNTHETIC injection, 172 test units, 46 per type | mean detection **0.7663** · false-positive rate 0.7326 | error burst 1.0 · new event 1.0 · volume spike 0.0652 · mix shift 1.0 |
+
+False-positive rate = share of untouched test units that got flagged. Unlabelled rows are **SYNTHETIC** injections (always say so). Runs: `m2-final` (all 6), `m2-final-bgl` (BGL re-run after restoring its new-event-type definition).
 
 **How to explain the weak spots honestly**
 - **Windows**: 2M lines fall in 172 active minutes, so the logs are very bursty. Volume spikes and mix shifts hide
@@ -110,7 +123,7 @@ Open http://127.0.0.1:8501. Sidebar shows the LLM (`ollama:llama3.2`) and the mo
 | 0:45–1:45 | **2 · Dataset findings** | pick BGL → *Show findings* → tabs Exploration → Error spikes → Early-warning signals → Agent investigation → Evaluation | "This is Milestone 2: patterns, error spikes, early-warning signals with evidence lines, and what the agent decided for each anomaly." |
 | 1:45–3:30 | **3 · Try 10 logs** | pick a dataset (or auto-detect), "lines from a window our detectors flagged", *Run the agents* | walk the stages (below), end on the **ANOMALY / NORMAL** banner and the per-line categories. Then run "quiet training window" → NORMAL |
 | 3:30–4:15 | **4 · Anomaly explorer** | top anomaly → detectors, SHAP bars, raw lines | "Every flag has the raw lines and the features that drove it." |
-| 4:15–5:00 | **5 · Agent trace** | run `m2-final`, dataset → node path, tool calls, checkpoints | "This is the real path the graph took, every tool call the agent made, and the checkpoints we can resume from." |
+| 4:15–5:00 | **5 · Agent trace** | run `m2-final`, dataset `openssh` → node path (look for the red *revise* edge), Parser agent section, tool calls, checkpoints | "This is the real path the graph took, what every node produced up to the anomalies, the Critic sending round 1 back, and the checkpoints we can resume from." |
 
 ### The 10-log demo, stage by stage (what each stage shows)
 | Stage | Input | Output |

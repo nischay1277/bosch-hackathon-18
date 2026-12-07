@@ -125,7 +125,10 @@ def build_units(dataset: str, log=print) -> dict:
     # Features (p_/c_) use only templates seen in training units.
     train_ids = set(units.loc[units["split"] == "train", "unit_id"])
     seen = set(counts.loc[counts["unit_id"].isin(train_ids), "template_id"])
-    new = counts[counts["template_id"] >= NEW_TEMPLATE_OFFSET].groupby("unit_id")["template_id"].nunique()
+    # BGL keeps creating message types inside its training period (806 new after the Drain3 freeze), so there
+    # "new" = not seen in any training unit (the train time boundary); this is the definition BGL was built with.
+    is_new = ~counts["template_id"].isin(seen) if dataset == "bgl" else counts["template_id"] >= NEW_TEMPLATE_OFFSET
+    new = counts[is_new].groupby("unit_id")["template_id"].nunique()
     units["n_new_templates"] = units["unit_id"].map(new).fillna(0).astype("int64")
     units = units[UNITS_COLUMNS]
     (config.artifacts_dir(dataset) / "train_templates.json").write_text(json.dumps(sorted(int(t) for t in seen)))

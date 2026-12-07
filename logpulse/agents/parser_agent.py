@@ -188,3 +188,34 @@ def run_parser_agent(dataset: str, log=print) -> dict:
     log(f"[{dataset}] parser agent: {layout['decided_by']} layout, {layout['metrics']['split_pct']}% split "
         f"on {layout['metrics']['lines_tested']:,} lines, quality {layout['parse_quality']}")
     return layout
+
+
+def dry_run_llm(dataset: str, n_lines: int = 20_000) -> dict:
+    """Dashboard demo: the same LLM path as run_parser_agent (propose -> compile -> test -> feed back failures),
+    on the first n_lines of the dataset. Writes nothing; the saved layout.json is untouched."""
+    import time
+    llm = get_llm()
+    if llm is None:
+        return {"error": "LLM_MODEL is not set: the Parser agent would use the built-in adapter", "attempts": []}
+    lines = [t for _, t in LineReader(config.DATASETS[dataset], max_lines=n_lines)]
+    sample = [mask_for_llm(t) for t in random.Random(config.SEED).sample(lines, min(SAMPLE_SIZE, len(lines)))]
+    attempts, feedback = [], None
+    for attempt in range(1, MAX_TRIES + 1):
+        t0 = time.perf_counter()
+        try:
+            spec = _propose(llm, dataset, sample, feedback)
+            pattern, ts_format, year = compile_spec(spec)
+            m = test_layout(dataset, Adapter(dataset, re.compile(pattern), ts_format, year), lines)
+            attempts.append({"try": attempt, "LLM fields": " · ".join(f.kind for f in spec.fields),
+                             "ts format": ts_format, "split %": m["split_pct"], "timestamp ok %": m["ts_parse_pct"],
+                             "components": m["components"], "pass": m["pass"],
+                             "seconds": round(time.perf_counter() - t0, 1), "regex": pattern[:160]})
+            if m["pass"]:
+                break
+            feedback = json.dumps({k: v for k, v in m.items() if k != "failing_examples"}) + "\nFailing lines:\n" + \
+                "\n".join(mask_for_llm(x) for x in m["failing_examples"])
+        except Exception as e:  # invalid output or a bad format counts as a try, like in the real run
+            attempts.append({"try": attempt, "error": str(e)[:160], "pass": False,
+                             "seconds": round(time.perf_counter() - t0, 1)})
+    return {"lines_tested": len(lines), "attempts": attempts, "passed": any(a.get("pass") for a in attempts),
+            "model": model_name()}

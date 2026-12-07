@@ -333,42 +333,134 @@ else:
     run = c[0].selectbox("Run (thread id)", [p.stem for p in runs])
     tr = pd.read_json(config.RUNS_DIR / f"{run}.jsonl", lines=True)
     tr["dataset"] = tr["dataset"].fillna("")
+    for col in ("round", "args", "tool", "issues", "verdict", "detectors", "decided_by", "plan", "result", "reason"):
+        if col not in tr:
+            tr[col] = None                # older traces lack some fields
     dsets = [d for d in tr["dataset"].unique() if d]
     ds = c[1].selectbox("Dataset", dsets) if dsets else None
     rows = tr[tr["dataset"].isin(["", ds])] if ds else tr
 
-    # 1. the path through the graph
-    st.subheader(f"1 · Path through the LangGraph for {ds}")
-    steps, rnd, verdict = [], 1, ""
-    for _, r in rows.iterrows():
-        if r["event"] == "decision":
-            rnd = int(r.get("round", 1) or 1)
-        if r["event"] == "verdict":
-            verdict = r.get("verdict", "")
-        if r["event"] in ("end", "error"):
-            label = r["node"].replace("_", " ")
-            if r["node"] == "log_analysis":
-                label += f"\nround {rnd}"
-            if r["node"] == "critic":
-                label += f"\n{verdict}"
-            if r["event"] == "error":
-                label += "\nERROR (rules fallback)"
-            steps.append((label, str(r["ts"])[11:19]))
-    if steps:
-        dot = ['digraph G { rankdir=LR; node [shape=box, style="rounded,filled", fillcolor="#c6dbef", fontname=Helvetica, fontsize=11];']
-        for i, (lab, ts) in enumerate(steps):
-            color = "#c7e9c0" if lab.startswith("gate") else "#fdd0a2" if lab.startswith(("ingest", "next")) else "#c6dbef"
-            text = (lab + chr(10) + ts).replace(chr(10), chr(92) + "n").replace('"', "'")   # DOT line breaks
-            dot.append(f'n{i} [label="{text}", fillcolor="{color}"];')
-        for i in range(len(steps) - 1):
-            dot.append(f'n{i} -> n{i + 1} [label="{i + 1}"];')
-        dot.append("}")
-        st.graphviz_chart("\n".join(dot), use_container_width=True)
-        st.caption("Edges are numbered in the order the graph took them. critic → log analysis again = the Critic "
-                   "sent the work back (revise). Every box is a checkpoint (see 3).")
+    # 1. the path through the agents, with what each node produced, up to the anomalies
+    st.subheader(f"1 · How the agents moved for {ds}: node by node, up to the anomalies")
+    out_dir, art = config.processed_dir(ds), config.artifacts_dir(ds)
+
+    def _j(p):
+        try:
+            return json.loads(p.read_text(encoding="utf-8"))
+        except Exception:
+            return {}
+    lay, ps = _j(art / "layout.json"), _j(out_dir / "parse_stats.json")
+    try:
+        n_units = len(pd.read_parquet(out_dir / "units.parquet", columns=["split"]))
+        sev = pd.read_parquet(out_dir / "anomalies.parquet", columns=["severity"])["severity"].value_counts()
+    except Exception:
+        n_units, sev = 0, pd.Series(dtype=int)
+    plan = next((r["plan"] for _, r in tr.iterrows() if r["event"] == "plan" and isinstance(r.get("plan"), dict)), {})
+    decs = rows[(rows["node"] == "log_analysis") & (rows["event"] == "decision")]
+    calls_all = rows[(rows["node"] == "log_analysis") & (rows["event"] == "tool_call")]
+    vers = rows[(rows["node"] == "critic") & (rows["event"] == "verdict")]
+    m = lay.get("metrics", {})
+    # (title, who, output, colour)  blue = agent, orange = tool / model, green = code gate
+    path = [("Orchestrator agent", "LLM",
+             f"plan: {len(plan.get('datasets', []))} datasets in order; {ds} unit = {plan.get('unit_type', {}).get(ds, '?')}", "#c6dbef"),
+            ("Parser agent", "LLM proposes, code tests",
+             f"saved layout re-tested: {m.get('split_pct', '?')}% of {m.get('lines_tested', 0):,} lines split "
+             f"(origin: {lay.get('decided_by', '?')})", "#c6dbef"),
+            ("Drain3 tool", "frozen templates",
+             f"{ps.get('lines_read', 0):,} lines → {ps.get('templates_learned', '?')} event types "
+             f"(+{ps.get('templates_new_after_freeze', '?')} new after freeze)", "#fdd0a2"),
+            ("Units + counts tool", "code", f"{n_units:,} units ({plan.get('unit_type', {}).get(ds, '?')}), "
+             "event-type counts per unit", "#fdd0a2")]
+    rounds = sorted({int(x) for x in decs["round"].dropna()}) if "round" in decs else []
+    for k in rounds or [1]:
+        d = decs[decs["round"] == k].iloc[0] if len(decs) else {}
+        dets = ", ".join(d.get("detectors") or []) if len(decs) else "?"
+        path.append((f"Log Analysis agent · round {k}", f"decided by {d.get('decided_by', '?') if len(decs) else '?'}",
+                     f"chose detectors: {dets}", "#c6dbef"))
+        last = k == (rounds[-1] if rounds else 1)
+        path.append(("Detectors (ML)", "frozen thresholds",
+                     (f"ANOMALIES: {int(sev.sum())} flagged · High {int(sev.get('High', 0))} · Medium "
+                      f"{int(sev.get('Medium', 0))} · Low {int(sev.get('Low', 0))}") if last else "flags units → anomalies",
+                     "#fdd0a2"))
+        nc = int((calls_all["round"] == k).sum()) if "round" in calls_all else 0
+        props = calls_all[(calls_all["round"] == k) & (calls_all["tool"] == "propose")] if "round" in calls_all else calls_all.iloc[0:0]
+        vc = pd.Series([str(a.get("verdict")).lower() for a in props["args"] if isinstance(a, dict)]).value_counts().to_dict()
+        path.append(("Investigation (agent + tools)", "LLM picks each tool call",
+                     f"{nc} tool calls; proposals: " + (", ".join(f"{v} {c}" for v, c in vc.items()) or "none"), "#c6dbef"))
+        v = vers[vers["round"] == k] if "round" in vers else vers
+        vv = v.iloc[0] if len(v) else {}
+        issues = (vv.get("issues") or []) if len(v) else []
+        path.append((f"Critic agent · round {k}", "checks vs facts",
+                     f"{vv.get('verdict', '?') if len(v) else '?'}: {len(issues)} issue(s)"
+                     + (f" e.g. {issues[0][:60]}" if issues else ""), "#c6dbef"))
+    path.append(("Code gate", "code", "numbers must be facts → findings.json", "#c7e9c0"))
+
+    def esc(s):
+        return s.replace('"', "'").replace(chr(10), chr(92) + "n")
+    dot = ['digraph G { rankdir=TB; nodesep=0.25; ranksep=0.25; node [shape=box, style="rounded,filled", '
+           'fontname=Helvetica, fontsize=10, width=6];']
+    for i, (title, who, outp, col) in enumerate(path):
+        dot.append(f'n{i} [label="{esc(title + "  (" + who + ")" + chr(10) + "OUT: " + outp)}", fillcolor="{col}"];')
+    for i in range(len(path) - 1):
+        lab = "revise" if path[i][0].startswith("Critic") and path[i + 1][0].startswith("Log Analysis") else ""
+        style = ', color="#d62728", fontcolor="#d62728"' if lab else ""
+        dot.append(f'n{i} -> n{i + 1} [label="{lab}"{style}];')
+    dot.append("}")
+    st.graphviz_chart("\n".join(dot), use_container_width=True)
+    st.caption("Blue = agent (decides) · orange = tool / ML model (computes) · green = code gate. A red 'revise' edge "
+               "= the Critic sent the work back and the Log Analysis agent ran again. Anomaly counts are from the "
+               "latest run of this dataset.")
+
+    # 2. the Parser agent: where the LLM helps in parsing
+    st.subheader("2 · Parser agent: where the LLM helps in parsing")
+    st.markdown("""
+**Job:** turn each raw line into `timestamp · component · level · message`, so Drain3 and the detectors can work.
+
+1. Take 200 lines spread over the first chunk (IPs / hosts masked) → **llama3.2 proposes the header layout**
+   (ordered fields + timestamp format) as structured output.
+2. Code compiles it into a regex and **tests it on the whole first chunk**: ≥ 99% of lines split, timestamps parse,
+   messages not empty, a sane number of components.
+3. Fails → the failing lines go back to the LLM (≤ 3 tries). Still failing → the built-in adapter is used.
+4. The winning layout is saved to `layout.json`. Every later run **re-tests the saved layout and skips the LLM**
+   if it still passes (fast, deterministic, same parse every time).
+
+**Why an LLM here:** the LLM writes the layout **once**; code applies it to millions of lines. A new system's log
+format needs no hand-written parser, and the LLM never parses lines itself (slow and not repeatable).
+""")
+    att = pd.DataFrame(lay.get("attempts", []))
+    if len(att):
+        st.markdown(f"**What happened for {ds}** (`artifacts/{ds}/layout.json`):")
+        st.dataframe(att, hide_index=True, use_container_width=True)
+    if lay.get("decided_by") == "builtin":
+        st.info(f"Honest note: the saved {ds} layout came from the **built-in adapter**. It was created in the first "
+                "run, before the LLM was switched on, and is reused because it still passes the test. Use the button "
+                "below to watch the LLM path live on this dataset.")
+    try:
+        tn = pd.read_parquet(out_dir / "templates.parquet", columns=["text", "name", "named_by", "count"])
+        tn = tn[tn["named_by"] == "llm"].sort_values("count", ascending=False).head(6)
+        if len(tn):
+            st.markdown("**Second LLM job in parsing: naming event types** (top 40 per dataset, cached). "
+                        "Drain3 gives a template; the LLM gives it a readable name used in the evidence and the dashboard:")
+            st.dataframe(tn.rename(columns={"text": "Drain3 template", "name": "LLM name"}),
+                         hide_index=True, use_container_width=True)
+    except Exception:
+        pass
+    if st.button(f"▶ Ask {LLM} to write the {ds} layout now (first 20,000 lines; nothing saved; ~1 min per try, ≤3 tries)"):
+        from logpulse.agents.parser_agent import dry_run_llm
+        with st.spinner("Parser agent: LLM proposes → code tests → failures fed back (≤3 tries) ..."):
+            dr = dry_run_llm(ds)
+        if dr.get("error"):
+            st.warning(dr["error"])
+        else:
+            st.dataframe(pd.DataFrame(dr["attempts"]), hide_index=True, use_container_width=True)
+            (st.success if dr["passed"] else st.warning)(
+                f"LLM layout {'PASSED' if dr['passed'] else 'did NOT pass'} the test on {dr['lines_tested']:,} lines. "
+                + ("It would be compared with the built-in one and kept only if it splits more lines."
+                   if dr["passed"] else "The Parser agent would fall back to the built-in adapter: code, not the "
+                                        "LLM, has the last word."))
 
     # 2. one agent, step by step
-    st.subheader("2 · How an agent works (Log Analysis agent on this dataset)")
+    st.subheader("3 · How an agent works (Log Analysis agent on this dataset)")
     dec = rows[(rows["node"] == "log_analysis") & (rows["event"] == "decision")]
     calls = rows[(rows["node"] == "log_analysis") & (rows["event"] == "tool_call")]
     ver = rows[(rows["node"] == "critic") & (rows["event"] == "verdict")]
@@ -394,7 +486,7 @@ else:
                 "rules text is used. Then `findings.json` is written.")
 
     # 3. checkpoints
-    st.subheader("3 · Checkpoints (resume after a crash)")
+    st.subheader("4 · Checkpoints (resume after a crash)")
     n_cp = None
     try:
         import sqlite3
