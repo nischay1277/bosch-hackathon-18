@@ -115,6 +115,12 @@ DAY 2 - BRAIN & ADVISOR (later)
 | By session ID | HDFS (block ID), Hadoop (application ID), OpenStack (instance ID) | one block / job / VM lifecycle | per session |
 | By time window | BGL (node + time), Linux, Apache, OpenSSH | one window, e.g. 5 min per node | per line (BGL) → window is anomalous if any line is |
 
+**Parser phases (templates are learned, then frozen):**
+1. *Learn* on the training period: Drain3 `add_log_message` builds and generalises templates (cluster IDs never change; only `<*>` positions widen).
+2. *Freeze* and save the template state.
+3. *Match* on the detection period: Drain3 `match` only. A line that matches no template gets a new template and is flagged as a **new event type** (D1). Known events keep the same ID, so detection is repeatable.
+Speed-up: cache `masked message -> template ID`, so each distinct message is parsed once and repeats are a dictionary lookup.
+
 **Detectors in the Log Analysis Agent:**
 | # | Detector | Fires when | Works on | Day 1 |
 |---|---|---|---|---|
@@ -123,6 +129,7 @@ DAY 2 - BRAIN & ADVISOR (later)
 | D3 | Rate spike | robust z-score (median/MAD) of error, warn or per-category counts > threshold | time windows | Must |
 | D4 | Sequence length / n-gram | unusual length or unseen event pair (2-gram) | sessions | Should |
 | D5 | IsolationForest | window/session feature vector is an outlier | sessions + windows | Should |
+Thresholds (D2 distance, D3 z-score, D5 contamination) are picked on a validation slice of the training period (e.g. highest F1, or a false-alarm budget per day), then frozen before the test period.
 D1, D2 and D4 follow the simple techniques evaluated in the AIT repo (we re-implement them; the repo is GPL-3.0, so we don't copy its code). Votes: ≥2 detectors or an ERROR/FATAL spike → High; 1 detector → Medium/Low by level.
 
 **"Resource usage" without metrics:** these datasets have no CPU/memory/latency columns. The LLM labels each template once with a category (memory, disk, network, hardware, auth, app-error, lifecycle, other), so we can count and spike-detect "memory-related events per window". Labelled in the UI as derived from logs.
@@ -164,6 +171,16 @@ D1, D2 and D4 follow the simple techniques evaluated in the AIT repo (we re-impl
 | Day 2 Advisor: BM25 over runbooks, withhold answer on weak evidence | Own (Incident Atlas) | Already built and evaluated pattern |
 | Day 2 actions behind LangGraph `interrupt` human approval | Own (`D:\bosch-prep\oncall-agent`) | Proposals only; nothing runs unapproved |
 
+**Alternatives considered (why this design):**
+| Approach | 4.7M BGL lines inside a 30-min budget? | Same answer every run? | Evidence a judge can check | Knows what is normal for this system? | Verdict |
+|---|---|---|---|---|---|
+| **Ours: Drain3 templates + statistical/ML detectors, LLM only per template and for explanations** | Yes: one pass, cached; LLM calls = number of templates (hundreds) | Yes (frozen templates, fixed seeds and thresholds) | Yes: template, counts vs baseline, raw lines | Yes: learns the baseline from history | **Chosen** |
+| LLM classifies every line or window | No: ~94k calls even at 50 lines per call; tens of hours at ~2 s per call (rough estimate) | No (sampling, prompt sensitivity) | Weak: a free-text reason, can hallucinate | No: sees a snippet, not 214 days of history; "anomalous" is relative to normal frequency | Rejected; we test it on a small sample as a comparison |
+| Deep learning (DeepLog LSTM, LogBERT) | Training is possible but uses most of the budget; 4 GB GPU | Mostly (seeded), but opaque | Weak: "prediction loss went up" | Yes | Optional Day 2 comparison; reviews found simple methods competitive on these datasets |
+| Hand-written keyword rules (grep ERROR/FATAL) | Yes | Yes | Yes | No: misses quiet new events, floods on routine errors | Rejected; useful only as a baseline row in the results table |
+
+**Comparison experiment (Should):** on a stratified sample of ~200 windows, ask the LLM "anomalous or not?" and compare its precision/recall with our detectors on the same windows. Real numbers for the "why not an LLM" slide.
+
 ## 6. Responsible AI & security
 - **Where AI is used / not used:** LLM names templates (once each), writes summaries (Day 1) and answers questions (Day 2). Parsing, metrics, detection, scoring and evaluation are deterministic code.
 - **How hallucinations are controlled:** LLM sees only a facts JSON; output schema requires evidence IDs; validator rejects unknown numbers/IDs and falls back to the rules summary; template names are checked (variable count, category from a fixed list).
@@ -195,7 +212,17 @@ D1, D2 and D4 follow the simple techniques evaluated in the AIT repo (we re-impl
 **Should:** D4–D5; LLM template naming; LLM summary + validator; masking; chronological split.
 **Cut today:** correlation, prediction, advisor chat, Docker, auth, live streaming ingestion.
 
-**Riskiest piece:** size of full datasets on a 16 GB laptop (HDFS_v1 is 11.2M lines). Spike: load BGL and HDFS in chunks into SQLite and time it. Fallback: AIT pre-processed samples / LogHub 2k samples / a time-bounded slice.
+**Time budget: ≤30 min from raw file to flagged anomalies (per dataset).**
+| Stage | Target | How |
+|---|---|---|
+| Read + split header + mask | ≤8 min (BGL) | pandas in 500k-line chunks, whitespace split with a field limit |
+| Drain3 | ≤5 min | only distinct masked messages go through Drain3; repeats are a cache lookup |
+| SQLite write | ≤3 min | integer columns only (line_no, ts, node_id, template_id, label), one transaction per chunk |
+| Features + detectors D1–D3 | ≤3 min | SQL GROUP BY into windows/sessions; numpy/scikit-learn on ~62k windows |
+| Margin | ~10 min | |
+Rule: time the first 500k lines and extrapolate. If the projection is over 20 min, run on a time slice (first N days) and say so in the demo. Order: OpenStack first (small, full demo working), then BGL, HDFS_v1 only if time allows (Day 2).
+
+**Riskiest piece:** parsing + detection inside the 30-min budget on a 16 GB laptop. Fallback: time slice / AIT pre-processed samples.
 
 ## 8. Measured results (ONLY real numbers)
 | Metric | Value | How measured |
