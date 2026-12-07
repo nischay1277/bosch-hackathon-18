@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import os
+import time
+import urllib.request
 
 from logpulse.common import config  # noqa: F401  (loads .env)
 
@@ -17,9 +19,32 @@ def _model_for(role: str) -> str:
     return base
 
 
+_UP = {"checked": 0.0, "ok": True}
+
+
+def ollama_up() -> bool:
+    """2-second health check, cached 30 s: if Ollama is down every agent goes straight to its rules path."""
+    if time.time() - _UP["checked"] < 30:
+        return _UP["ok"]
+    host = (os.environ.get("OLLAMA_HOST") or "127.0.0.1:11434").strip()
+    host = host if host.startswith("http") else "http://" + host
+    host = host.replace("//0.0.0.0", "//127.0.0.1")         # a bind-all server address: call it locally
+    if host.count(":") < 2:                                  # no port given: Ollama's default
+        host = host.rstrip("/") + ":11434"
+    try:
+        urllib.request.urlopen(host.rstrip("/") + "/api/tags", timeout=2).close()
+        ok = True
+    except Exception:
+        ok = False
+    _UP.update(checked=time.time(), ok=ok)
+    return ok
+
+
 def get_llm(role: str = "fast"):
     model = _model_for(role)
     if not model:
+        return None
+    if model.startswith("ollama:") and not ollama_up():
         return None
     try:
         from langchain.chat_models import init_chat_model
