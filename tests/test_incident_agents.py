@@ -43,3 +43,11 @@ def test_oncall_replay_groups_and_respects_budget(tmp_path, monkeypatch):
     end = evs[-1]
     assert end["kind"] == "end" and end["stats"]["investigated"] == 1
     assert end["stats"]["attached"] + end["stats"]["queued"] > 0      # no duplicate investigations
+
+
+def test_orchestrator_refuses_made_up_anomaly_ids():
+    from logpulse.agents.chat import _check_call
+    ds, why = _check_call("explain_anomaly", "bgl", "A-1234abcd", "Which system is most at risk?", [])
+    assert why, "an id the agent never saw must be refused"
+    ds, why = _check_call("investigate_incident", "bgl", "A-bd751967d5c3e51c", "Investigate A-bd751967d5c3e51c", [])
+    assert not why and ds == "openssh", "a real id from the question is allowed and its system is looked up by code"
