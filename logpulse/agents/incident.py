@@ -451,3 +451,17 @@ def resume_incident(thread_id: str, decisions: dict) -> dict:
         fh.write(json.dumps(_plain({"thread_id": thread_id, "dataset": st["dataset"], "anomaly_id": st["anomaly_id"],
                                     "steps": [{k: x[k] for k in ("name", "by", "summary")} for x in st["steps"]]})) + "\n")
     return st
+
+
+def stream_incident(dataset: str, anomaly_id: str, use_llm: bool = True):
+    """Same as start_incident, but yields ("step", step) as each agent finishes, then ("done", (tid, state, waiting))."""
+    tid = f"{dataset}:{anomaly_id}:{uuid.uuid4().hex[:6]}"
+    cfg = {"configurable": {"thread_id": tid}}
+    for upd in graph().stream({"dataset": dataset, "anomaly_id": anomaly_id, "use_llm": use_llm, "steps": []}, cfg,
+                              stream_mode="updates"):
+        for node, val in upd.items():
+            if isinstance(val, dict):
+                for stp in val.get("steps", []):
+                    yield "step", stp
+    st = graph().get_state(cfg)
+    yield "done", (tid, st.values, bool(st.next))

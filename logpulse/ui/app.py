@@ -641,7 +641,7 @@ elif page.startswith("6"):
     st.graphviz_chart(INC_FLOW, use_container_width=True)
     tab_run, tab_chat, tab_eval = st.tabs(["Run an incident", "Ask LogPulse (Orchestrator agent)", "How well does it work? (measured)"])
     with tab_run:
-        from logpulse.agents.incident import resume_incident, start_incident
+        from logpulse.agents.incident import resume_incident, stream_incident
         from logpulse.xai.causal import next_appearance
         c1, c2, c3 = st.columns([1, 3, 1])
         ds = c1.selectbox("System", [d for d in ["openssh", "bgl", "hdfs", "proxifier", "healthapp", "windows"] if d in datasets])
@@ -656,8 +656,14 @@ elif page.startswith("6"):
         aid = c2.selectbox("Incident (High anomalies from the test period)", list(labels), format_func=labels.get)
         use_llm = c3.checkbox("LLM agents", value=LLM != "none (rules path)", help=f"{LLM_R}. Off = every agent uses its rules path")
         if st.button("▶ Run incident response", type="primary"):
-            with st.spinner("Agents working (LLM steps take ~5 s each; rules path ~2 s)..."):
-                tid, stt, waiting = start_incident(ds, aid, use_llm=use_llm)
+            icons = {"agent": "🤖", "tool": "🛠️", "gate": "🚦", "human": "👤"}
+            with st.status("Agents working: each step appears as it finishes", expanded=True) as box:
+                for kind, x in stream_incident(ds, aid, use_llm=use_llm):
+                    if kind == "step":
+                        box.write(f"{icons.get(x['kind'], '•')} **{x['name']}** ({x['by']}, {x['seconds']} s): {x['summary'][:220]}")
+                    else:
+                        tid, stt, waiting = x
+                box.update(label="Done: waiting for your approval below" if waiting else "Done", state="complete", expanded=False)
             st.session_state["inc"] = {"tid": tid, "state": stt, "waiting": waiting, "reveal": None}
         inc = st.session_state.get("inc")
         if inc and inc["state"].get("anomaly_id") == aid:
