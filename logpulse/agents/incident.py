@@ -18,9 +18,11 @@ from __future__ import annotations
 
 import json
 import operator
+import os
 import sqlite3
 import time
 import uuid
+from pathlib import Path
 from typing import Annotated, TypedDict
 
 import pandas as pd
@@ -469,7 +471,8 @@ def stream_incident(dataset: str, anomaly_id: str, use_llm: bool = True):
     yield "done", (tid, st.values, bool(st.next))
 
 
-RUN_INDEX = config.RUNS_DIR / "incident_threads.jsonl"
+RUN_INDEX = (Path(os.environ["LOGPULSE_RUN_INDEX"]) if os.environ.get("LOGPULSE_RUN_INDEX")    # tests / evals keep
+             else config.RUNS_DIR / "incident_threads.jsonl")                              # the demo list clean
 
 
 def _remember(tid: str, dataset: str, anomaly_id: str, use_llm: bool, waiting: bool):

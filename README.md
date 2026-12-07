@@ -54,5 +54,12 @@ Run it from the repo root so `.streamlit/config.toml` (theme, font) loads. It op
 Config: `.env` (`LLM_MODEL`, `LLM_MODEL_REASONING`; empty = rules path). Architecture: [docs/ARCHITECTURE-V3.md](docs/ARCHITECTURE-V3.md).
 Demo script: [docs/DEMO-BRIEF-M3.md](docs/DEMO-BRIEF-M3.md).
 
+MCP server (the same read tools for any MCP client; stdio, no extra package):
+```powershell
+.venv\Scripts\python -m logpulse.mcp.server
+```
+Client config: `{"command": "<repo>/.venv/Scripts/python.exe", "args": ["<repo>/logpulse/mcp/server.py"]}`.
+Set `LOGPULSE_TOOLS=mcp` to make the Orchestrator agent call its tools through it.
+
 ## Data
 Datasets are not committed. Sources: [LogHub](https://github.com/logpai/loghub) and [AIT anomaly-detection-log-datasets](https://github.com/ait-aecid/anomaly-detection-log-datasets) (Landauer, Skopik & Wurzenberger, FSE 2024). Raw archives are streamed in place from `LOGPULSE_RAW` (default `D:\data-bosch\BGSW`).

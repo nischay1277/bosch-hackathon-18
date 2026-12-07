@@ -69,8 +69,28 @@ choice (the LLM is used only if asked). **Model routing:** `LLM_MODEL` (llama3.2
 Filled from `artifacts/incident_eval.json` (6 High test-period incidents per system, rules path vs LLM agents).
 See the dashboard, page 6, tab "How well does it work?".
 
+## MCP server (Phase 4)
+
+`logpulse/mcp/server.py` exposes the agents' read tools to any MCP client over stdio (JSON-RPC 2.0, protocol
+versions 2025-06-18 / 2025-03-26 / 2024-11-05). It is written on the protocol itself, so it adds no package.
+
+| Tool | What it returns |
+|---|---|
+| `risk_overview` | risk band per system now, High anomalies in the last day vs usual |
+| `profile` | size, time range, labels, detection quality of one system |
+| `detect` | latest High anomalies (read-only: detection is not rerun) |
+| `get_evidence` | evidence rows by evidence id, or all evidence of an anomaly id |
+| `explain` | the anomaly's event types in time order vs their normal level |
+| `causal_graph` | Granger + lift tests of the anomaly's event pairs ("precedes and predicts") |
+| `predict` | risk band now and how it was measured |
+| `search_runbooks` | BM25 runbook hits; abstains when weak |
+| `investigate_incident` | runs the incident agents; actions wait for a human in the dashboard |
+
+Guardrails: read-only (only `investigate_incident` writes, to `runs/`); no tool can approve or run an action;
+IPs and hostnames are masked in every result (the client may be a hosted LLM); a bad dataset or made-up id
+returns `isError` with the reason. Our own Orchestrator agent calls its tools through the server when
+`LOGPULSE_TOOLS=mcp` (`logpulse/mcp/client.py`); its answers are identical to the in-process path (test).
+
 ## Not built (honest)
 
-* MCP server (Phase 4): the tools are plain Python functions with `dataset=` and could be exposed, but the time
-  went into measured agents instead.
 * Docker: not installed on the demo laptop; the app runs from the venv. The rules path makes every page work with no LLM.

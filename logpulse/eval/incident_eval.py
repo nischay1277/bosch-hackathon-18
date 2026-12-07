@@ -74,7 +74,9 @@ def summarise(rows: list[dict]) -> dict:
 
 def main(n: int, datasets: list[str]):
     load_dotenv(config.REPO_ROOT / ".env")
+    from logpulse.agents import incident
     from logpulse.agents.incident import start_incident
+    incident.RUN_INDEX = config.RUNS_DIR / "eval_threads.jsonl"       # eval runs stay out of the dashboard's activity feed
     from logpulse.agents.llm import model_name
     out = {"model": model_name("reasoning"), "n_per_dataset": n, "datasets": {}}
     for ds in datasets:

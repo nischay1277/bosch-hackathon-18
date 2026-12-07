@@ -68,7 +68,7 @@ Tools return an `AnomalyReport` (Pydantic): anomaly + evidence + shap_top_k + co
 12. Real results go into PROJECT-CONTEXT §9 with how they were measured.
 
 ## Phases
-Mark `[x]` as items finish. **Current phase: Milestone 3 (Phases 3 + 4 except MCP) built Tue night — see docs/ARCHITECTURE-V3.md.**
+Mark `[x]` as items finish. **Current phase: Milestone 3 (Phases 3 + 4, incl. MCP) built Tue night — see docs/ARCHITECTURE-V3.md. Next: Phase 5.**
 
 ### Phase 0 – Setup 
 - [x] Repo skeleton as above; Python 3.12 venv on D:; `requirements.txt` (pandas, pyarrow, duckdb, drain3, scikit-learn, lightgbm, shap, langgraph, langgraph-checkpoint-sqlite, langchain-core, streamlit, plotly, pydantic, python-dotenv); `.env.example`; `.gitignore`
@@ -119,7 +119,7 @@ Before starting: re-read PROJECT-CONTEXT §0, §9 and §10 (what actually works 
 - [x] BM25 runbook search tool; withhold the answer when the evidence is weak
 - [x] **Advisor agent** (ReAct + RAG): answers "Why is X happening?", "What should I do?", "Which system is most at risk?" using read tools + runbooks; returns actions with confidence + expected impact + evidence IDs
 - [x] LangGraph `interrupt`: actions are proposals and wait for human approval in the UI; nothing executes
-- [ ] MCP server (`mcp/server.py`) exposing the same tools (`profile`, `detect`, `get_evidence`, `explain`, `causal_graph`, `predict`, `search_runbooks`), each taking `dataset`; agents switch to calling it
+- [x] MCP server (`mcp/server.py`, stdio JSON-RPC written on the protocol, no extra package; Orchestrator uses it with LOGPULSE_TOOLS=mcp) exposing the same tools (`profile`, `detect`, `get_evidence`, `explain`, `causal_graph`, `predict`, `search_runbooks`), each taking `dataset`; agents switch to calling it
 - [x] UI: chat panel (chat agent picks tools) ; approve/reject buttons for actions
 **Done when:** a typed question gets a grounded answer with clickable evidence IDs, and proposed actions wait for approval.
 

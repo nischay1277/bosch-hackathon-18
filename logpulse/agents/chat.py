@@ -7,6 +7,7 @@ answer is rebuilt from the tool results; evidence IDs must come from the tool re
 from __future__ import annotations
 
 import json
+import os
 import re
 import time
 
@@ -50,9 +51,9 @@ def risk_overview(dataset: str = "", arg: str = "") -> dict:
                     "risk is validated only on BGL (real labels), other systems use an unsupervised trend"}
 
 
-def top_incidents(dataset: str, arg: str = "") -> dict:
+def top_incidents(dataset: str, arg: str = "", limit: int = 5) -> dict:
     an = pd.read_parquet(config.processed_dir(dataset) / "anomalies.parquet")
-    hi = an[an["severity"] == "High"].sort_values("start").tail(5)
+    hi = an[an["severity"] == "High"].sort_values("start").tail(limit)
     return {"system": dataset, "latest_high": [{"anomaly_id": r.anomaly_id, "start": str(r.start), "reason": str(r.reason)[:160],
                                                 "evidence_ids": list(r.evidence_ids)[:3]} for r in hi.itertuples()]}
 
@@ -177,10 +178,23 @@ def _check_call(tool, ds, arg, question, obs) -> tuple[str, str]:
     return (real, "") if real else (ds, f"rejected explain_anomaly('{arg}'): no such anomaly")
 
 
+# Same tools through the MCP server (LOGPULSE_TOOLS=mcp): chat tool -> (MCP tool, arguments)
+MCP_MAP = {"risk_overview": lambda ds, arg: ("risk_overview", {}),
+           "top_incidents": lambda ds, arg: ("detect", {"dataset": ds, "limit": 5}),
+           "explain_anomaly": lambda ds, arg: ("explain", {"dataset": ds, "anomaly_id": arg.strip()}),
+           "find_runbook": lambda ds, arg: ("search_runbooks", {"dataset": ds, "query": arg or ds}),
+           "system_profile": lambda ds, arg: ("profile", {"dataset": ds}),
+           "investigate_incident": lambda ds, arg: ("investigate_incident", {"dataset": ds, "anomaly_id": arg.strip(),
+                                                                            "use_llm": USE_LLM_FOR_TEAM["on"]})}
+
+
 def _run(tool, ds, arg):
-    fn = TOOLS[tool][0]
     try:
-        return fn(ds, arg)
+        if os.environ.get("LOGPULSE_TOOLS", "").lower() == "mcp":
+            from logpulse.mcp.client import client
+            name, args = MCP_MAP[tool](ds, arg)
+            return client().call(name, args)
+        return TOOLS[tool][0](ds, arg)
     except Exception as e:
         return {"error": f"{tool} failed: {str(e)[:120]}"}
 
@@ -254,6 +268,10 @@ def ask(question: str, use_llm: bool = True) -> dict:
             plan_by = "llm"
     if not obs:                                         # no LLM, or it chose nothing: rules router
         for tool, ds, arg in _rule_plan(question):
+            ds, why = _check_call(tool, ds, arg, question, obs)   # the same Critic checks the rules router's calls
+            if why:
+                rejected.append(why)
+                continue
             obs.append({"tool": tool, "dataset": ds, "arg": arg, "result": _run(tool, ds, arg), "by": "rules"})
         plan_by = "rules"
     facts = [o["result"] for o in obs]
@@ -276,9 +294,14 @@ def ask(question: str, use_llm: bool = True) -> dict:
             errs.append(str(e)[:120])
     if text is None:
         text = _rules_answer(obs)
+    if not obs and rejected:                            # every call was refused: say why instead of "no facts"
+        text = ("That anomaly id does not exist in any of the six systems, so there is nothing to explain. "
+                "Ask which system is most at risk to see real alerts and their ids.")
+        by, gate = "rules", "critic refused the call"
     if not ids:
         ids = sorted(known_ids)[:6]
     return {"question": question, "answer": text, "evidence_ids": ids, "answer_by": by, "tools_chosen_by": plan_by,
             "gate": gate, "critic_refused": rejected, "facts_summary": _rules_answer(obs), "calls": [{k: o[k] for k in ("tool", "dataset", "arg", "by")} for o in obs],
             "observations": obs, "errors": errs, "model": model_name("reasoning") if llm is not None else "rules",
+            "tools_via": "mcp" if os.environ.get("LOGPULSE_TOOLS", "").lower() == "mcp" else "in-process",
             "seconds": round(time.perf_counter() - t0, 1)}

@@ -134,6 +134,7 @@ COMPONENTS = pd.DataFrame([
     ["Prediction agent (M3)", "agent (LLM + tools)", LLM_R, "risk tool + accepted links", "watch list + escalate?", "Critic: watch ⊂ links/incident; escalation must match risk"],
     ["Advisor agent (M3)", "agent (LLM + RAG)", LLM_R, "incident + chain + risk", "runbook searches, chosen actions", "BM25 abstains; actions ⊂ runbooks; past rejections withheld"],
     ["Human approval (M3)", "human (LangGraph interrupt)", "operator", "proposed actions", "approve / reject + note", "nothing executes; append-only decision log"],
+    ["MCP server (M3)", "tool server (stdio JSON-RPC)", "no LLM", "tool name + dataset (+ anomaly id / query)", "same facts as the in-process tools", "read-only; no approve tool; IPs masked; bad ids -> isError"],
 ], columns=["Component", "Type", "LLM / model", "What goes in", "What comes out", "Guardrail"])
 
 @st.cache_data(ttl=60, show_spinner=False)
@@ -272,6 +273,16 @@ elif page.startswith("1"):
                     "SHAP · Granger test · BM25.")
         st.subheader("Every component: what goes in, what comes out")
         st.dataframe(COMPONENTS, hide_index=True, use_container_width=True)
+        st.subheader("MCP server: the same tools for any MCP client")
+        from logpulse.mcp.server import TOOLS as MCP_TOOLS
+        st.dataframe(pd.DataFrame([{"tool": t["name"], "what it does": t["description"],
+                                    "arguments": ", ".join(t["inputSchema"]["properties"]) or "-"} for t in MCP_TOOLS]),
+                     hide_index=True, use_container_width=True)
+        st.caption("stdio, JSON-RPC 2.0, written on the protocol (no extra package). Read-only; no tool can approve "
+                   "an action; IPs and hostnames are masked in every result. The Orchestrator agent calls its tools "
+                   "through it when LOGPULSE_TOOLS=mcp.")
+        st.code('{"mcpServers": {"logpulse": {"command": "<repo>/.venv/Scripts/python.exe",\n'
+                '                             "args": ["<repo>/logpulse/mcp/server.py"]}}}', language="json")
     else:
         st.caption("Turn on “Technical detail” (top right) for the full architecture, models and tests.")
 
@@ -1017,6 +1028,21 @@ elif page.startswith("6"):
             if rows:
                 st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True)
                 st.caption(f"{evals[0]['n_per_dataset']} serious alerts per system from the part of each log kept back for testing.")
+        chats = [_json(p) for p in sorted(config.ARTIFACTS_DIR.glob("chat_eval_*.json"))]
+        if chats:
+            st.markdown("#### Does the assistant pick the right check for a question?")
+            rows = []
+            for ce in chats:
+                for path, r in ce["paths"].items():
+                    sm = r["summary"]
+                    rows.append({"Who chooses": "fixed rules" if path == "rules" else f"AI agent ({ce['model'].split(':')[-1]})",
+                                 "Questions naming the system": f"{sm['named']['routed']} of {sm['named']['of']}",
+                                 "Questions in plain business words": f"{sm['plain']['routed']} of {sm['plain']['of']}",
+                                 "Made-up ids that got through": sm["fake_ids_used"],
+                                 "Typical answer time": f"{sm['median_seconds']:.0f} s"})
+            st.dataframe(pd.DataFrame(rows).drop_duplicates(), hide_index=True, use_container_width=True)
+            st.caption(f"{chats[0]['questions']} fixed questions (logpulse/eval/chat_eval.py): half name the system "
+                       "the way an engineer would, half ask the way a manager would.")
         if TECH:
             st.markdown("#### Technical detail")
             for ev in evals:
