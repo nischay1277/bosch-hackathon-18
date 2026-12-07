@@ -230,6 +230,13 @@ Unlabelled but useful for exploration: Linux, Apache, OpenSSH, Zookeeper, Spark 
 
 **Reference numbers (the AIT repo's own, NOT ours):** on HDFS (Xu version, their 1% training split), their count-vector clustering with idf reached F1 ≈ 0.958, new-event detection F1 ≈ 0.527, 2-gram F1 ≈ 0.854. We compare against these only on the same split and say so.
 
+**Evaluation protocol (how we keep results honest and repeatable):**
+- 2k-line samples are used **only** to measure the parser (they ship with ground-truth templates). Detection runs on the **full** dataset.
+- Detectors learn "normal" and flag deviations (unsupervised / semi-supervised), so class imbalance does not skew training. It does skew metrics, so we report precision, recall, F1 and MCC, never accuracy alone, and we never rebalance the test set.
+- Splits: (a) the AIT protocol (≈1% of normal sequences for training) so our numbers are comparable with theirs; (b) a **chronological** split (learn on the earlier period, test on the later one) because a real system only knows the past. Before running, we print the anomaly ratio in each part and flag a split that is badly lopsided.
+- Consistency: thresholds are chosen on the training/validation part, then frozen; fixed Drain3 config with saved template state (stable template IDs); fixed `random_state` for IsolationForest; anomaly IDs are hashes of (dataset, unit, window, detectors), so reruns give the same IDs; a rerun-and-diff check must show zero changes; results over several forward time folds reported as mean and spread. The LLM is not in the detection path.
+- Data problems we check and report, not hide: unparsed-line rate, out-of-order timestamps, duplicates, label conflicts (identical sequences labelled both normal and anomalous; the AIT analysis found 14 such sequences in HDFS), and LogHub vs original-source label differences (noted by AIT for BGL).
+
 **Gaps (tell judges honestly):** no CPU/memory/latency metrics; no service-version/environment/dependency fields (Day 2 enrichment will use a small hand-written topology file per dataset, labelled as our assumption); datasets are from different systems, so "application + infrastructure" correlation happens inside one dataset, not across them.
 
 ---
