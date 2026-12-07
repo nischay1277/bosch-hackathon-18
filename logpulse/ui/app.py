@@ -12,6 +12,9 @@ import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from logpulse.common import config  # noqa: E402
+from dotenv import load_dotenv  # noqa: E402
+
+load_dotenv(config.REPO_ROOT / ".env", override=True)       # pick up LLM_MODEL even if the server started earlier
 
 st.set_page_config(page_title="LogPulse", page_icon="📈", layout="wide")
 LLM = os.environ.get("LLM_MODEL") or "none (rules path)"
@@ -37,7 +40,7 @@ st.sidebar.info(f"**LLM:** `{LLM}` (Ollama, local)\n\n**Models:** Drain3 · robu
 if st.sidebar.button("Reload data"):
     st.cache_data.clear()
 
-FLOW = """digraph G { rankdir=LR; node [shape=box, style="rounded,filled", fontname=Helvetica, fontsize=11];
+FLOW = """digraph G { rankdir=TB; nodesep=0.3; ranksep=0.5; node [shape=box, style="rounded,filled", fontname=Helvetica, fontsize=11];
 raw [label="Raw logs\\n(.zip / .tar.gz stream)", fillcolor="#eeeeee"];
 orch [label="Orchestrator agent\\nplan + routing\\n(LLM)", fillcolor="#c6dbef"];
 parser [label="Parser agent\\nheader layout\\n(LLM, tested)", fillcolor="#c6dbef"];
@@ -49,7 +52,9 @@ la [label="Log Analysis agent\\ninvestigation loop\\n(LLM + tools)", fillcolor="
 critic [label="Critic agent\\nchecks proposals\\n(≤2 rounds)", fillcolor="#c6dbef"];
 gate [label="Code gate\\nnumbers must be facts", fillcolor="#c7e9c0"];
 out [label="findings.json\\ndashboard", fillcolor="#eeeeee"];
-raw->orch->parser->drain->units->det->ev->la->critic->gate->out; critic->la [label="revise", style=dashed]; }"""
+{rank=same; raw; orch; parser; drain; units;} {rank=same; out; gate; critic; la; ev; det;}
+raw->orch->parser->drain->units; units->det; det->ev->la->critic->gate->out;
+critic->la [label="revise", style=dashed, constraint=false]; }"""
 
 COMPONENTS = pd.DataFrame([
     ["Orchestrator agent", "agent (LLM)", LLM, "list of datasets / 10 raw lines", "plan (order, steps) / which system the lines came from", "plan check rejects invalid plans"],
