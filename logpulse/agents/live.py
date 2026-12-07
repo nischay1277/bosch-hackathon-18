@@ -248,3 +248,44 @@ def run_live(lines: list[str], dataset: str | None = None, ask_parser_llm: bool 
           {"ungrounded_numbers": bad}, t0)
     return {"dataset": pick, "steps": steps, "severity_models": sev, "final_severity": final, "verdict": verdict,
             "reason": reason, "events": ev, "detectors": det}
+
+
+_FILL = {"<IP>": "10.0.0.7", "<NUM>": "7", "<BLK>": "blk_7", "<HEX>": "0x7", "<HOST>": "host.example.com:80", "<*>": "x"}
+
+
+def inject(lines: list[str], dataset: str | None, kind: str) -> tuple[list[str], str]:
+    """Judge test: plant an anomaly into raw lines, keeping each line's header so the parser still splits it.
+    error_burst: lines 4-9 get the most common training ERROR event (and level ERROR where the format has a level).
+    new_event:   lines 5-7 get a message no frozen template knows. The agents are never told what was injected."""
+    lines = [l.rstrip("\r\n") for l in lines if l.strip()]
+    ds = dataset or detect_dataset(lines)[0]["dataset"]
+    b = bundle(ds)
+    pat = b["adapter"].pattern
+    if kind == "error_burst":
+        tpl = b["tpl"]
+        err = tpl[(tpl["category"] == "error") & tpl.index.isin(list(b["seen"]))].sort_values("count", ascending=False)
+        if len(err):
+            msg, name = str(err.iloc[0]["text"]), str(err.iloc[0]["name"])
+            for k, v in _FILL.items():
+                msg = msg.replace(k, v)
+        else:
+            msg, name = "operation failed: unexpected error", "a generic error message"
+        idx, new_msg, what = range(3, 9), msg, f"lines 4-9 now carry the training error event '{name}' with level ERROR"
+    else:
+        idx, new_msg = range(4, 7), "LogPulse injected: checksum mismatch in module zeta during replay"
+        what = "lines 5-7 now carry a message no frozen template knows (a new event type)"
+    out = list(lines)
+    for i in idx:
+        if i >= len(out):
+            break
+        m = pat.match(out[i])
+        if not m:
+            continue
+        edits = [(m.span("message"), new_msg)]
+        if kind == "error_burst" and "level" in pat.groupindex and m.group("level"):
+            edits.append((m.span("level"), "ERROR"))
+        s = out[i]
+        for (a, z), text in sorted(edits, key=lambda e: -e[0][0]):     # right to left keeps spans valid
+            s = s[:a] + text + s[z:]
+        out[i] = s
+    return out, f"{what} ({ds})"

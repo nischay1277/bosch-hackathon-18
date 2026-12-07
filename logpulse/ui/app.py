@@ -187,8 +187,24 @@ elif page.startswith("2"):
             st.caption(f"by **{inv.get('by')}** · model `{an.get('model') or LLM}` · "
                        f"{len(inv.get('steps', []))} tool calls · rounds {an.get('rounds')}")
             if inv.get("triage"):
-                st.dataframe(pd.DataFrame(inv["triage"]).drop(columns=["reason_by"], errors="ignore"),
-                             hide_index=True, use_container_width=True)
+                tri = pd.DataFrame(inv["triage"])
+                st.markdown("**Evaluation ledger: every case the agent investigated, what it said, and whether it was right**")
+                if "verdict_correct" in tri and tri["verdict_correct"].notna().any():
+                    known = tri[tri["verdict_correct"].notna()]
+                    right, n = int(known["verdict_correct"].sum()), len(known)
+                    base = int((known["true_label"] == 1).sum())          # "always confirm" baseline
+                    c1, c2, c3 = st.columns(3)
+                    c1.metric("Agent verdicts right (REAL labels)", f"{right} of {n}", f"{right / n:.0%}")
+                    c2.metric("Baseline: always 'confirm'", f"{base} of {n}", f"{base / n:.0%}", delta_color="off")
+                    c3.metric("Accepted by the Critic", f"{int(tri['accepted'].sum())} of {len(tri)}")
+                    st.caption("Right = confirm/escalate on a truly anomalous unit, or downgrade on a normal one. Labels are "
+                               "used only here, for reporting; the agents never see them.")
+                else:
+                    st.caption("No labels for this dataset, so correctness cannot be measured. The Critic's check of each "
+                               "verdict against the facts is shown instead.")
+                show = [c for c in ("anomaly_id", "verdict", "accepted", "critic", "old_severity", "final_severity",
+                                    "true_label", "verdict_correct", "reason", "gate_blocked") if c in tri]
+                st.dataframe(tri[show], hide_index=True, use_container_width=True)
             for i, s in enumerate(inv.get("steps", []), 1):
                 st.markdown(f"**{i}. `{s['tool']}`** {json.dumps(s['args'])[:100]}")
                 st.caption(str(s["result"])[:250])
@@ -222,7 +238,29 @@ elif page.startswith("3"):
     fresh = c[2].checkbox("Run fresh (ignore the cached result for these exact lines)", value=False)
     src = ds if ds in samples else next(iter(samples), None)
     default = "\n".join((samples.get(src, {}) or {}).get(kind, [])[:10]) if src else ""
-    text = st.text_area("Log lines (paste or edit, one per line)", default, height=230, key=f"{src}-{kind}")
+    key = f"{src}-{kind}"
+    if key not in st.session_state:
+        st.session_state[key] = default
+    ic = st.columns([1, 1, 1, 2])
+    inj = "error_burst" if ic[0].button("💉 Inject an error burst") else (
+        "new_event" if ic[1].button("💉 Inject a new event type") else None)
+    if ic[2].button("↺ Reset lines"):
+        st.session_state[key] = default
+        st.session_state.pop("inject_note", None)
+    ic[3].caption("Judge test: plant an anomaly into these lines (headers kept, the agents are NOT told), then run.")
+    if inj:
+        import importlib
+
+        import logpulse.agents.live as live_mod
+        importlib.reload(live_mod)
+        new_lines, note = live_mod.inject(st.session_state[key].splitlines()[:10],
+                                          None if ds.startswith("auto") else ds, inj)
+        st.session_state[key] = "\n".join(new_lines)
+        st.session_state["inject_note"] = (key, note)
+    note = st.session_state.get("inject_note")
+    if note and note[0] == key:
+        st.warning("Injected: " + note[1])
+    text = st.text_area("Log lines (paste or edit, one per line)", height=230, key=key)
     if st.button("▶ Run the agents", type="primary"):
         import importlib
 
@@ -336,6 +374,32 @@ elif page.startswith("3"):
 elif page.startswith("4"):
     ds = st.selectbox("Dataset", datasets)
     st.title(f"{ds}: anomalies")
+    q = st.text_input("🔎 Verify an evidence ID or anomaly ID (paste it from any finding; read from disk now)", "").strip()
+    if q:
+        hits = []
+        for d in datasets:
+            try:
+                evd = pd.read_parquet(config.processed_dir(d) / "evidence.parquet")
+                m = evd[evd["evidence_id"] == q]
+                if m.empty:                       # an anomaly ID -> all of its evidence
+                    a = pd.read_parquet(config.processed_dir(d) / "anomalies.parquet", columns=["anomaly_id", "evidence_ids"])
+                    r = a[a["anomaly_id"] == q]
+                    if len(r):
+                        m = evd[evd["evidence_id"].isin(list(r.iloc[0]["evidence_ids"]))]
+            except Exception:
+                continue
+            if len(m):
+                hits.append((d, m))
+        if not hits:
+            st.error(f"`{q}` is not in any dataset's evidence store.")
+        for d, m in hits:
+            st.success(f"Found in **{d}** (`data/processed/{d}/evidence.parquet`), {len(m)} evidence item(s):")
+            for _, e in m.iterrows():
+                st.markdown(f"**{e['kind']}** `{e['evidence_id']}` · source `{e['ref']}`")
+                if e["kind"] == "log_lines":
+                    st.code(str(e["summary"])[:1500], language=None)
+                else:
+                    st.caption(str(e["summary"])[:500])
     an, units = load(ds, "anomalies.parquet"), load(ds, "units.parquet")
     an = an.merge(units[["unit_id", "split"]], on="unit_id", how="left")
     sev = st.multiselect("Severity", ["High", "Medium", "Low"], ["High"])
