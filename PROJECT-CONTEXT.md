@@ -67,42 +67,55 @@ LogPulse turns raw application + infrastructure logs into evidence-backed early 
 Solid arrows = Day 1. Dotted arrows = Day 2 (later).
 ```mermaid
 flowchart TD
-  SRC["LogHub and AIT datasets - HDFS, BGL, OpenStack, Hadoop"] --> ADP["Dataset adapter - header layout, grouping key, labels"]
-  ADP --> ING["Agent 1 Ingest and Parse - Drain3 templates, LLM names each template once"]
-  ING --> DB[("SQLite - events, templates, sessions, windows, evidence")]
-  DB --> FEAT["Features - per session and per time window"]
-  FEAT --> ANA["Agent 2 Log Analysis - 5 detectors, vote, severity, evidence IDs"]
-  ANA --> EVAL["Evaluator - precision, recall, F1 against dataset labels"]
-  ANA --> SUM["Insight summary - LLM sees computed facts only"]
-  SUM --> VAL{"Validator - do all numbers and IDs exist in the facts?"}
-  VAL -->|pass| UI["Dashboard"]
-  VAL -->|fail| RULES["Rules summary - no LLM"]
-  RULES --> UI
-  EVAL --> UI
-  DB -.-> COR["Agent 3 Correlation - Day 2"]
-  ANA -.-> COR
+  USER["User or dashboard - run dataset X, or ask a question"] --> ORC{"Orchestrator - LangGraph supervisor, state, checkpointer"}
+  ORC --> ING["Agent 1 Ingest and Parse - LLM infers log layout and names templates, code validates"]
+  ING --> DB[("SQLite - events, templates, windows, sessions, anomalies, evidence")]
+  ING -->|parse rate too low| ORC
+  ORC --> DET["Detection engine - code only, rules D1 to D5, vote, severity"]
+  DB --> DET
+  DET --> ANA["Agent 2 Log Analysis - LLM investigates top anomalies with evidence tools"]
+  ANA --> VAL{"Validator - every number and ID exists?"}
+  VAL -->|pass| REP["Findings report and dashboard"]
+  VAL -->|fail, retry once| ANA
+  VAL -->|fail again| RULES["Rules summary - no LLM"]
+  RULES --> REP
+  DET --> EVAL["Evaluator - precision, recall, F1 vs labels"]
+  EVAL --> REP
+  ORC -.-> COR["Agent 3 Correlation - Day 2"]
   COR -.-> PRE["Agent 4 Prediction - Day 2"]
-  PRE -.-> ADV["Agent 5 Advisor - Day 2"]
+  PRE -.-> ADV["Agent 5 Advisor - Day 2, NL questions, actions need approval"]
   ADV -.-> VAL
 ```
+
+**Agents (LLM decides inside a bounded job; code computes every number):**
+| Agent | Day | LLM does | Code does | Tools it can call |
+|---|---|---|---|---|
+| Orchestrator | 1 | Day 1: nothing (fixed graph with conditional edges). Day 2: routes free-text questions to the right agent | Runs the pipeline in order, retries, checkpoints state, human-approval interrupts | all agents |
+| 1 Ingest & Parse | 1 | Looks at 20 sample lines of an unknown file and proposes the header layout from a fixed list of field types; names each template (category, variables), batched ~20 templates per call | Tests the layout on 10k lines (parse rate must be ≥ 99%, else feedback and retry, max 3); Drain3 learn/freeze/match; checks names | `sample_lines`, `test_layout`, `run_parser`, `save_template_names` |
+| 2 Log Analysis | 1 | For the top-K ranked anomalies, chooses which evidence to pull, decides which ones belong together (same node/time/template), writes findings with evidence IDs; answers the 3 checkpoint questions (how we explored, key patterns, early signals) | Detectors D1–D5, ranking, severity, evaluation, validator | `get_anomalies`, `get_window_stats`, `compare_to_baseline`, `get_raw_lines`, `get_template_history` |
+| 3 Correlation | 2 | Proposes links between anomalies (cause → effect) | Checks time order, shared node/component, co-occurrence counts | timeline, topology, co-occurrence |
+| 4 Prediction | 2 | Explains the risk score | Model: failure in next window, H/M/L, lead time | features, model |
+| 5 Advisor | 2 | Answers NL questions, recommends actions from runbooks | Retrieval (BM25), action allowlist, approval interrupt | all read tools, runbook search |
+LLM call budget per run (Day 1): template naming ≈ number of templates / 20 calls; investigation ≈ top-K × 3–6 tool calls (K = 10–20). Small next to the parsing time; every call has a timeout and the rules fallback.
 
 **Plain-text version (shows in any viewer):**
 ```text
 DAY 1 - EYES
-  LogHub / AIT datasets (HDFS, BGL, OpenStack, Hadoop)
+  User / dashboard: "analyse dataset X"
      |
-  Dataset adapter ................. header layout, grouping key (session or time window), label file
+  [Orchestrator] LangGraph supervisor (state, checkpointer, retries)
      |
-  [Agent 1] Ingest & Parse ........ dateutil + level words for the header, Drain3 templates for the message,
-     |                              LLM names each template once (category, variables), code checks it
-  [SQLite] events / templates / sessions / windows / evidence
+  [Agent 1] Ingest & Parse ........ LLM proposes the header layout from 20 sample lines -> code tests it on 10k lines
+     |                              (parse rate >= 99% or retry) -> Drain3 learn / freeze / match
+     |                              -> LLM names templates in batches -> code checks the names
+  [SQLite] events / templates / sessions / windows / anomalies / evidence
      |
-  Features ........................ per session: event sequence + counts; per window: rates, new templates, categories
-     |
-  [Agent 2] Log Analysis .......... 5 detectors -> vote -> severity -> evidence IDs
+  Detection engine (code only) .... rules D1-D5 -> vote -> severity -> ranked anomalies
      |----> Evaluator ............. precision / recall / F1 vs dataset labels (this is our proof)
      |
-  Insight summary (LLM, facts only) -> Validator -> pass: Dashboard | fail: rules summary -> Dashboard
+  [Agent 2] Log Analysis .......... LLM takes the top-K anomalies, calls evidence tools, groups related ones,
+     |                              writes findings with evidence IDs
+  Validator -> pass: Findings report + Dashboard | fail: retry once, then rules summary
 
 DAY 2 - BRAIN & ADVISOR (later)
   [Agent 3] Correlation (components, nodes, time) -> [Agent 4] Prediction (failure in next window, H/M/L)
