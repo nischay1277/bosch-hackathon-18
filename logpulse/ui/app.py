@@ -90,7 +90,9 @@ if page.startswith("1"):
             st.write(f"{prof.get('events', 0):,} events · {prof.get('time_span', '')} · "
                      f"{(prof.get('templates_learned') or 0) + (prof.get('templates_new_after_freeze') or 0)} event types")
             if ev.get("kind") == "labelled":
-                st.metric("Test F1 (real labels, LightGBM)", ev["detectors"].get("LGBM", {}).get("f1"),
+                lg = ev["detectors"].get("LGBM")
+                st.metric("Test F1 (real labels, " + ("LightGBM)" if lg else "all detectors)"),
+                          (lg or ev["ensemble_any"]).get("f1"),
                           help="chronological test split, thresholds frozen on validation")
             elif ev:
                 st.metric("Detection rate (SYNTHETIC injection)", ev.get("mean_detection_rate"),
@@ -193,44 +195,102 @@ elif page.startswith("3"):
     default = "\n".join((samples.get(src, {}) or {}).get(kind, [])[:10]) if src else ""
     text = st.text_area("Log lines (paste or edit, one per line)", default, height=230, key=f"{src}-{kind}")
     if st.button("▶ Run the agents", type="primary"):
-        from logpulse.agents.live import run_live
-        with st.spinner(f"Running agents with {LLM} ..."):
-            res = run_live(text.splitlines()[:10], None if ds.startswith("auto") else ds, ask_parser_llm=ask_llm)
-        sev = res["final_severity"] or "normal"
-        is_anom = res["final_severity"] is not None and not (res["verdict"] == "downgrade" and res["final_severity"] == "Low")
-        (st.error if is_anom else st.success)(
-            f"## {'🚨 ANOMALY' if is_anom else '✅ NORMAL'} · severity {sev}")
-        st.info(f"**{res['dataset']}** · models say **{res['severity_models'] or 'normal'}** · agent verdict "
-                   f"**{res['verdict']}** → final **{sev}** · {res['reason']}")
-        icon = {"agent": "🤖", "tool": "🛠️", "gate": "✅"}
-        for i, s in enumerate(res["steps"], 1):
+        import importlib
+
+        import logpulse.agents.live as live_mod
+        importlib.reload(live_mod)                       # always the current code, even on a long-running server
+        with st.spinner(f"Running the agents with {LLM} ..."):
+            res = live_mod.run_live(text.splitlines()[:10], None if ds.startswith("auto") else ds, ask_parser_llm=ask_llm)
+        S = {s["agent"]: s for s in res["steps"]}
+
+        def stage(n, title, who, step, inp, out_fn):
             with st.container(border=True):
-                st.markdown(f"#### {i}. {icon.get(s['kind'], '')} {s['agent']}  ·  decided by `{s['decided_by']}`  ·  {s['seconds']} s")
-                st.markdown(s["summary"])
-                d = s["detail"]
-                if "candidates" in d:
-                    st.caption(f"IN: 10 raw lines → OUT: dataset bundle. Reason: {d['reason']}")
-                    st.dataframe(pd.DataFrame(d["candidates"]), hide_index=True)
-                elif "rows" in d:
-                    st.caption("IN: raw line → OUT: timestamp, component, level, message")
-                    st.dataframe(pd.DataFrame(d["rows"]), hide_index=True, use_container_width=True)
-                    if d.get("llm_proposal"):
-                        st.markdown("**LLM (llama3.2) proposed this layout from the masked lines:**")
-                        st.json(d["llm_proposal"], expanded=True)
-                elif "events" in d:
-                    st.caption("IN: message → OUT: event type (frozen Drain3 template), category, new or known")
-                    st.dataframe(pd.DataFrame(d["events"]), hide_index=True, use_container_width=True)
-                elif "detectors" in d:
-                    st.caption(f"IN: event counts as one unit → OUT: score vs frozen threshold. {d['note']}")
-                    st.dataframe(pd.DataFrame(d["detectors"]), hide_index=True, use_container_width=True)
-                elif "baseline_comparison" in d:
-                    st.caption(f"IN: detector results + baseline comparison → OUT: verdict + reason · model `{d['model']}`")
-                    st.json(d["baseline_comparison"], expanded=False)
-                    if d["llm_attempts"]:
-                        st.markdown("**LLM proposals** (each checked by the Critic):")
-                        st.dataframe(pd.DataFrame(d["llm_attempts"]), hide_index=True, use_container_width=True)
-                else:
-                    st.json(d, expanded=False)
+                st.markdown(f"### Stage {n} · {title}")
+                st.caption(f"{who} · decided by `{step['decided_by']}` · {step['seconds']} s")
+                st.markdown(step["summary"])
+                cin, cout = st.columns(2)
+                cin.markdown("**⬅ INPUT**")
+                inp(cin)
+                cout.markdown("**➡ OUTPUT**")
+                out_fn(cout)
+
+        # Stage 0: raw input
+        with st.container(border=True):
+            st.markdown("### Stage 0 · Raw log lines (input to the system)")
+            st.dataframe(pd.DataFrame({"line": range(1, len(text.splitlines()[:10]) + 1),
+                                       "raw log line": text.splitlines()[:10]}), hide_index=True, use_container_width=True)
+        o = S["Orchestrator agent"]
+        stage(1, "Orchestrator agent: which system is this?", "🤖 agent (LLM)", o,
+              lambda c: c.write("10 raw lines + how many lines each saved layout can split"),
+              lambda c: (c.dataframe(pd.DataFrame(o["detail"]["candidates"]), hide_index=True),
+                         c.success(f"route to **{res['dataset']}** — {o['detail']['reason']}")))
+        p = S["Parser agent"]
+        rows = pd.DataFrame(p["detail"]["rows"])
+
+        def parser_out(c):
+            c.dataframe(rows.drop(columns=["raw"], errors="ignore"), hide_index=True, use_container_width=True)
+            if p["detail"].get("llm_proposal"):
+                c.markdown("LLM (llama3.2) layout proposal for these lines:")
+                c.json(p["detail"]["llm_proposal"], expanded=False)
+        stage(2, "Parser agent: split header from message", "🤖 agent (LLM proposes, code tests)", p,
+              lambda c: c.dataframe(rows[["line", "raw"]], hide_index=True, use_container_width=True), parser_out)
+        dr = S["Drain3 template tool"]
+        evs = pd.DataFrame(dr["detail"]["events"])
+        if evs.empty:
+            evs = pd.DataFrame(columns=["line", "message", "template_id", "event", "category", "new_event_type", "level"])
+        stage(3, "Drain3: message → event type", "🛠️ tool (frozen templates)", dr,
+              lambda c: c.dataframe(evs[["line", "message"]], hide_index=True, use_container_width=True),
+              lambda c: c.dataframe(evs[["line", "template_id", "event", "category", "new_event_type"]],
+                                    hide_index=True, use_container_width=True))
+        de = S["Detector tools (frozen models)"]
+        cnt = evs.groupby(["event", "category"]).size().reset_index(name="count").sort_values("count", ascending=False)
+        stage(4, "Detectors: is this unusual?", "🛠️ ML models (frozen thresholds)", de,
+              lambda c: (c.write("the 10 lines as one unit: event-type counts, error lines, new event types"),
+                         c.dataframe(cnt, hide_index=True, use_container_width=True)),
+              lambda c: (c.dataframe(pd.DataFrame(de["detail"]["detectors"])[["detector", "score", "threshold", "flag"]],
+                                     hide_index=True, use_container_width=True),
+                         c.markdown(f"models' severity: **{res['severity_models'] or 'normal'}**")))
+        la = S["Log Analysis agent"]
+        stage(5, "Log Analysis agent: compare with normal, decide", "🤖 agent (LLM)", la,
+              lambda c: c.json(la["detail"]["baseline_comparison"], expanded=True),
+              lambda c: (c.markdown(f"proposed verdict **{la['detail']['verdict']}**"), c.write(la["detail"]["reason"]),
+                         c.dataframe(pd.DataFrame(la["detail"]["llm_attempts"]), hide_index=True, use_container_width=True)
+                         if la["detail"]["llm_attempts"] else c.caption("rules path")))
+        cr = S["Critic agent"]
+        stage(6, "Critic agent: is the verdict supported by the facts?", "🤖 agent (checks)", cr,
+              lambda c: c.write(f"proposal: {la['detail']['verdict']} + the baseline facts"),
+              lambda c: c.write(cr["summary"]))
+        gt = S["Code gate"]
+        stage(7, "Code gate: every number must be a fact", "✅ code", gt,
+              lambda c: c.write(la["detail"]["reason"]),
+              lambda c: (c.write(gt["summary"]), c.markdown(f"final: **{res['verdict']}** · {res['reason']}")))
+
+        # final categorised output
+        st.markdown("## Result")
+        is_anom = res["final_severity"] is not None and res["verdict"] != "downgrade"
+        (st.error if is_anom else st.success)(
+            f"### {'🚨 ANOMALY' if is_anom else '✅ NORMAL'} · severity {res['final_severity'] or 'none'} · "
+            f"system {res['dataset']} · flagged by {', '.join(d['detector'] for d in res['detectors'] if d['flag']) or 'no detector'}")
+        ecols = ["line", "event", "category", "new_event_type", "level"]
+        out = rows[["line", "raw", "ok"]].merge(evs[ecols] if len(evs) else pd.DataFrame(columns=ecols), on="line", how="left")
+
+        def line_class(r):
+            if not r["ok"]:
+                return "⛔ unparsed (unknown format)"
+            if r["level"] in ("ERROR", "FATAL") or r["category"] == "error":
+                return "❌ error"
+            if pd.notna(r["new_event_type"]) and bool(r["new_event_type"]):
+                return "🆕 new event type"
+            if pd.notna(r["category"]) and r["category"] != "other":
+                return "⚠️ " + str(r["category"])
+            return "✅ normal"
+        out["line verdict"] = out.apply(line_class, axis=1)
+        c1, c2 = st.columns([3, 1])
+        c1.markdown("**Every line, categorised**")
+        c1.dataframe(out[["line", "line verdict", "event", "category", "raw"]], hide_index=True, use_container_width=True)
+        c2.markdown("**Summary**")
+        c2.dataframe(out["line verdict"].value_counts().rename_axis("category").reset_index(name="lines"),
+                     hide_index=True, use_container_width=True)
 
 # ---------------- 4. Anomaly explorer ----------------
 elif page.startswith("4"):
@@ -264,15 +324,91 @@ elif page.startswith("4"):
 
 # ---------------- 5. Agent trace ----------------
 else:
-    st.title("Agent trace (LangGraph run, SQLite checkpoint)")
+    st.title("Agent trace: how the agents moved through the graph")
     runs = sorted(config.RUNS_DIR.glob("*.jsonl"), key=lambda p: p.stat().st_mtime, reverse=True)
-    if runs:
-        run = st.selectbox("Run", [p.stem for p in runs])
-        tr = pd.read_json(config.RUNS_DIR / f"{run}.jsonl", lines=True)
-        dec = tr[tr["event"].isin(["plan", "decision", "verdict", "error"])]
-        for _, r in dec.iterrows():
-            detail = {k: v for k, v in r.items() if k not in ("ts", "run_id", "node", "event", "dataset")
-                      and not (isinstance(v, float) and pd.isna(v))}
-            st.markdown(f"`{r['ts']}` **{r['node']}** · {r['dataset'] or ''} · {r['event']}")
-            st.json(detail, expanded=False)
-        st.dataframe(tr[["ts", "node", "dataset", "event"]], hide_index=True, use_container_width=True)
+    if not runs:
+        st.info("Run: python -m logpulse.cli run --dataset all")
+        st.stop()
+    c = st.columns(2)
+    run = c[0].selectbox("Run (thread id)", [p.stem for p in runs])
+    tr = pd.read_json(config.RUNS_DIR / f"{run}.jsonl", lines=True)
+    tr["dataset"] = tr["dataset"].fillna("")
+    dsets = [d for d in tr["dataset"].unique() if d]
+    ds = c[1].selectbox("Dataset", dsets) if dsets else None
+    rows = tr[tr["dataset"].isin(["", ds])] if ds else tr
+
+    # 1. the path through the graph
+    st.subheader(f"1 · Path through the LangGraph for {ds}")
+    steps, rnd, verdict = [], 1, ""
+    for _, r in rows.iterrows():
+        if r["event"] == "decision":
+            rnd = int(r.get("round", 1) or 1)
+        if r["event"] == "verdict":
+            verdict = r.get("verdict", "")
+        if r["event"] in ("end", "error"):
+            label = r["node"].replace("_", " ")
+            if r["node"] == "log_analysis":
+                label += f"\nround {rnd}"
+            if r["node"] == "critic":
+                label += f"\n{verdict}"
+            if r["event"] == "error":
+                label += "\nERROR (rules fallback)"
+            steps.append((label, str(r["ts"])[11:19]))
+    if steps:
+        dot = ['digraph G { rankdir=LR; node [shape=box, style="rounded,filled", fillcolor="#c6dbef", fontname=Helvetica, fontsize=11];']
+        for i, (lab, ts) in enumerate(steps):
+            color = "#c7e9c0" if lab.startswith("gate") else "#fdd0a2" if lab.startswith(("ingest", "next")) else "#c6dbef"
+            text = (lab + chr(10) + ts).replace(chr(10), chr(92) + "n").replace('"', "'")   # DOT line breaks
+            dot.append(f'n{i} [label="{text}", fillcolor="{color}"];')
+        for i in range(len(steps) - 1):
+            dot.append(f'n{i} -> n{i + 1} [label="{i + 1}"];')
+        dot.append("}")
+        st.graphviz_chart("\n".join(dot), use_container_width=True)
+        st.caption("Edges are numbered in the order the graph took them. critic → log analysis again = the Critic "
+                   "sent the work back (revise). Every box is a checkpoint (see 3).")
+
+    # 2. one agent, step by step
+    st.subheader("2 · How an agent works (Log Analysis agent on this dataset)")
+    dec = rows[(rows["node"] == "log_analysis") & (rows["event"] == "decision")]
+    calls = rows[(rows["node"] == "log_analysis") & (rows["event"] == "tool_call")]
+    ver = rows[(rows["node"] == "critic") & (rows["event"] == "verdict")]
+    for k, (_, d) in enumerate(dec.iterrows(), 1):
+        r_calls = calls[calls["round"] == d.get("round")] if "round" in calls else calls
+        with st.container(border=True):
+            st.markdown(f"**Round {d.get('round')}**  ·  decided by `{d.get('decided_by')}`")
+            st.markdown(f"🧠 **Decide** which detectors to run → `{', '.join(d.get('detectors') or [])}` "
+                        f"— {d.get('reason')}")
+            if len(r_calls):
+                st.markdown(f"🛠️ **Act / observe**: {len(r_calls)} tool calls (the agent chooses each next call)")
+                st.dataframe(pd.DataFrame({"#": range(1, len(r_calls) + 1), "tool": r_calls["tool"].values,
+                                           "input": [json.dumps(x)[:80] for x in r_calls["args"].values],
+                                           "output (from the tool)": [str(x)[:140] for x in r_calls["result"].values]}),
+                             hide_index=True, use_container_width=True)
+            v = ver[ver["round"] == d.get("round")] if "round" in ver else ver
+            if len(v):
+                vv = v.iloc[0]
+                st.markdown(f"🔍 **Critic**: `{vv.get('verdict')}`")
+                for i in (vv.get("issues") or [])[:6]:
+                    st.markdown(f"- {i}")
+    st.markdown("✅ **Code gate**: every number in the agent's text must exist in the tool facts; otherwise the "
+                "rules text is used. Then `findings.json` is written.")
+
+    # 3. checkpoints
+    st.subheader("3 · Checkpoints (resume after a crash)")
+    n_cp = None
+    try:
+        import sqlite3
+        con = sqlite3.connect(f"file:{config.RUNS_DIR / 'checkpoints.sqlite'}?mode=ro", uri=True)
+        n_cp = con.execute("SELECT count(*) FROM checkpoints WHERE thread_id = ?", (run,)).fetchone()[0]
+        con.close()
+    except Exception:
+        pass
+    st.markdown(f"""
+- After **every node** LangGraph saves the whole run state to `runs/checkpoints.sqlite` under the thread id **`{run}`**
+  ({n_cp if n_cp is not None else "n/a"} checkpoints saved for this run).
+- If the run stops (crash, laptop sleep, LLM timeout), `python -m logpulse.cli run --thread {run}` **resumes from the
+  last finished node** instead of starting over (verified earlier today: run `m2-all` resumed at the BGL parser step).
+- Parsing has its own chunk checkpoints: every 200,000 lines a Parquet part + parser state are saved.
+""")
+    with st.expander("Raw trace (all events)"):
+        st.dataframe(rows[["ts", "node", "dataset", "event"]], hide_index=True, use_container_width=True)

@@ -102,7 +102,7 @@ def run_live(lines: list[str], dataset: str | None = None, ask_parser_llm: bool 
     parsed = []
     for i, l in enumerate(lines, 1):
         f = b["adapter"].split(l)
-        parsed.append({"line": i, "ok": f is not None, **({} if f is None else
+        parsed.append({"line": i, "raw": l[:220], "ok": f is not None, **({} if f is None else
                        {"ts": f.get("ts"), "component": f.get("component"), "level": normalise_level(f.get("level")),
                         "message": f.get("message", "")})})
     n_ok = sum(p["ok"] for p in parsed)
@@ -140,16 +140,17 @@ def run_live(lines: list[str], dataset: str | None = None, ask_parser_llm: bool 
             tid = None if nid is None else 100_000 + nid
         known = tid is not None and tid in tpl.index
         cat = str(tpl.at[tid, "category"]) if known else "other"
-        ev.append({"line": p["line"], "template_id": tid, "event": (str(tpl.at[tid, "name"]) if known else "NEW event type"),
+        ev.append({"line": p["line"], "message": p["message"][:160], "template_id": tid, "event": (str(tpl.at[tid, "name"]) if known else "NEW event type"),
                    "template": (str(tpl.at[tid, "text"])[:90] if known else key[:90]), "category": cat,
                    "level": p["level"], "seen_in_training": tid in b["seen"] if tid is not None else False,
+                   "new_event_type": tid is None or tid >= 100_000,
                    "is_error": p["level"] in ("ERROR", "FATAL") or cat == "error",
                    "is_warn": p["level"] == "WARN" or cat == "warning"})
     evdf = pd.DataFrame(ev)
-    n_new = int((~evdf["seen_in_training"]).sum()) if len(evdf) else 0
+    n_new = int(evdf["new_event_type"].sum()) if len(evdf) else 0
     _step(steps, "Drain3 template tool", "tool", "frozen state",
           f"{len(evdf)} lines → {evdf['template_id'].nunique() if len(evdf) else 0} event types, {n_new} lines of "
-          f"event types never seen in training", {"events": ev}, t0)
+          f"NEW event types (not in the frozen templates)", {"events": ev}, t0)
 
     # 4. Detector tools: the lines as one unit, frozen thresholds
     t0 = time.perf_counter()
@@ -167,7 +168,7 @@ def run_live(lines: list[str], dataset: str | None = None, ask_parser_llm: bool 
     n_err = int(evdf["is_error"].sum()) if len(evdf) else 0
     feats.update({"log_lines": float(np.log1p(n)), "error_rate": n_err / n,
                   "warn_rate": float(evdf["is_warn"].sum()) / n if len(evdf) else 0.0,
-                  "new_templates": float(evdf.loc[~evdf["seen_in_training"], "template_id"].nunique()) if len(evdf) else 0.0,
+                  "new_templates": float(evdf.loc[evdf["new_event_type"], "template_id"].fillna(-1).nunique()) if len(evdf) else 0.0,
                   "n_error": float(n_err), "n_lines": n})
     X = pd.DataFrame([feats]).reindex(columns=sorted(set(cols) | set(feats)), fill_value=0.0).astype(np.float32)
     det = []
@@ -223,6 +224,7 @@ def run_live(lines: list[str], dataset: str | None = None, ask_parser_llm: bool 
                 break
     _step(steps, "Log Analysis agent", "agent", by,
           f"Verdict **{verdict}**: {reason}", {"baseline_comparison": cmp, "llm_attempts": attempts,
+                                               "verdict": verdict, "reason": reason,
                                                "model": model_name() if llm is not None else "rules"}, t0)
 
     # 6. Critic
@@ -236,11 +238,16 @@ def run_live(lines: list[str], dataset: str | None = None, ask_parser_llm: bool 
     # 7. Code gate
     t0 = time.perf_counter()
     bad = check_numbers(reason, facts)
+    low = reason.lower()                 # claim check: words must match the facts too, not only numbers
+    if "new event" in low and cmp["new_event_types"] == 0:
+        bad = bad + ["claims new event types, facts have 0"]
+    if "error" in low and cmp["error_lines"] == 0 and "no error" not in low:
+        bad = bad + ["claims errors, facts have 0 error lines"]
     if bad:
         verdict, reason = rule_verdict(cmp)
     final = new_severity(sev, verdict) if sev and ok else (sev or ("Medium" if verdict == "escalate" else None))
     _step(steps, "Code gate", "gate", "code",
-          ("Passed: every number is in the facts" if not bad else f"Blocked numbers {bad} → rules text used"),
+          ("Passed: every number and claim is in the facts" if not bad else f"Blocked {bad} → rules text used"),
           {"ungrounded_numbers": bad}, t0)
     return {"dataset": pick, "steps": steps, "severity_models": sev, "final_severity": final, "verdict": verdict,
             "reason": reason, "events": ev, "detectors": det}

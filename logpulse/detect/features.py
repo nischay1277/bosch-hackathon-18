@@ -121,11 +121,11 @@ def build_units(dataset: str, log=print) -> dict:
 
     counts = con.execute(f"""SELECT CAST({key} AS VARCHAR) AS unit_id, template_id, count(*) AS n
                              FROM ev {where} GROUP BY 1, 2""").df()
-    # "new event type" = a template never seen in any TRAINING unit (the freeze is at the train time boundary,
-    # not at 60% of the lines, so the train units have none by construction)
+    # "new event type" = a template created after the Drain3 freeze; D1's limit comes from validation.
+    # Features (p_/c_) use only templates seen in training units.
     train_ids = set(units.loc[units["split"] == "train", "unit_id"])
     seen = set(counts.loc[counts["unit_id"].isin(train_ids), "template_id"])
-    new = counts[~counts["template_id"].isin(seen)].groupby("unit_id")["template_id"].nunique()
+    new = counts[counts["template_id"] >= NEW_TEMPLATE_OFFSET].groupby("unit_id")["template_id"].nunique()
     units["n_new_templates"] = units["unit_id"].map(new).fillna(0).astype("int64")
     units = units[UNITS_COLUMNS]
     (config.artifacts_dir(dataset) / "train_templates.json").write_text(json.dumps(sorted(int(t) for t in seen)))

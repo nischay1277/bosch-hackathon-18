@@ -12,10 +12,10 @@ Repo: https://github.com/nischay1277/bosch-hackathon-18 (local `D:\bosch\logpuls
 | Field | Value |
 |---|---|
 | Architecture | **LOCKED v1.0, 14:25 Mon.** Change only by a new entry in §10 |
-| Current phase | Phases 1 + 2 built and run on all 6 datasets (16:10 Mon). Day 1 demo next; Day 2 only when the team says go |
+| Current phase | Phases 1 + 2 built; agents on llama3.2 (Ollama, local) since 16:45 Mon; final run `m2-final` 17:15 Mon. Day 1 demo next; Day 2 only when the team says go. Demo prep: `docs/DEMO-BRIEF.md` |
 | Works end-to-end (verified live) | `python -m logpulse.cli run --dataset all --thread <id>`: Orchestrator → Parser agent → ingest → Log Analysis → Critic (≤2 rounds) → gate → `findings.json`, no LLM key needed; resume by thread id verified. UI: `streamlit run logpulse/ui/app.py` (127.0.0.1) |
-| Simulated / mocked (say so in the demo) | Unlabelled datasets (Windows, HealthApp, OpenSSH, Proxifier) are scored with **injected SYNTHETIC anomalies**. LLM not configured: every agent ran its rules path (`generated_by: rules`) |
-| LLM provider + API key | **PENDING – the team supplies it when the agents are implemented.** Until then the code runs in no-LLM mode (§4 "LLM access") |
+| Simulated / mocked (say so in the demo) | Unlabelled datasets (Windows, HealthApp, OpenSSH, Proxifier) are scored with **injected SYNTHETIC anomalies**. Parser agent: saved layouts are reused; the LLM layout proposal is shown live but not adopted |
+| LLM provider + API key | `LLM_MODEL=ollama:llama3.2` (local, no key). Empty `LLM_MODEL` → every agent runs its rules path |
 | Open decisions | Parser accuracy only on HDFS (official templates), since we use only the BGSW archives and no LogHub 2k samples. Team to confirm (§10, 14:40) |
 
 ## 1. One-line pitch

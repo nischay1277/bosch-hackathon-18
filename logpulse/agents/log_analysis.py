@@ -43,7 +43,11 @@ def choose_detectors(dataset: str, drop: list[str]) -> tuple[list[str], str, str
                    f"Allowed detectors: {allowed}. D1, D2, D3 must always run. Pick the detectors to run.")
             choice = llm.with_structured_output(DetectorChoice).invoke(mask_for_llm(ask))
             picked = [d for d in choice.detectors if d in allowed]
-            return sorted(set(picked) | {d for d in NEVER_CUT if d in allowed}, key=allowed.index), "llm", choice.reason
+            # plan check: D1-D3 always, D5 always (unless the Critic dropped it), LightGBM always on labelled data
+            must = set(NEVER_CUT) | {"D5"} | ({"LGBM"} if config.DATASETS[dataset].labelled else set())
+            added = sorted((must & set(allowed)) - set(picked))
+            return (sorted(set(picked) | (must & set(allowed)), key=allowed.index), "llm",
+                    choice.reason + (f" (plan check added {added})" if added else ""))
         except Exception as e:  # timeout / bad output -> rules
             return allowed, "rules", f"LLM failed ({str(e)[:80]}); default set"
     return allowed, "rules", "default set: D1-D3 always, D5 always, LightGBM only for labelled data" + (

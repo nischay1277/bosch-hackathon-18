@@ -45,37 +45,74 @@ class D1NewEvent:
 
 class D2CountDistance:
     name, needs_labels = "D2", False
-    description = "The mix of event types in the unit is far from the training mix (cosine distance)."
+    description = ("The mix of event types is far from EVERY training unit's mix (cosine distance to the nearest "
+                   "of up to 5,000 sampled training units).")
+    SAMPLE, CHUNK = 5000, 4000
 
     def fit(self, X, y=None, X_val=None, y_val=None):
         self.cols = [c for c in X.columns if c.startswith("p_")]
-        self.center = X[self.cols].mean().to_numpy()
-        self.threshold = float(np.quantile(self.score(X), TRAIN_QUANTILE))
+        P = self._norm(X)
+        idx = np.random.default_rng(SEED).choice(len(P), size=min(self.SAMPLE, len(P)), replace=False)
+        self.S = P[idx]
+        own = np.full(len(P), -1)
+        own[idx] = np.arange(len(idx))           # leave-one-out: a sampled unit may not match itself
+        self.threshold = float(np.quantile(self._nn(P, own), TRAIN_QUANTILE))
         return self
 
+    def _norm(self, X):
+        P = X[self.cols].to_numpy(dtype=np.float32)
+        n = np.linalg.norm(P, axis=1, keepdims=True)
+        n[n == 0] = 1.0
+        return P / n
+
+    def _nn(self, P, own=None):
+        out = np.empty(len(P), dtype=np.float32)
+        for a in range(0, len(P), self.CHUNK):
+            sim = P[a:a + self.CHUNK] @ self.S.T
+            if own is not None:
+                j = own[a:a + self.CHUNK]
+                r = np.nonzero(j >= 0)[0]
+                sim[r, j[r]] = -1.0
+            out[a:a + self.CHUNK] = 1.0 - sim.max(axis=1)
+        return out
+
     def score(self, X):
-        P = X[self.cols].to_numpy(dtype=float)
-        num = P @ self.center
-        den = np.linalg.norm(P, axis=1) * np.linalg.norm(self.center) + 1e-12
-        return pd.Series(1 - num / den, index=X.index)
+        if not hasattr(self, "S"):             # bundle saved by the older version (distance to the mean mix)
+            P = X[self.cols].to_numpy(dtype=float)
+            num = P @ self.center
+            den = np.linalg.norm(P, axis=1) * np.linalg.norm(self.center) + 1e-12
+            return pd.Series(1 - num / den, index=X.index)
+        return pd.Series(self._nn(self._norm(X)), index=X.index)
 
 
 class D3Spike:
     name, needs_labels = "D3", False
-    description = "Error lines or total lines far above the training median (robust z-score of log counts)."
+    description = ("Error lines, total lines or the error RATE far above the training median "
+                   "(robust z-scores; each limit = max(3.5, training 99.5th percentile)).")
 
     def fit(self, X, y=None, X_val=None, y_val=None):
         self.err = _robust_scale(np.log1p(X["n_error"]))
         self.vol = _robust_scale(np.log1p(X["n_lines"]))
-        self.threshold = max(Z_LIMIT, float(np.quantile(self.score(X), TRAIN_QUANTILE)))
+        z = self.z(X)
+        self.threshold = max(Z_LIMIT, float(np.quantile(z[["z_error", "z_lines"]].max(axis=1), TRAIN_QUANTILE)))
+        rate = X["n_error"] / X["n_lines"].clip(lower=1)
+        self.rate = _robust_scale(rate)
+        self.rate_limit = max(Z_LIMIT, float(np.quantile((rate - self.rate[0]) / self.rate[1], TRAIN_QUANTILE)))
         return self
 
     def z(self, X) -> pd.DataFrame:
-        return pd.DataFrame({"z_error": (np.log1p(X["n_error"]) - self.err[0]) / self.err[1],
-                             "z_lines": (np.log1p(X["n_lines"]) - self.vol[0]) / self.vol[1]}, index=X.index)
+        out = pd.DataFrame({"z_error": (np.log1p(X["n_error"]) - self.err[0]) / self.err[1],
+                            "z_lines": (np.log1p(X["n_lines"]) - self.vol[0]) / self.vol[1]}, index=X.index)
+        if hasattr(self, "rate"):
+            out["z_rate"] = (X["n_error"] / X["n_lines"].clip(lower=1) - self.rate[0]) / self.rate[1]
+        return out
 
     def score(self, X):
-        return self.z(X).max(axis=1)
+        z = self.z(X)
+        s = z[["z_error", "z_lines"]].max(axis=1)
+        if "z_rate" in z:                        # rescaled so 'score > threshold' <=> z_rate > its own limit
+            s = np.maximum(s, z["z_rate"] * self.threshold / self.rate_limit)
+        return s
 
 
 class D5IsolationForest:
