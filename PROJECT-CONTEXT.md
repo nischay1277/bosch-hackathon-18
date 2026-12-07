@@ -88,7 +88,7 @@ flowchart LR
 | Component | Responsibility | Tech | Why this choice |
 |---|---|---|---|
 | Ingest & Parse | Load files, detect format, extract fields, mine templates | Python, Drain3, pandas | Drain3 is the standard online log-template miner; templates make logs countable and explainable |
-| Store | Structured events + window aggregates | Parquet + DuckDB | Slide asks for CSV/Parquet/index; DuckDB gives SQL over Parquet with no server |
+| Store | Structured events + window aggregates | **SQLite (default)**; DuckDB + Parquet only if the dataset is too big | SQLite: stdlib, team knows it, same file as the LangGraph checkpointer. DuckDB is columnar and faster for big GROUP BY time-window queries. Decide on dataset size |
 | Metrics | Baselines per service/window | DuckDB SQL / pandas | Deterministic numbers the LLM is never allowed to invent |
 | Detectors | Spike (median/MAD z-score), novelty (first-seen/rare template at WARN+), pattern (IsolationForest) | numpy, scikit-learn | Covers the slide's "threshold / statistical / ML"; each fires with a stated reason |
 | Log Analysis Agent | Orchestrates tools, ranks anomalies, writes findings | LangGraph (proposed, TBD) | Stretch goal names it; checkpointer + interrupt reused on Day 2 |
@@ -152,6 +152,7 @@ flowchart LR
 | | | |
 
 ## 9. Decisions log (append: time, decision, why)
+- 12:35 Mon – Agents: decide only after Bosch's dataset + instructions arrive. Store: SQLite is acceptable (familiar, stdlib, also the LangGraph checkpointer); DuckDB only if the dataset is large enough that SQLite aggregations get slow. Decide when we see the dataset size. CrewAI not planned (LangGraph gives explicit flow, interrupts, checkpointing).
 - 12:25 Mon – Repo = nischay1277/bosch-hackathon-18 (created by Nischay). Open choices awaiting Nischay: dataset path, UI stack, LLM provider, which agents to build (defaults proposed: Streamlit + Plotly; hosted LLM + Ollama + rules fallback; 2 agents on Day 1).
 - 12:15 Mon – Problem = LogPulse. Day 1 scope = Eyes only. Grounded-by-evidence design borrowed from earlier BGSW on-call teams and own oncall-agent / Incident Atlas / TenantGuard.
 
