@@ -63,25 +63,54 @@ LogPulse turns raw application + infrastructure logs into evidence-backed early 
 | R7 | Summarise insights for Day 2 | `findings.json` (top anomalies, affected services, early signals) + dashboard panel | TBD | Not started |
 
 ## 4. Architecture
+Solid arrows = Day 1. Dotted arrows = Day 2 (later).
 ```mermaid
-flowchart LR
-  subgraph D1["Day 1 - Eyes"]
-    RAW["Raw logs<br/>app + infra"] --> ING["Ingest & Parse Agent<br/>format sniff, Drain3 templates"]
-    ING --> DB[("Parquet + DuckDB<br/>events, windows, templates")]
-    DB --> MET["Metrics<br/>rate, error %, latency<br/>per service per window"]
-    MET --> ANA["Log Analysis Agent<br/>spike + novelty + IsolationForest<br/>vote, score, evidence IDs"]
-    ANA --> SUM["Insight summary<br/>LLM over facts only"]
-    SUM --> VAL{"Validator<br/>every number and ID<br/>must exist in facts"}
-    VAL -->|pass| UI["Dashboard"]
-    VAL -->|fail| RULES["Rules summary<br/>(no LLM)"] --> UI
-  end
-  subgraph D2["Day 2 - Brain & Advisor (later)"]
-    DB --> COR["Correlation Agent<br/>cross-service timeline"]
-    ANA --> COR
-    COR --> PRE["Prediction Agent<br/>risk H/M/L, time-to-failure"]
-    PRE --> ADV["Advisor Agent<br/>NL Q&A + actions, human approval"]
-    ADV --> VAL
-  end
+flowchart TD
+  RAW["Raw logs - app and infra"] --> ING["Ingest and Parse Agent - format sniff, Drain3 templates"]
+  ING --> DB[("SQLite - events, windows, templates")]
+  DB --> MET["Metrics - volume, error rate, latency per service per window"]
+  MET --> ANA["Log Analysis Agent - spike, novelty, IsolationForest, vote, evidence IDs"]
+  ANA --> SUM["Insight summary - LLM sees computed facts only"]
+  SUM --> VAL{"Validator - do all numbers and IDs exist in the facts?"}
+  VAL -->|pass| UI["Dashboard"]
+  VAL -->|fail| RULES["Rules summary - no LLM"]
+  RULES --> UI
+  DB -.-> COR["Day 2 - Correlation Agent - cross-service timeline"]
+  ANA -.-> COR
+  COR -.-> PRE["Day 2 - Prediction Agent - risk H M L, time to failure"]
+  PRE -.-> ADV["Day 2 - Advisor Agent - NL questions, actions need human approval"]
+  ADV -.-> VAL
+```
+
+**Plain-text version (shows in any viewer):**
+```text
+DAY 1 - EYES
+  Raw logs (app + infra)
+     |
+     v
+  [Agent 1] Ingest & Parse ......... detect format, Drain3 templates, extract fields
+     |
+     v
+  [SQLite] events / windows / templates
+     |
+     v
+  Metrics .......................... volume, error rate, latency per service per window
+     |
+     v
+  [Agent 2] Log Analysis ........... 3 detectors (spike, novelty, IsolationForest) -> vote -> evidence IDs
+     |
+     v
+  Insight summary (LLM, facts only)
+     |
+     v
+  Validator: every number + ID must exist in the facts
+     |-- pass --> Dashboard
+     '-- fail --> Rules summary (no LLM) --> Dashboard
+
+DAY 2 - BRAIN & ADVISOR (later)
+  SQLite + anomalies --> [Agent 3] Correlation (cross-service timeline)
+                     --> [Agent 4] Prediction (risk H/M/L, time to failure)
+                     --> [Agent 5] Advisor (NL Q&A, actions need human approval) --> Validator
 ```
 
 **Components (Day 1):**
