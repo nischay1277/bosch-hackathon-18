@@ -61,66 +61,82 @@ LogPulse turns raw application + infrastructure logs into evidence-backed early 
 | R3 | Key events & baseline metrics | Per time window and per session: volume, error/warn rate, template counts, new templates, inter-arrival time, per-category counts (memory/disk/network/hardware…) | TBD | Not started |
 | R4 | Detect early anomalies (threshold / statistical / ML) | 5 detectors (§4), vote, severity; evaluated against dataset labels | TBD | Not started |
 | R5 | Evidence for every signal | Anomaly → evidence IDs → raw log lines (file + line), template, window vs baseline; resolvable in the UI | TBD | Not started |
-| R6 | Log Analysis Agent (Milestone 2) | LangGraph agent with the detectors as tools; LLM writes the summary from computed facts only; validator; rules fallback | TBD | Not started |
+| R6 | Log Analysis Agent (Milestone 2) | LangGraph ReAct agent: chooses the detection strategy, runs detector tools, investigates top-K anomalies, drafts findings; Critic agent reviews; code gate; rules fallback | TBD | Not started |
 | R7 | Summarise insights for Day 2 | `findings.json` + dashboard panel: top anomalies, affected components, early signals, lead time where measurable | TBD | Not started |
 
 ## 4. Architecture
 Solid arrows = Day 1. Dotted arrows = Day 2 (later).
+**Agentic design principle: agents decide, tools compute, code gates.** Every agent is an LLM loop with its own tools and limits; every number comes from a deterministic tool; a code gate has the final say.
 ```mermaid
 flowchart TD
-  USER["User or dashboard - run dataset X, or ask a question"] --> ORC{"Orchestrator - LangGraph supervisor, state, checkpointer"}
-  ORC --> ING["Agent 1 Ingest and Parse - LLM infers log layout and names templates, code validates"]
-  ING --> DB[("SQLite - events, templates, windows, sessions, anomalies, evidence")]
-  ING -->|parse rate too low| ORC
-  ORC --> DET["Detection engine - code only, rules D1 to D5, vote, severity"]
-  DB --> DET
-  DET --> ANA["Agent 2 Log Analysis - LLM investigates top anomalies with evidence tools"]
-  ANA --> VAL{"Validator - every number and ID exists?"}
-  VAL -->|pass| REP["Findings report and dashboard"]
-  VAL -->|fail, retry once| ANA
-  VAL -->|fail again| RULES["Rules summary - no LLM"]
+  USER["User or dashboard - goal: analyse dataset X, or a question"] --> ORC{"Orchestrator agent - plans steps, checks the plan, replans on failure"}
+  ORC --> PAR["Parser agent - infers log layout, runs Drain3, names templates"]
+  PAR --> DB[("SQLite - events, templates, windows, sessions, anomalies, evidence, memory")]
+  PAR -->|parse rate too low| ORC
+  ORC --> LOG["Log Analysis agent - picks detection strategy, runs detector tools, investigates top anomalies"]
+  DB --> LOG
+  LOG --> CRI["Critic agent - re-checks every claim against the evidence"]
+  CRI -->|revise, max 2 rounds| LOG
+  CRI -->|approved| GATE{"Code gate - do all numbers and IDs exist?"}
+  GATE -->|pass| REP["Findings report, dashboard, agent trace"]
+  GATE -->|fail| RULES["Rules summary - no LLM"]
   RULES --> REP
-  DET --> EVAL["Evaluator - precision, recall, F1 vs labels"]
+  LOG --> EVAL["Evaluator tool - precision, recall, F1 vs labels"]
   EVAL --> REP
-  ORC -.-> COR["Agent 3 Correlation - Day 2"]
-  COR -.-> PRE["Agent 4 Prediction - Day 2"]
-  PRE -.-> ADV["Agent 5 Advisor - Day 2, NL questions, actions need approval"]
-  ADV -.-> VAL
+  REP --> HUM["Human feedback - confirm or false positive"]
+  HUM --> DB
+  ORC -.-> COR["Correlation agent - Day 2"]
+  ORC -.-> PRE["Prediction agent - Day 2"]
+  ORC -.-> ADV["Advisor agent - Day 2"]
+  COR -.-> CRI
+  PRE -.-> CRI
+  ADV -.-> CRI
 ```
 
-**Agents (LLM decides inside a bounded job; code computes every number):**
-| Agent | Day | LLM does | Code does | Tools it can call |
-|---|---|---|---|---|
-| Orchestrator | 1 | Day 1: nothing (fixed graph with conditional edges). Day 2: routes free-text questions to the right agent | Runs the pipeline in order, retries, checkpoints state, human-approval interrupts | all agents |
-| 1 Ingest & Parse | 1 | Looks at 20 sample lines of an unknown file and proposes the header layout from a fixed list of field types; names each template (category, variables), batched ~20 templates per call | Tests the layout on 10k lines (parse rate must be ≥ 99%, else feedback and retry, max 3); Drain3 learn/freeze/match; checks names | `sample_lines`, `test_layout`, `run_parser`, `save_template_names` |
-| 2 Log Analysis | 1 | For the top-K ranked anomalies, chooses which evidence to pull, decides which ones belong together (same node/time/template), writes findings with evidence IDs; answers the 3 checkpoint questions (how we explored, key patterns, early signals) | Detectors D1–D5, ranking, severity, evaluation, validator | `get_anomalies`, `get_window_stats`, `compare_to_baseline`, `get_raw_lines`, `get_template_history` |
-| 3 Correlation | 2 | Proposes links between anomalies (cause → effect) | Checks time order, shared node/component, co-occurrence counts | timeline, topology, co-occurrence |
-| 4 Prediction | 2 | Explains the risk score | Model: failure in next window, H/M/L, lead time | features, model |
-| 5 Advisor | 2 | Answers NL questions, recommends actions from runbooks | Retrieval (BM25), action allowlist, approval interrupt | all read tools, runbook search |
-LLM call budget per run (Day 1): template naming ≈ number of templates / 20 calls; investigation ≈ top-K × 3–6 tool calls (K = 10–20). Small next to the parsing time; every call has a timeout and the rules fallback.
+**Agents** (6 agents + orchestrator; Day 1 already has 3 agents + orchestrator, meeting Bosch's 3–5 minimum; Log Analysis, Correlation, Prediction and Advisor use Bosch's own names from the slides):
+| Agent | Day | Agentic pattern | What the LLM decides | Tools (deterministic code) | Bounds |
+|---|---|---|---|---|---|
+| **Orchestrator** | 1 | Plan-and-execute supervisor | The step plan for the goal, picked from the agent registry; replans when a step fails | agent registry, run manifest | Plan must pass a dependency check (parse before detect, critic before report); max 2 replans; default plan if the LLM is down |
+| **Parser** | 1 | ReAct loop | Header layout of an unknown format (from 20 sample lines); fixes it after test feedback; template names and categories (batches of ~20) | `sample_lines`, `test_layout`, `run_parser` (Drain3 learn/freeze/match), `save_template_names` | Parse rate ≥ 99% gate; max 3 layout attempts; names checked (variable count, fixed category list) |
+| **Log Analysis** (Bosch Milestone 2) | 1 | ReAct + tool use | Detection strategy from the dataset profile: session vs window grouping, window size, which detectors apply, all from a pre-registered set; which anomalies to investigate, which evidence to pull, which anomalies form one incident | `profile_dataset`, `run_detector` (D1–D5 + config), `score_on_validation`, `get_anomalies`, `get_window_stats`, `compare_to_baseline`, `get_raw_lines`, `get_template_history`, `read_memory` | Configs only from the registry; the selection score is computed by code on the validation slice; top-K ≤ 20; max 8 tool calls per anomaly |
+| **Critic** | 1 | Reflection (LLM-as-judge) | Whether each claim is supported, overstated or missing evidence; what to revise | `get_evidence` (re-fetch IDs), `recompute_stat` | Max 2 revision rounds; the code gate is the final authority |
+| Correlation | 2 | ReAct | Cause → effect links between anomalies | timeline, co-occurrence, topology | A link needs time order + shared node/component |
+| Prediction | 2 | Tool use | Explains the risk; picks the horizon from a set | next-window failure model (train/predict) | Model metrics shown next to every prediction |
+| Advisor | 2 | ReAct + RAG | Answers NL questions; recommends actions | all read tools, runbook search (BM25) | Actions are proposals; LangGraph `interrupt` for human approval |
+
+**Memory:**
+- Short-term: LangGraph state per run + SQLite checkpointer (pause, resume, human interrupt, replay).
+- Long-term (`memory` table): template names/categories reused across runs, confirmed incidents, human-marked false positives. The Log Analysis agent reads it and down-ranks known-benign patterns **with the reason shown** (never hidden). Evaluation numbers are computed with memory off, so feedback can't leak into the scores.
+
+**Agent trace:** every step (agent, short reasoning summary, tool, arguments, result digest, time) goes to a JSONL trace and a dashboard panel, so judges can watch the agents plan, act and correct themselves. The **run manifest** stores the agents' choices (strategy, config, top-K list); replaying a manifest reproduces the same numbers.
+
+**LLM call budget per run (rough estimate):** Orchestrator 2–4; Parser ≤3 layout + templates/20 naming; Log Analysis 1–3 strategy + K × 3–8 investigation; Critic ≤2 rounds over batches of ~5 findings. About 100–200 calls, a few minutes on a hosted model. Every call has a timeout; if the LLM is unavailable the orchestrator runs the default plan and the rules summary.
 
 **Plain-text version (shows in any viewer):**
 ```text
-DAY 1 - EYES
-  User / dashboard: "analyse dataset X"
+DAY 1 - EYES   (agents decide, tools compute, code gates)
+  User / dashboard goal: "analyse dataset X"
      |
-  [Orchestrator] LangGraph supervisor (state, checkpointer, retries)
+  [Orchestrator agent] LLM plans the steps -> code checks the plan order -> run; replan on failure (max 2)
      |
-  [Agent 1] Ingest & Parse ........ LLM proposes the header layout from 20 sample lines -> code tests it on 10k lines
-     |                              (parse rate >= 99% or retry) -> Drain3 learn / freeze / match
-     |                              -> LLM names templates in batches -> code checks the names
-  [SQLite] events / templates / sessions / windows / anomalies / evidence
+  [Parser agent] ReAct: sample 20 lines -> propose layout -> test_layout on 10k lines (>= 99% or retry, max 3)
+     |             -> Drain3 learn / freeze / match -> name templates in batches -> code checks names
+  [SQLite] events / templates / sessions / windows / anomalies / evidence / memory
      |
-  Detection engine (code only) .... rules D1-D5 -> vote -> severity -> ranked anomalies
-     |----> Evaluator ............. precision / recall / F1 vs dataset labels (this is our proof)
+  [Log Analysis agent] ReAct: profile dataset -> choose strategy from the registry (grouping, window, detectors)
+     |             -> run_detector tools (D1-D5, code) -> score_on_validation (code) -> keep best config
+     |             -> investigate top-K: window stats, baseline, raw lines, template history, memory
+     |             -> group into incidents -> draft findings with evidence IDs
+     |----> Evaluator tool ........ precision / recall / F1 vs dataset labels (this is our proof)
+  [Critic agent] reflection: is each claim supported? -> revise (max 2 rounds)
      |
-  [Agent 2] Log Analysis .......... LLM takes the top-K anomalies, calls evidence tools, groups related ones,
-     |                              writes findings with evidence IDs
-  Validator -> pass: Findings report + Dashboard | fail: retry once, then rules summary
+  Code gate: every number + ID exists? -> pass: findings report + dashboard + agent trace | fail: rules summary
+     |
+  Human feedback (confirm / false positive) -> long-term memory for the next run
 
 DAY 2 - BRAIN & ADVISOR (later)
-  [Agent 3] Correlation (components, nodes, time) -> [Agent 4] Prediction (failure in next window, H/M/L)
-  -> [Agent 5] Advisor (NL Q&A, runbook retrieval, actions need human approval) -> Validator
+  [Correlation agent] -> [Prediction agent] -> [Advisor agent] (NL Q&A, runbooks, actions need approval)
+  All Day 2 outputs pass through the Critic agent and the code gate.
 ```
 
 **Two ways to group logs (the adapter decides):**
@@ -170,6 +186,12 @@ D1, D2 and D4 follow the simple techniques evaluated in the AIT repo (we re-impl
 ## 5. Design decisions, including what we borrowed
 | Decision | Borrowed or our own | Why it's the better choice here |
 |---|---|---|
+| **Multi-agent supervisor with bounded autonomy: agents decide, tools compute, code gates** | Own (LangGraph supervisor pattern) | Agentic where judgement matters (planning, unknown formats, detection strategy, investigation, critique); deterministic where numbers matter |
+| Orchestrator plans with the LLM; plan checked against a dependency graph; default plan if the LLM is down | Own | Real planning, but steps can't run out of order and the demo survives an LLM outage |
+| Log Analysis agent picks the detection strategy from a pre-registered set, scored by code on a validation slice | Own | Adapts to unseen datasets without free-form tuning on test data; we report agent-chosen config vs best config in hindsight |
+| Critic agent (reflection) before the code gate | Own (LLM-as-judge pattern) | Catches overstated or weakly supported claims that a number check can't |
+| Long-term memory of human feedback, evaluated with memory off | Own | The system improves between runs without inflating scores |
+| Agent trace panel + replayable run manifest | Own (LangSmith-style tracing idea) | Judges see agents plan, act and self-correct; any run can be reproduced |
 | Use the datasets' labels to measure every detector (precision/recall/F1) | Own | Most teams will only show charts; we show how often we're right |
 | Re-implement the AIT repo's simple detectors (new events, count vectors, sequence length, n-grams) as tools | Borrowed idea (Landauer et al., FSE 2024) | Their review found simple techniques are strong on these datasets; explainable; published numbers to compare against |
 | Drain3 for templates; LogHub/AIT ground-truth templates only as an answer key | Own | No hand-written rules, works on unseen logs, and parser accuracy becomes measurable |
@@ -193,11 +215,20 @@ D1, D2 and D4 follow the simple techniques evaluated in the AIT repo (we re-impl
 | Deep learning (DeepLog LSTM, LogBERT) | Training is possible but uses most of the budget; 4 GB GPU | Mostly (seeded), but opaque | Weak: "prediction loss went up" | Yes | Optional Day 2 comparison; reviews found simple methods competitive on these datasets |
 | Hand-written keyword rules (grep ERROR/FATAL) | Yes | Yes | Yes | No: misses quiet new events, floods on routine errors | Rejected; useful only as a baseline row in the results table |
 
+**Agent architecture alternatives:**
+| Option | Agentic? | Reliable on millions of lines? | Debuggable / explainable | Verdict |
+|---|---|---|---|---|
+| Fixed pipeline, LLM only writes the summary | No | Yes | Yes | Rejected: not agentic enough for an agentic-AI hackathon |
+| One big ReAct agent with every tool | Yes | No: long context, unpredictable tool order | Hard | Rejected |
+| CrewAI role-play crew | Yes | Partly: the LLM drives control flow | Weaker checkpoints and interrupts | Rejected |
+| **Supervisor + specialist agents with bounded autonomy (LangGraph)** | Yes | Yes: tools do the heavy work, gates check output | Yes: trace, manifest, evidence IDs | **Chosen** |
+
 **Comparison experiment (Should):** on a stratified sample of ~200 windows, ask the LLM "anomalous or not?" and compare its precision/recall with our detectors on the same windows. Real numbers for the "why not an LLM" slide.
 
 ## 6. Responsible AI & security
 - **Where AI is used / not used:** LLM names templates (once each), writes summaries (Day 1) and answers questions (Day 2). Parsing, metrics, detection, scoring and evaluation are deterministic code.
 - **How hallucinations are controlled:** LLM sees only a facts JSON; output schema requires evidence IDs; validator rejects unknown numbers/IDs and falls back to the rules summary; template names are checked (variable count, category from a fixed list).
+- **Bounded autonomy:** each agent has a tool allowlist (read-only except the Parser writing parsed data), max steps, max revision rounds, timeouts and Pydantic-typed outputs; the orchestrator's plan is checked against a dependency graph; the code gate is final.
 - **Which actions need human approval:** Day 2 recommended actions (restart, scale, clear queue) are proposals only; nothing executes without approval.
 - **Safety controls:** read-only on the dataset; UI on 127.0.0.1; every LLM call has a timeout + fallback.
 - **Secrets and data handling:** API keys in `.env` (gitignored); raw datasets stay out of git (`data/raw/`); LogHub logs are not anonymised (IPs, hostnames) → mask before sending text to a hosted LLM.
@@ -244,6 +275,7 @@ Rule: time the first 500k lines and extrapolate. If the projection is over 20 mi
 | | | |
 
 ## 9. Decisions log (append: time, decision, why)
+- 13:25 Mon – Fully agentic design (agentic-AI hackathon): LLM orchestrator with plan check + replanning; Parser, Log Analysis and Critic agents on Day 1 (Correlation, Prediction, Advisor on Day 2); long-term feedback memory; agent trace + replayable run manifest. Principle: agents decide, tools compute, code gates. Replaces the fixed Day 1 graph from 13:10.
 - 13:10 Mon – Agentic layer: LangGraph orchestrator (fixed graph with conditional edges on Day 1, LLM router for questions on Day 2). Agent 1 uses the LLM to infer unknown log layouts (validated by parse rate) and name templates; Agent 2 uses the LLM to investigate top-K anomalies with evidence tools. Detection itself stays code-only. Hosted LLM needed for reliable tool calling; Ollama + rules as fallback.
 - 13:00 Mon – Parser: Drain3 learn → freeze → match with a message cache; 30-min budget per dataset; LLM-per-line classification rejected (time, determinism, no notion of "normal"); LLM-vs-detectors comparison on ~200 sampled windows planned.
 - 12:55 Mon – Datasets: BGL (infrastructure) + OpenStack (cloud) for the demo, HDFS_v1 as the generalisation run; LogHub 2k samples (16 systems) for parser accuracy.
@@ -281,7 +313,7 @@ Unlabelled but useful for exploration: Linux, Apache, OpenSSH, Zookeeper, Spark 
 - Scale plan: stream files in chunks (e.g. 100k lines); Drain3 is online, so memory holds only the templates; batch inserts into SQLite; store parsed fields + file/line number, not the raw text (raw lines are read from the file when evidence is opened). Time the first 100k lines and extrapolate before running the full file.
 - Detectors learn "normal" and flag deviations (unsupervised / semi-supervised), so class imbalance does not skew training. It does skew metrics, so we report precision, recall, F1 and MCC, never accuracy alone, and we never rebalance the test set.
 - Splits: (a) the AIT protocol (≈1% of normal sequences for training) so our numbers are comparable with theirs; (b) a **chronological** split (learn on the earlier period, test on the later one) because a real system only knows the past. Before running, we print the anomaly ratio in each part and flag a split that is badly lopsided.
-- Consistency: thresholds are chosen on the training/validation part, then frozen; fixed Drain3 config with saved template state (stable template IDs); fixed `random_state` for IsolationForest; anomaly IDs are hashes of (dataset, unit, window, detectors), so reruns give the same IDs; a rerun-and-diff check must show zero changes; results over several forward time folds reported as mean and spread. The LLM is not in the detection path.
+- Consistency: thresholds are chosen on the training/validation part, then frozen; fixed Drain3 config with saved template state (stable template IDs); fixed `random_state` for IsolationForest; anomaly IDs are hashes of (dataset, unit, window, detectors), so reruns give the same IDs; a rerun-and-diff check must show zero changes; results over several forward time folds reported as mean and spread. The LLM never computes a score: when the Log Analysis agent picks a configuration, the choice is stored in the run manifest, so a replay gives identical results.
 - Metrics. Parser: grouping accuracy (GA), F1 of grouping accuracy (FGA), parsing accuracy (PA, exact template match), template-growth curve, lines/second. Detection: precision, recall, F1, MCC, false alarms per day, PR-AUC for scored detectors. Early warning: lead time (minutes before a labelled failure burst), % of failures with at least one earlier signal. LLM layer: validator pass rate, template-naming check pass rate. Consistency: rerun diff = 0, spread across time folds.
 - Parser upgrade path: Drain3 first (baseline); then an LLM refinement step called once per new template and cached (the idea behind recent LLM-based parsers such as LILAC). Keep it only if GA/PA on the 16 LogHub 2k samples improves.
 - One model per dataset (templates and normal behaviour are system-specific; we never pool datasets into one training set). Learning curve: train on 1 / 5 / 10 / 25 / 50% of the normal period and plot F1; if it levels off, more training data would not help. A third dataset (HDFS_v1) is a **generalisation** run: same pipeline, new adapter, no code changes.
