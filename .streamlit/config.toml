@@ -2,6 +2,56 @@
 address = "127.0.0.1"
 headless = true
 port = 8501
+enableStaticServing = true      # serves logpulse/ui/static (Geist font, OFL licence)
 
 [browser]
 gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
+
+# "Pulli" design tokens, from the team's OpenPath design system (docs/DESIGN.md there).
+# Light theme only: the demo runs on a projector.
+[theme]
+base = "light"
+primaryColor = "#0e5e6f"            # mayil (peacock blue): primary action, chosen, live
+backgroundColor = "#f3f5f4"         # sunnambu: page
+secondaryBackgroundColor = "#e8eff0" # tint: flat fills
+textColor = "#18212b"               # mai: ink
+linkColor = "#0e5e6f"
+borderColor = "#c3cfd1"             # line: only on controls and table cells
+showWidgetBorder = true
+baseRadius = "8px"
+font = "Geist, 'Segoe UI', system-ui, sans-serif"
+headingFont = "Geist, 'Segoe UI', system-ui, sans-serif"
+headingFontWeights = [700, 700, 650, 650, 600, 600]
+baseFontSize = 15
+metricValueFontSize = "1.75rem"
+headingFontSizes = ["1.75rem", "1.3rem", "1.12rem", "1rem", "0.95rem", "0.9rem"]
+redColor = "#9b2335"                # arakku: failed, High
+redBackgroundColor = "#f7e3e5"
+redTextColor = "#9b2335"
+orangeColor = "#7f5300"             # mambazham ink: needs attention, Medium
+orangeBackgroundColor = "#fbefd2"
+orangeTextColor = "#7f5300"
+yellowColor = "#7f5300"
+yellowBackgroundColor = "#fbefd2"
+yellowTextColor = "#7f5300"
+greenColor = "#2f6b2f"              # ilai: good, Low
+greenBackgroundColor = "#e1efdf"
+greenTextColor = "#2f6b2f"
+blueColor = "#0e5e6f"               # mayil
+blueBackgroundColor = "#d9ecef"
+blueTextColor = "#0e5e6f"
+grayColor = "#4f5d63"
+grayBackgroundColor = "#e8eff0"
+grayTextColor = "#4f5d63"
+
+[[theme.fontFaces]]
+family = "Geist"
+url = "app/static/Geist-latin.woff2"
+weight = "100 900"
+style = "normal"
+
+[theme.sidebar]
+backgroundColor = "#faf9f6"

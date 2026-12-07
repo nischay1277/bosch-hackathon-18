@@ -1,7 +1,7 @@
 """Guardrails of the incident-response graph (rules path: no LLM needed)."""
 import pandas as pd
 
-from logpulse.agents import runbooks
+from logpulse.agents import incident, runbooks
 from logpulse.agents.incident import _allowed_escalate, resume_incident, start_incident
 from logpulse.common import config
 
@@ -21,6 +21,7 @@ def test_escalation_must_match_risk_or_severity():
 
 def test_graph_pauses_for_a_human_and_remembers_rejections(tmp_path, monkeypatch):
     monkeypatch.setattr(runbooks, "DECISIONS", tmp_path / "decisions.jsonl")
+    monkeypatch.setattr(incident, "RUN_INDEX", tmp_path / "threads.jsonl")      # keep the demo run list clean
     a = pd.read_parquet(config.processed_dir("openssh") / "anomalies.parquet")
     aid = a[a["severity"] == "High"].sort_values("start").iloc[0]["anomaly_id"]
     tid, st, waiting = start_incident("openssh", aid, use_llm=False)
@@ -39,6 +40,7 @@ def test_graph_pauses_for_a_human_and_remembers_rejections(tmp_path, monkeypatch
 def test_oncall_replay_groups_and_respects_budget(tmp_path, monkeypatch):
     from logpulse.agents.oncall import busiest_period, replay
     monkeypatch.setattr(runbooks, "DECISIONS", tmp_path / "decisions.jsonl")
+    monkeypatch.setattr(incident, "RUN_INDEX", tmp_path / "threads.jsonl")      # keep the demo run list clean
     evs = list(replay("hdfs", busiest_period("hdfs"), hours=1, max_investigations=1, use_llm=False))
     end = evs[-1]
     assert end["kind"] == "end" and end["stats"]["investigated"] == 1

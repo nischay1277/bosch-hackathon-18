@@ -17,7 +17,11 @@ from dotenv import load_dotenv  # noqa: E402
 
 load_dotenv(config.REPO_ROOT / ".env", override=True)       # pick up LLM_MODEL even if the server started earlier
 
-st.set_page_config(page_title="LogPulse", page_icon="📈", layout="wide")
+st.set_page_config(page_title="LogPulse", page_icon=":material/monitor_heart:", layout="wide",
+                   initial_sidebar_state="collapsed")
+from logpulse.ui import theme as T  # noqa: E402
+
+T.apply()
 LLM = os.environ.get("LLM_MODEL") or "none (rules path)"
 LLM_R = os.environ.get("LLM_MODEL_REASONING") or LLM          # bigger model for multi-step agents
 
@@ -60,29 +64,45 @@ def load(ds: str, name: str) -> pd.DataFrame:
 
 
 datasets = [d for d in config.DATASETS if (config.processed_dir(d) / "units.parquet").exists()]
-st.sidebar.title("📈 LogPulse")
-st.sidebar.caption("Multi-agent log intelligence · agents decide, tools compute, code gates")
-page = st.sidebar.radio("Page", ["1 · Workflow", "2 · Dataset findings", "3 · Try 10 logs (live agents)",
-                                 "4 · Anomaly explorer", "5 · Agent trace", "6 · Incident response (M3)",
-                                 "7 · On-call replay (autonomous)"])
-st.sidebar.info(f"**LLM:** `{LLM}` (fast steps) · `{LLM_R}` (reasoning agents) · Ollama, local\n\n**Models:** Drain3 · robust z-score · cosine distance · "
-                "IsolationForest · LightGBM (HDFS/BGL) · SHAP")
-if st.sidebar.button("Reload data"):
-    st.cache_data.clear()
+# Top bar and tabs (OpenPath teacher layout). The code below keys each page by its number.
+NAV = {"Overview": "0", "Incident response": "6", "On-call replay": "7", "Ask LogPulse": "8", "Anomalies": "4",
+       "Systems": "2", "Try 10 logs": "3", "How it works": "1", "Agent trace": "5"}
 
-FLOW = """digraph G { rankdir=TB; nodesep=0.3; ranksep=0.5; node [shape=box, style="rounded,filled", fontname=Helvetica, fontsize=11];
-raw [label="Raw logs\\n(.zip / .tar.gz stream)", fillcolor="#eeeeee"];
-orch [label="Orchestrator\\nfixed plan (code)\\nLLM only on request", fillcolor="#c7e9c0"];
-parser [label="Parser agent\\nheader layout\\n(LLM, tested)", fillcolor="#c6dbef"];
-drain [label="Drain3 tool\\nfrozen templates", fillcolor="#fdd0a2"];
-units [label="Units + counts\\nsessions / windows", fillcolor="#fdd0a2"];
-det [label="Detectors\\nD1 new · D2 mix · D3 spike\\nD5 IForest · LightGBM", fillcolor="#fdd0a2"];
-ev [label="Evidence tool\\nraw lines · SHAP\\ncounterfactual", fillcolor="#fdd0a2"];
-la [label="Log Analysis agent\\ninvestigation loop\\n(LLM + tools)", fillcolor="#c6dbef"];
-critic [label="Critic agent\\nchecks proposals\\n(≤2 rounds)", fillcolor="#c6dbef"];
-gate [label="Code gate\\nnumbers must be facts", fillcolor="#c7e9c0"];
-out [label="findings.json\\ndashboard", fillcolor="#eeeeee"];
-inc [label="Incident response (M3)\\nCorrelation · Prediction · Advisor agents\\n+ human approval", fillcolor="#c6dbef"];
+
+def _go(name: str) -> None:
+    st.session_state["nav_page"] = name
+
+
+with st.container(key="topbar"):
+    from logpulse.agents.llm import ollama_up
+    h1, h2, h3 = st.columns([6, 4, 1.3], vertical_alignment="center")
+    h1.html('<div class="lp-brand">LogPulse <span>for on-call engineers</span></div>'
+            f'<div class="lp-sub">{len(datasets)} log systems · agents decide, tools compute, code gates, a human approves</div>')
+    up = LLM != "none (rules path)" and ollama_up()
+    short = lambda m: m.split(":", 1)[-1]  # noqa: E731
+    h2.html('<div class="lp-status">' + (f'<span class="dot"></span>Local LLM on: <b>{T.esc(short(LLM_R))}</b> reasoning · '
+                                         f'<b>{T.esc(short(LLM))}</b> fast' if up else
+                                         '<span class="dot off"></span>LLM off: every agent runs its rules path')
+            + f'<br>Updated {time.strftime("%H:%M:%S")}</div>')
+    if h3.button("Reload data", use_container_width=True):
+        st.cache_data.clear()
+    with st.container(key="nav"):
+        choice = st.radio("Page", list(NAV), horizontal=True, label_visibility="collapsed", key="nav_page")
+page = NAV[choice] + " · " + choice
+
+FLOW = """digraph G { rankdir=TB; nodesep=0.3; ranksep=0.5; bgcolor="transparent"; node [shape=box, style="rounded,filled", color="#c3cfd1", fontcolor="#18212b", fontname=Helvetica, fontsize=11]; edge [color="#4f5d63", fontcolor="#4f5d63", fontsize=9];
+raw [label="Raw logs\\n(.zip / .tar.gz stream)", fillcolor="#e8eff0"];
+orch [label="Orchestrator\\nfixed plan (code)\\nLLM only on request", fillcolor="#e1efdf"];
+parser [label="Parser agent\\nheader layout\\n(LLM, tested)", fillcolor="#d9ecef"];
+drain [label="Drain3 tool\\nfrozen templates", fillcolor="#faf9f6"];
+units [label="Units + counts\\nsessions / windows", fillcolor="#faf9f6"];
+det [label="Detectors\\nD1 new · D2 mix · D3 spike\\nD5 IForest · LightGBM", fillcolor="#faf9f6"];
+ev [label="Evidence tool\\nraw lines · SHAP\\ncounterfactual", fillcolor="#faf9f6"];
+la [label="Log Analysis agent\\ninvestigation loop\\n(LLM + tools)", fillcolor="#d9ecef"];
+critic [label="Critic agent\\nchecks proposals\\n(≤2 rounds)", fillcolor="#d9ecef"];
+gate [label="Code gate\\nnumbers must be facts", fillcolor="#e1efdf"];
+out [label="findings.json\\ndashboard", fillcolor="#e8eff0"];
+inc [label="Incident response (M3)\\nCorrelation · Prediction · Advisor agents\\n+ human approval", fillcolor="#d9ecef"];
 {rank=same; raw; orch; parser; drain; units;} {rank=same; out; gate; critic; la; ev; det;}
 raw->orch->parser->drain->units; units->det; det->ev->la->critic->gate->out; out->inc [label="High anomaly"];
 critic->la [label="revise", style=dashed, constraint=false]; }"""
@@ -108,22 +128,79 @@ COMPONENTS = pd.DataFrame([
     ["Human approval (M3)", "human (LangGraph interrupt)", "operator", "proposed actions", "approve / reject + note", "nothing executes; append-only decision log"],
 ], columns=["Component", "Type", "LLM / model", "What goes in", "What comes out", "Guardrail"])
 
-# ---------------- 1. Workflow ----------------
-if page.startswith("1"):
-    st.title("How LogPulse works")
-    st.caption("Blue = agents (decide) · orange = tools and ML models (compute) · green = code gate (checks)")
-    st.graphviz_chart(FLOW, use_container_width=True)
-    st.subheader("Every component: what goes in, what comes out")
-    st.dataframe(COMPONENTS, hide_index=True, use_container_width=True)
-    st.subheader("How each system is doing")
+@st.cache_data(ttl=60, show_spinner=False)
+def _risk_overview() -> dict:
+    from logpulse.agents.chat import risk_overview
+    return risk_overview()
+
+
+def _jsonl(p: Path) -> list[dict]:
+    return [json.loads(x) for x in p.read_text(encoding="utf-8").splitlines() if x.strip()] if p.exists() else []
+
+
+def _measured(kind: str | None) -> str:
+    k = str(kind or "")
+    if "NOT validated" in k:
+        return "unsupervised trend, not validated"
+    if "supervised" in k:
+        return "validated on real labels"
+    return "no time-based risk (sessions)" if "session" in k else k
+
+
+# ---------------- 0. Overview ----------------
+if page.startswith("0"):
+    ro = _risk_overview()
+    rows = ro["systems"]
+    top = rows[0]
+    decs = _jsonl(config.RUNS_DIR / "decisions.jsonl")
+    runs = _jsonl(config.RUNS_DIR / "incident_threads.jsonl")
+    busy = sum(1 for r in rows if (r["vs_usual"] or 0) > 1.2)          # 20% above that system's usual day
+    n_lab = sum(config.DATASETS[d].labelled for d in datasets)
+    T.figs([(str(len(datasets)), f"log systems watched · {n_lab} with real labels", ""),
+            (f"{busy} of {len(rows)}", "systems with 20% more High anomalies than usual in their last day", "warn" if busy else "good"),
+            (top["system"].upper(), f"most at risk now · band {top['risk_band_now']}",
+             "bad" if top["risk_band_now"] in ("High", "Incident now") else "warn"),
+            (str(len(decs)), "actions approved or rejected by a human", "good" if decs else "")])
+    b1, b2 = st.columns([1.3, 4], vertical_alignment="center")
+    b1.button("Open incident response", type="primary", use_container_width=True, on_click=_go, args=("Incident response",))
+    b2.caption("Pick a High anomaly. The Correlation, Prediction and Advisor agents investigate it, the Critic checks "
+               "each step, and every proposed action waits for your approval.")
+    left, right = st.columns(2)
+    with left.container(key="box_risk"):
+        st.markdown("#### Risk now, per system")
+        body = "".join(f"<tr><td><b>{T.esc(r['system'])}</b></td><td>{T.band_html(r['risk_band_now'])}</td>"
+                       f"<td class='num'>{r['high_anomalies_last_day_of_log']}</td><td class='num'>{r['high_per_day_usual']}</td>"
+                       f"<td class='small'>{T.esc(_measured(r['risk_kind']))}</td></tr>" for r in rows)
+        st.html("<table class='rows'><tr><th>System</th><th>Risk band</th><th>High, last day</th><th>Usual per day</th>"
+                "<th>How measured</th></tr>" + body + "</table>")
+        st.caption(ro["note"][0].upper() + ro["note"][1:] + ".")
+    with right.container(key="box_feed"):
+        st.markdown("#### Recent agent activity")
+        items = []
+        for r in runs:
+            how = ("<span class='w-warn'>actions sent for approval</span>" if r.get("waiting")
+                   else "<span class='w-good'>finished, nothing to approve</span>")
+            items.append((r["at"], f"Incident team on <b>{T.esc(r['dataset'])}</b> {T.esc(r['anomaly_id'])} "
+                                   f"({T.esc(r.get('model', ''))}): {how}"))
+        for d in decs:
+            cls = "w-good" if d["decision"] == "approve" else "w-bad"
+            items.append((d["at"], f"Human <span class='{cls}'>{T.esc(d['decision'])}d</span> {T.esc(d['action_id'])} "
+                                   f"on <b>{T.esc(d['dataset'])}</b>: {T.esc(str(d.get('action', ''))[:70])}"))
+        items.sort(key=lambda x: x[0], reverse=True)
+        if items:
+            st.html("<ul class='feed'>" + "".join(f"<li><time>{T.esc(a[5:16].replace('T', ' '))}</time><span>{t}</span></li>"
+                                                  for a, t in items[:8]) + "</ul>")
+        else:
+            T.empty("No incident runs yet. Open incident response to start one.")
+    st.markdown("#### Each system")
     cols = st.columns(3)
     for k, d in enumerate(datasets):
         prof, ev = _json(config.processed_dir(d) / "profile.json"), _json(config.artifacts_dir(d) / "evaluation.json")
         an = _json(config.processed_dir(d) / "analysis.json")
-        with cols[k % 3].container(border=True):
-            st.markdown(f"### {d.upper()} {'🏷️ labelled' if config.DATASETS[d].labelled else '· unlabelled'}")
-            st.write(f"{prof.get('events', 0):,} events · {prof.get('time_span', '')} · "
-                     f"{(prof.get('templates_learned') or 0) + (prof.get('templates_new_after_freeze') or 0)} event types")
+        with cols[k % 3].container(key=f"box_sys_{d}"):
+            st.markdown(f"**{d.upper()}** · " + ("real labels" if config.DATASETS[d].labelled else "unlabelled"))
+            st.caption(f"{prof.get('events', 0):,} events · {prof.get('time_span', '')} · "
+                       f"{(prof.get('templates_learned') or 0) + (prof.get('templates_new_after_freeze') or 0)} event types")
             if ev.get("kind") == "labelled":
                 lg = ev["detectors"].get("LGBM")
                 st.metric("Test F1 (real labels, " + ("LightGBM)" if lg else "all detectors)"),
@@ -132,14 +209,23 @@ if page.startswith("1"):
             elif ev:
                 st.metric("Detection rate (SYNTHETIC injection)", ev.get("mean_detection_rate"),
                           f"false positives {ev.get('false_positive_rate')}", delta_color="off")
-            if d != "hdfs":
-                from logpulse.detect.predict import risk_now
-                rk = risk_now(d)
-                if rk.get("available"):
-                    st.caption(f"Risk now: **{rk['band']}** · {rk['kind']}")
+            r = next((x for x in rows if x["system"] == d), {})
+            if r:
+                st.markdown(f"Risk now: {T.BAND_MD.get(r['risk_band_now'], r['risk_band_now'])} · {_measured(r['risk_kind'])}")
             tri = (an.get("investigation") or {}).get("triage", [])
-            st.caption(f"Agent investigated {len(tri)} anomalies (by {(an.get('investigation') or {}).get('by', '-')}) · "
-                       f"critic rounds {an.get('rounds', '-')} · gate {'✅' if an.get('gate', {}).get('passed') else '—'}")
+            st.caption(f"Log Analysis agent opened {len(tri)} anomalies (by {(an.get('investigation') or {}).get('by', '-')}) · "
+                       f"critic rounds {an.get('rounds', '-')} · gate {'passed' if an.get('gate', {}).get('passed') else 'not run'}")
+
+# ---------------- 1. How it works ----------------
+elif page.startswith("1"):
+    st.title("How LogPulse works")
+    st.caption(T.GV_LEGEND)
+    st.graphviz_chart(FLOW, use_container_width=True)
+    st.markdown(f"**LLMs (local, Ollama):** `{LLM_R}` for the reasoning agents · `{LLM}` for fast steps. "
+                "**Models and tools:** Drain3 · robust z-score · cosine distance · IsolationForest · LightGBM (HDFS/BGL) · "
+                "SHAP · Granger test · BM25.")
+    st.subheader("Every component: what goes in, what comes out")
+    st.dataframe(COMPONENTS, hide_index=True, use_container_width=True)
 
 # ---------------- 2. Dataset findings ----------------
 elif page.startswith("2"):
@@ -165,8 +251,8 @@ elif page.startswith("2"):
             u = units.set_index("start")[["n_lines", "n_error"]].resample("1h" if ds in ("hdfs", "bgl") else "10min").sum() \
                 if ds in ("hdfs", "bgl") else units.set_index("start")
             fig = go.Figure()
-            fig.add_bar(x=u.index, y=u["n_lines"], name="lines", marker_color="#9ecae1")
-            fig.add_scatter(x=u.index, y=u["n_error"], name="error lines", line=dict(color="#d62728"))
+            fig.add_bar(x=u.index, y=u["n_lines"], name="lines", marker_color="#a9cbd1")
+            fig.add_scatter(x=u.index, y=u["n_error"], name="error lines", line=dict(color="#9b2335"))
             fig.update_layout(height=320, margin=dict(l=10, r=10, t=10, b=10), legend=dict(orientation="h"))
             st.plotly_chart(fig, use_container_width=True)
             tt = load(ds, "templates.parquet").sort_values("count", ascending=False).head(10)
@@ -191,7 +277,7 @@ elif page.startswith("2"):
         with t3:
             st.markdown("Event types that appear far more often **before / inside** High anomalies than in training:")
             for s in fd.get("early_signals", []) or ["none above 3x lift"]:
-                st.markdown("⚠️ " + s)
+                st.markdown(":orange[**early signal**] " + s)
             st.markdown("**Affected components**")
             for s in fd.get("affected_components", []):
                 st.markdown("- " + s)
@@ -255,8 +341,8 @@ elif page.startswith("3"):
     if key not in st.session_state:
         st.session_state[key] = default
     ic = st.columns([1, 1, 1, 2])
-    inj = "error_burst" if ic[0].button("💉 Inject an error burst") else (
-        "new_event" if ic[1].button("💉 Inject a new event type") else None)
+    inj = "error_burst" if ic[0].button("Inject an error burst") else (
+        "new_event" if ic[1].button("Inject a new event type") else None)
     if ic[2].button("↺ Reset lines"):
         st.session_state[key] = default
         st.session_state.pop("inject_note", None)
@@ -274,7 +360,7 @@ elif page.startswith("3"):
     if note and note[0] == key:
         st.warning("Injected: " + note[1])
     text = st.text_area("Log lines (paste or edit, one per line)", height=230, key=key)
-    if st.button("▶ Run the agents", type="primary"):
+    if st.button("Run the agents", type="primary"):
         import importlib
 
         import logpulse.agents.live as live_mod
@@ -295,23 +381,23 @@ elif page.startswith("3"):
         S = {s["agent"]: s for s in res["steps"]}
 
         def stage(n, title, who, step, inp, out_fn):
-            with st.container(border=True):
+            with st.container(key=f"box_stage_{n}"):
                 st.markdown(f"### Stage {n} · {title}")
                 st.caption(f"{who} · decided by `{step['decided_by']}` · {step['seconds']} s")
                 st.markdown(step["summary"])
                 cin, cout = st.columns(2)
-                cin.markdown("**⬅ INPUT**")
+                cin.markdown("**INPUT**")
                 inp(cin)
-                cout.markdown("**➡ OUTPUT**")
+                cout.markdown("**OUTPUT**")
                 out_fn(cout)
 
         # Stage 0: raw input
-        with st.container(border=True):
+        with st.container(key="box_stage_raw"):
             st.markdown("### Stage 0 · Raw log lines (input to the system)")
             st.dataframe(pd.DataFrame({"line": range(1, len(text.splitlines()[:10]) + 1),
                                        "raw log line": text.splitlines()[:10]}), hide_index=True, use_container_width=True)
         o = S["Orchestrator agent"]
-        stage(1, "Orchestrator agent: which system is this?", "🤖 agent (LLM)", o,
+        stage(1, "Orchestrator agent: which system is this?", "agent (LLM)", o,
               lambda c: c.write("10 raw lines + how many lines each saved layout can split"),
               lambda c: (c.dataframe(pd.DataFrame(o["detail"]["candidates"]), hide_index=True),
                          c.success(f"route to **{res['dataset']}** — {o['detail']['reason']}")))
@@ -323,36 +409,36 @@ elif page.startswith("3"):
             if p["detail"].get("llm_proposal"):
                 c.markdown("LLM (llama3.2) layout proposal for these lines:")
                 c.json(p["detail"]["llm_proposal"], expanded=False)
-        stage(2, "Parser agent: split header from message", "🤖 agent (LLM proposes, code tests)", p,
+        stage(2, "Parser agent: split header from message", "agent (LLM proposes, code tests)", p,
               lambda c: c.dataframe(rows[["line", "raw"]], hide_index=True, use_container_width=True), parser_out)
         dr = S["Drain3 template tool"]
         evs = pd.DataFrame(dr["detail"]["events"])
         if evs.empty:
             evs = pd.DataFrame(columns=["line", "message", "template_id", "event", "category", "new_event_type", "level"])
-        stage(3, "Drain3: message → event type", "🛠️ tool (frozen templates)", dr,
+        stage(3, "Drain3: message → event type", "tool (frozen templates)", dr,
               lambda c: c.dataframe(evs[["line", "message"]], hide_index=True, use_container_width=True),
               lambda c: c.dataframe(evs[["line", "template_id", "event", "category", "new_event_type"]],
                                     hide_index=True, use_container_width=True))
         de = S["Detector tools (frozen models)"]
         cnt = evs.groupby(["event", "category"]).size().reset_index(name="count").sort_values("count", ascending=False)
-        stage(4, "Detectors: is this unusual?", "🛠️ ML models (frozen thresholds)", de,
+        stage(4, "Detectors: is this unusual?", "ML models (frozen thresholds)", de,
               lambda c: (c.write("the 10 lines as one unit: event-type counts, error lines, new event types"),
                          c.dataframe(cnt, hide_index=True, use_container_width=True)),
               lambda c: (c.dataframe(pd.DataFrame(de["detail"]["detectors"])[["detector", "score", "threshold", "flag"]],
                                      hide_index=True, use_container_width=True),
                          c.markdown(f"models' severity: **{res['severity_models'] or 'normal'}**")))
         la = S["Log Analysis agent"]
-        stage(5, "Log Analysis agent: compare with normal, decide", "🤖 agent (LLM)", la,
+        stage(5, "Log Analysis agent: compare with normal, decide", "agent (LLM)", la,
               lambda c: c.json(la["detail"]["baseline_comparison"], expanded=True),
               lambda c: (c.markdown(f"proposed verdict **{la['detail']['verdict']}**"), c.write(la["detail"]["reason"]),
                          c.dataframe(pd.DataFrame(la["detail"]["llm_attempts"]), hide_index=True, use_container_width=True)
                          if la["detail"]["llm_attempts"] else c.caption("rules path")))
         cr = S["Critic agent"]
-        stage(6, "Critic agent: is the verdict supported by the facts?", "🤖 agent (checks)", cr,
+        stage(6, "Critic agent: is the verdict supported by the facts?", "agent (checks)", cr,
               lambda c: c.write(f"proposal: {la['detail']['verdict']} + the baseline facts"),
               lambda c: c.write(cr["summary"]))
         gt = S["Code gate"]
-        stage(7, "Code gate: every number must be a fact", "✅ code", gt,
+        stage(7, "Code gate: every number must be a fact", "code", gt,
               lambda c: c.write(la["detail"]["reason"]),
               lambda c: (c.write(gt["summary"]), c.markdown(f"final: **{res['verdict']}** · {res['reason']}")))
 
@@ -360,21 +446,21 @@ elif page.startswith("3"):
         st.markdown("## Result")
         is_anom = res["final_severity"] is not None and res["verdict"] != "downgrade"
         (st.error if is_anom else st.success)(
-            f"### {'🚨 ANOMALY' if is_anom else '✅ NORMAL'} · severity {res['final_severity'] or 'none'} · "
+            f"### {'Anomaly' if is_anom else 'Normal'} · severity {res['final_severity'] or 'none'} · "
             f"system {res['dataset']} · flagged by {', '.join(d['detector'] for d in res['detectors'] if d['flag']) or 'no detector'}")
         ecols = ["line", "event", "category", "new_event_type", "level"]
         out = rows[["line", "raw", "ok"]].merge(evs[ecols] if len(evs) else pd.DataFrame(columns=ecols), on="line", how="left")
 
         def line_class(r):
             if not r["ok"]:
-                return "⛔ unparsed (unknown format)"
+                return "unparsed (unknown format)"
             if r["level"] in ("ERROR", "FATAL") or r["category"] == "error":
-                return "❌ error"
+                return "error"
             if pd.notna(r["new_event_type"]) and bool(r["new_event_type"]):
-                return "🆕 new event type"
+                return "new event type"
             if pd.notna(r["category"]) and r["category"] != "other":
-                return "⚠️ " + str(r["category"])
-            return "✅ normal"
+                return str(r["category"])
+            return "normal"
         out["line verdict"] = out.apply(line_class, axis=1)
         c1, c2 = st.columns([3, 1])
         c1.markdown("**Every line, categorised**")
@@ -387,7 +473,7 @@ elif page.startswith("3"):
 elif page.startswith("4"):
     ds = st.selectbox("Dataset", datasets)
     st.title(f"{ds}: anomalies")
-    q = st.text_input("🔎 Verify an evidence ID or anomaly ID (paste it from any finding; read from disk now)", "").strip()
+    q = st.text_input("Verify an evidence ID or anomaly ID (paste it from any finding; read from disk now)", "").strip()
     if q:
         hits = []
         for d in datasets:
@@ -431,7 +517,7 @@ elif page.startswith("4"):
         ex = _json(config.processed_dir(ds) / "explanations.json").get(pick)
         if ex:
             sh = pd.DataFrame(ex["shap"])
-            fig = go.Figure(go.Bar(x=sh["value"], y=sh["feature"], orientation="h", marker_color="#d62728"))
+            fig = go.Figure(go.Bar(x=sh["value"], y=sh["feature"], orientation="h", marker_color="#9b2335"))
             fig.update_layout(height=240, title=f"SHAP ({ex['detector']})", yaxis=dict(autorange="reversed"),
                               margin=dict(l=10, r=10, t=40, b=10))
             st.plotly_chart(fig, use_container_width=True)
@@ -442,7 +528,7 @@ elif page.startswith("4"):
 # ---------------- 5. Agent trace ----------------
 elif page.startswith("5"):
     st.title("Agent trace: how the agents moved through the graph")
-    runs = sorted((p for p in config.RUNS_DIR.glob("*.jsonl") if p.name not in ("decisions.jsonl", "incidents.jsonl")),
+    runs = sorted((p for p in config.RUNS_DIR.glob("*.jsonl") if p.name not in ("decisions.jsonl", "incidents.jsonl", "incident_threads.jsonl")),
                   key=lambda p: p.stat().st_mtime, reverse=True)
     if not runs:
         st.info("Run: python -m logpulse.cli run --dataset all")
@@ -496,40 +582,40 @@ elif page.startswith("5"):
         dets = ", ".join(d.get("detectors") or []) if len(decs) else "?"
         by_k = d.get("decided_by", "?") if len(decs) else "?"
         if by_k in ("code", "rules"):              # a fixed rule, not an agent decision
-            path.append((f"Detector plan · round {k}", "code (fixed rule)", f"detectors: {dets}", "#fdd0a2"))
+            path.append((f"Detector plan · round {k}", "code (fixed rule)", f"detectors: {dets}", "#faf9f6"))
         else:
-            path.append((f"Log Analysis agent · round {k}", f"decided by {by_k}", f"chose detectors: {dets}", "#c6dbef"))
+            path.append((f"Log Analysis agent · round {k}", f"decided by {by_k}", f"chose detectors: {dets}", "#d9ecef"))
         last = k == (rounds[-1] if rounds else 1)
         path.append(("Detectors (ML)", "frozen thresholds",
                      (f"ANOMALIES: {int(sev.sum())} flagged · High {int(sev.get('High', 0))} · Medium "
                       f"{int(sev.get('Medium', 0))} · Low {int(sev.get('Low', 0))}") if last else "flags units → anomalies",
-                     "#fdd0a2"))
+                     "#faf9f6"))
         nc = int((calls_all["round"] == k).sum()) if "round" in calls_all else 0
         props = calls_all[(calls_all["round"] == k) & (calls_all["tool"] == "propose")] if "round" in calls_all else calls_all.iloc[0:0]
         vc = pd.Series([str(a.get("verdict")).lower() for a in props["args"] if isinstance(a, dict)]).value_counts().to_dict()
         path.append(("Investigation (agent + tools)", "LLM picks each tool call",
-                     f"{nc} tool calls; proposals: " + (", ".join(f"{v} {c}" for v, c in vc.items()) or "none"), "#c6dbef"))
+                     f"{nc} tool calls; proposals: " + (", ".join(f"{v} {c}" for v, c in vc.items()) or "none"), "#d9ecef"))
         v = vers[vers["round"] == k] if "round" in vers else vers
         vv = v.iloc[0] if len(v) else {}
         issues = (vv.get("issues") or []) if len(v) else []
         path.append((f"Critic agent · round {k}", "checks vs facts",
                      f"{vv.get('verdict', '?') if len(v) else '?'}: {len(issues)} issue(s)"
-                     + (f" e.g. {issues[0][:60]}" if issues else ""), "#c6dbef"))
-    path.append(("Code gate", "code", "numbers must be facts → findings.json", "#c7e9c0"))
+                     + (f" e.g. {issues[0][:60]}" if issues else ""), "#d9ecef"))
+    path.append(("Code gate", "code", "numbers must be facts → findings.json", "#e1efdf"))
 
     def esc(s):
         return s.replace('"', "'").replace(chr(10), chr(92) + "n")
-    dot = ['digraph G { rankdir=TB; nodesep=0.25; ranksep=0.25; node [shape=box, style="rounded,filled", '
+    dot = ['digraph G { rankdir=TB; nodesep=0.25; ranksep=0.25; bgcolor="transparent"; edge [color="#4f5d63"]; node [shape=box, style="rounded,filled", color="#c3cfd1", fontcolor="#18212b", '
            'fontname=Helvetica, fontsize=10, width=6];']
     for i, (title, who, outp, col) in enumerate(path):
         dot.append(f'n{i} [label="{esc(title + "  (" + who + ")" + chr(10) + "OUT: " + outp)}", fillcolor="{col}"];')
     for i in range(len(path) - 1):
         lab = "revise" if path[i][0].startswith("Critic") and path[i + 1][0].startswith("Log Analysis") else ""
-        style = ', color="#d62728", fontcolor="#d62728"' if lab else ""
+        style = ', color="#9b2335", fontcolor="#9b2335"' if lab else ""
         dot.append(f'n{i} -> n{i + 1} [label="{lab}"{style}];')
     dot.append("}")
     st.graphviz_chart("\n".join(dot), use_container_width=True)
-    st.caption("Blue = agent (decides) · orange = tool / ML model (computes) · green = code gate. A red 'revise' edge "
+    st.caption("Teal = agent (decides) · white = tool / ML model (computes) · green = code gate. A red 'revise' edge "
                "= the Critic sent the work back and the Log Analysis agent ran again. Anomaly counts are from the "
                "latest run of this dataset.")
 
@@ -567,7 +653,7 @@ format needs no hand-written parser, and the LLM never parses lines itself (slow
                          hide_index=True, use_container_width=True)
     except Exception:
         pass
-    if st.button(f"▶ Ask {LLM} to write the {ds} layout now (first 20,000 lines; nothing saved; ~1 min per try, ≤3 tries)"):
+    if st.button(f"Ask {LLM} to write the {ds} layout now (first 20,000 lines; nothing saved; ~1 min per try, ≤3 tries)"):
         from logpulse.agents.parser_agent import dry_run_llm
         with st.spinner("Parser agent: LLM proposes → code tests → failures fed back (≤3 tries) ..."):
             dr = dry_run_llm(ds)
@@ -588,12 +674,12 @@ format needs no hand-written parser, and the LLM never parses lines itself (slow
     ver = rows[(rows["node"] == "critic") & (rows["event"] == "verdict")]
     for k, (_, d) in enumerate(dec.iterrows(), 1):
         r_calls = calls[calls["round"] == d.get("round")] if "round" in calls else calls
-        with st.container(border=True):
+        with st.container(key=f"box_round_{k}"):
             st.markdown(f"**Round {d.get('round')}**  ·  decided by `{d.get('decided_by')}`")
-            st.markdown(f"🧠 **Decide** which detectors to run → `{', '.join(d.get('detectors') or [])}` "
+            st.markdown(f"**Decide** which detectors to run → `{', '.join(d.get('detectors') or [])}` "
                         f"— {d.get('reason')}")
             if len(r_calls):
-                st.markdown(f"🛠️ **Act / observe**: {len(r_calls)} tool calls (the agent chooses each next call)")
+                st.markdown(f"**Act / observe**: {len(r_calls)} tool calls (the agent chooses each next call)")
                 st.dataframe(pd.DataFrame({"#": range(1, len(r_calls) + 1), "tool": r_calls["tool"].values,
                                            "input": [json.dumps(x)[:80] for x in r_calls["args"].values],
                                            "output (from the tool)": [str(x)[:140] for x in r_calls["result"].values]}),
@@ -601,10 +687,10 @@ format needs no hand-written parser, and the LLM never parses lines itself (slow
             v = ver[ver["round"] == d.get("round")] if "round" in ver else ver
             if len(v):
                 vv = v.iloc[0]
-                st.markdown(f"🔍 **Critic**: `{vv.get('verdict')}`")
+                st.markdown(f"**Critic**: `{vv.get('verdict')}`")
                 for i in (vv.get("issues") or [])[:6]:
                     st.markdown(f"- {i}")
-    st.markdown("✅ **Code gate**: every number in the agent's text must exist in the tool facts; otherwise the "
+    st.markdown("**Code gate**: every number in the agent's text must exist in the tool facts; otherwise the "
                 "rules text is used. Then `findings.json` is written.")
 
     # 3. checkpoints
@@ -632,20 +718,20 @@ elif page.startswith("6"):
     st.title("Incident response: agents correlate, predict, recommend")
     st.caption("Each agent's next step depends on what the one before it found. Tools compute every number, "
                "the Critic checks each agent output, and a human approves every action. Nothing executes on its own.")
-    INC_FLOW = """digraph G { rankdir=LR; node [shape=box, style="rounded,filled", fontname=Helvetica, fontsize=10];
-    a [label="Anomaly\\n(from detectors)", fillcolor="#eeeeee"]; tl [label="Timeline tool\\n(no future data)", fillcolor="#fdd0a2"];
-    ca [label="Correlation agent\\npicks pairs to test", fillcolor="#c6dbef"]; ll [label="Lagged-link tool\\nGranger + lift", fillcolor="#fdd0a2"];
-    c1 [label="Critic\\ncause first, p<0.01,\\nlift≥1.5", fillcolor="#c7e9c0"];
-    rk [label="Risk tool\\n(validated on BGL)", fillcolor="#fdd0a2"]; pa [label="Prediction agent\\nwatch list + escalate?", fillcolor="#c6dbef"];
-    c2 [label="Critic\\nwatch ⊂ links/incident\\nescalation vs risk", fillcolor="#c7e9c0"]; r [label="Route\\n(code)", shape=diamond, fillcolor="#c7e9c0"];
-    aa [label="Advisor agent\\nwrites searches,\\npicks actions", fillcolor="#c6dbef"]; rb [label="Runbook search\\nBM25, abstains", fillcolor="#fdd0a2"];
-    mem [label="Feedback memory\\npast decisions", fillcolor="#fdd0a2"]; c3 [label="Critic\\nactions ⊂ runbooks", fillcolor="#c7e9c0"];
-    h [label="Human approval\\n(LangGraph interrupt)", fillcolor="#fde0ef"]; log [label="decisions.jsonl\\n(append-only)", fillcolor="#eeeeee"];
-    w [label="Keep watching", fillcolor="#eeeeee"];
+    INC_FLOW = """digraph G { rankdir=LR; bgcolor="transparent"; node [shape=box, style="rounded,filled", color="#c3cfd1", fontcolor="#18212b", fontname=Helvetica, fontsize=10]; edge [color="#4f5d63", fontcolor="#4f5d63", fontsize=9];
+    a [label="Anomaly\\n(from detectors)", fillcolor="#e8eff0"]; tl [label="Timeline tool\\n(no future data)", fillcolor="#faf9f6"];
+    ca [label="Correlation agent\\npicks pairs to test", fillcolor="#d9ecef"]; ll [label="Lagged-link tool\\nGranger + lift", fillcolor="#faf9f6"];
+    c1 [label="Critic\\ncause first, p<0.01,\\nlift≥1.5", fillcolor="#e1efdf"];
+    rk [label="Risk tool\\n(validated on BGL)", fillcolor="#faf9f6"]; pa [label="Prediction agent\\nwatch list + escalate?", fillcolor="#d9ecef"];
+    c2 [label="Critic\\nwatch ⊂ links/incident\\nescalation vs risk", fillcolor="#e1efdf"]; r [label="Route\\n(code)", shape=diamond, fillcolor="#e1efdf"];
+    aa [label="Advisor agent\\nwrites searches,\\npicks actions", fillcolor="#d9ecef"]; rb [label="Runbook search\\nBM25, abstains", fillcolor="#faf9f6"];
+    mem [label="Feedback memory\\npast decisions", fillcolor="#faf9f6"]; c3 [label="Critic\\nactions ⊂ runbooks", fillcolor="#e1efdf"];
+    h [label="Human approval\\n(LangGraph interrupt)", fillcolor="#fbefd2"]; log [label="decisions.jsonl\\n(append-only)", fillcolor="#e8eff0"];
+    w [label="Keep watching", fillcolor="#e8eff0"];
     a->tl->ca->ll->c1->pa; c1->ca [label="reasons, 1 retry", style=dashed]; rk->pa; pa->c2->r; r->aa [label="escalate / High"]; r->w [label="else"];
     aa->rb->aa; mem->aa; aa->c3->h->log; log->mem [style=dashed, label="recalled next time"]; }"""
     st.graphviz_chart(INC_FLOW, use_container_width=True)
-    tab_run, tab_chat, tab_eval = st.tabs(["Run an incident", "Ask LogPulse (Orchestrator agent)", "How well does it work? (measured)"])
+    tab_run, tab_eval = st.tabs(["Run an incident", "How well does it work? (measured)"])
     with tab_run:
         from logpulse.agents.incident import load_run, previous_runs, resume_incident, stream_incident
         from logpulse.xai.causal import next_appearance
@@ -663,12 +749,11 @@ elif page.startswith("6"):
         aid = c2.selectbox("Incident (High anomalies; split shown — agents never use labels)", keys, format_func=labels.get,
                            index=keys.index(demo) if demo in keys else 0)
         use_llm = c3.checkbox("LLM agents", value=LLM != "none (rules path)", help=f"{LLM_R}. Off = every agent uses its rules path")
-        if st.button("▶ Run incident response", type="primary"):
-            icons = {"agent": "🤖", "tool": "🛠️", "gate": "🚦", "human": "👤"}
+        if st.button("Run incident response", type="primary"):
             with st.status("Agents working: each step appears as it finishes", expanded=True) as box:
                 for kind, x in stream_incident(ds, aid, use_llm=use_llm):
                     if kind == "step":
-                        box.write(f"{icons.get(x['kind'], '•')} **{x['name']}** ({x['by']}, {x['seconds']} s): {x['summary'][:220]}")
+                        box.write(f"{T.KIND_MD.get(x['kind'], '')} **{x['name']}** ({x['by']}, {x['seconds']} s): {x['summary'][:220]}")
                     else:
                         tid, stt, waiting = x
                 box.update(label="Done: waiting for your approval below" if waiting else "Done", state="complete", expanded=False)
@@ -688,28 +773,27 @@ elif page.startswith("6"):
             st.info(f"Re-opened from checkpoint: run of {inc['reopened']}. Approvals still resume the same graph.")
         if inc and inc["state"].get("anomaly_id") == aid:
             s = inc["state"]
-            icon = {"agent": "🤖", "tool": "🛠️", "gate": "🚦", "human": "👤"}
             st.subheader("1 · What each agent did")
             for k, stp in enumerate(s["steps"], 1):
                 who = stp["by"] if stp["kind"] != "agent" or stp["name"] == "Critic" else f"{stp['by']}"
-                with st.expander(f"{icon.get(stp['kind'], '•')} {k}. **{stp['name']}** ({who}, {stp['seconds']} s): {stp['summary'][:160]}"):
+                with st.expander(f"{k}. {stp['kind']} · **{stp['name']}** ({who}, {stp['seconds']} s): {stp['summary'][:160]}"):
                     st.write(stp["summary"])
                     st.json(stp["detail"], expanded=False)
             tl = s["timeline"]
             st.subheader("2 · Correlation: event chain")
             st.caption("Solid arrow = the Critic accepted 'A precedes and predicts B' (Granger p < 0.01 and lift ≥ 1.5 in the "
                        "history before the incident). Dashed = tested and rejected. A link is not proof of cause.")
-            dot = ["digraph C { rankdir=LR; node [shape=box, style=\"rounded,filled\", fontname=Helvetica, fontsize=10];"]
+            dot = ["digraph C { rankdir=LR; bgcolor=\"transparent\"; edge [color=\"#18212b\", fontcolor=\"#4f5d63\", fontsize=9]; node [shape=box, style=\"rounded,filled\", color=\"#c3cfd1\", fontcolor=\"#18212b\", fontname=Helvetica, fontsize=10];"]
             used = {x for l in s.get("chain", []) + s.get("rejected_links", []) for x in (l["cause"], l["effect"])}
             for e in tl["events"]:
                 if e["event_id"] in used or len(used) == 0:
-                    col = "#fcbba1" if e["errors"] or e["new_type"] else "#deebf7"
+                    col = "#f7e3e5" if e["errors"] or e["new_type"] else "#faf9f6"
                     dot.append(f'"{e["event_id"]}" [label="{e["event_id"]} {e["name"][:28]}\\nfirst {str(e["first_seen"])[11:19]} · {e["during"]}× during", fillcolor="{col}"];')
             for l in s.get("chain", []):
                 dot.append(f'"{l["cause"]}" -> "{l["effect"]}" [label="lag {l["lag_min"]} min\\nlift {l["lift"]}×", penwidth=2];')
             for l in s.get("rejected_links", []):
                 if l["cause"] in used and l["effect"] in used:
-                    dot.append(f'"{l["cause"]}" -> "{l["effect"]}" [style=dashed, color=gray, fontcolor=gray, label="rejected"];')
+                    dot.append(f'"{l["cause"]}" -> "{l["effect"]}" [style=dashed, color="#92a2a6", fontcolor="#5d6a6f", label="rejected"];')
             dot.append("}")
             st.graphviz_chart("\n".join(dot), use_container_width=True)
             if s.get("together"):
@@ -717,7 +801,8 @@ elif page.startswith("6"):
             st.subheader("3 · Prediction")
             rk = s.get("risk", {})
             p1, p2, p3 = st.columns(3)
-            p1.metric("Risk band now", rk.get("band", "n/a"), help=rk.get("kind", rk.get("reason", "")))
+            p1.markdown(f"Risk band now: {T.BAND_MD.get(rk.get('band'), rk.get('band', 'n/a'))}  \n"
+                        f":gray[{rk.get('kind', rk.get('reason', ''))}]")
             if rk.get("test_precision_high") is not None:
                 p2.metric(f"High-band precision on test (next {rk['horizon_min']} min)", rk["test_precision_high"],
                           f"base rate {rk['test_base_rate']}", delta_color="off")
@@ -728,12 +813,12 @@ elif page.startswith("6"):
             if s.get("watch"):
                 st.dataframe(pd.DataFrame(s["watch"])[["event_id", "name", "within_min", "why", "source"]], hide_index=True,
                              use_container_width=True)
-                if st.button("🔎 Reveal what happened next (the agents never saw this)"):
+                if st.button("Reveal what happened next (the agents never saw this)"):
                     rows = []
                     for w in s["watch"]:
                         r = next_appearance(ds, w["event_id"], tl["anomaly"]["end"], int(w["within_min"]), s["where"])
                         rows.append({"event_id": w["event_id"], "name": w["name"], "within_min": w["within_min"],
-                                     "appeared": "✅ yes" if r["appeared"] else "❌ no", "first_at": r["first_at"],
+                                     "appeared": "yes" if r["appeared"] else "no", "first_at": r["first_at"],
                                      "base_rate (any window this long, 72 h before)": r["base_rate"]})
                     inc["reveal"] = rows
                 if inc.get("reveal"):
@@ -769,35 +854,6 @@ elif page.startswith("6"):
         if dpath.exists():
             with st.expander("Decision log (append-only; the Advisor recalls it for similar incidents)"):
                 st.dataframe(pd.read_json(dpath, lines=True), hide_index=True, use_container_width=True)
-    with tab_chat:
-        from logpulse.agents.chat import ask
-        st.caption(f"The Orchestrator agent ({LLM_R}) chooses which tools to call (up to 3) for your question, and can hand an anomaly to the incident team; the Critic "
-                   "refuses calls with unseen anomaly ids; every number in the answer must come from the tool results, "
-                   "otherwise the answer is rebuilt from them.")
-        ex = st.columns(3)
-        for k, q in enumerate(["Which system is most at risk right now?", "What should I do about the SSH attacks?",
-                               "Investigate A-bd751967d5c3e51c"]):
-            if ex[k].button(q, key=f"ex{k}"):
-                st.session_state["chat_q"] = q
-        q = st.chat_input("Ask about the six systems") or st.session_state.pop("chat_q", None)
-        hist = st.session_state.setdefault("chat", [])
-        if q:
-            with st.spinner("Agent choosing tools..."):
-                hist.append(ask(q, use_llm=LLM != "none (rules path)"))
-        for r in reversed(hist[-5:]):
-            with st.chat_message("user"):
-                st.write(r["question"])
-            with st.chat_message("assistant"):
-                st.write(r["answer"])
-                st.caption(f"Evidence: {', '.join(r['evidence_ids']) or '-'} · tools chosen by {r['tools_chosen_by']} · "
-                           f"answer by {r['answer_by']} (gate: {r['gate']}) · {r['seconds']} s")
-                with st.expander("Tool calls and results"):
-                    for c, o in zip(r["calls"], r["observations"]):
-                        st.markdown(f"**{c['tool']}**({c['dataset']}, {c['arg']!r}) chosen by {c['by']}")
-                        st.json(o["result"], expanded=False)
-                    if r.get("critic_refused"):
-                        st.warning("Critic refused: " + "; ".join(r["critic_refused"]))
-                    st.markdown(f"**From the tools (rules summary):** {r['facts_summary']}")
     with tab_eval:
         for evp in sorted(config.ARTIFACTS_DIR.glob("incident_eval_*.json")):
             ev = _json(evp)
@@ -824,6 +880,38 @@ elif page.startswith("6"):
                        "Honest limits: we also tested per-midplane prediction, single precursor event types and HDFS early "
                        "warning; none beat simple baselines on the test period (scripts in logpulse/eval/predict_framings).")
 
+# ---------------- 8. Ask LogPulse (Orchestrator agent, chat) ----------------
+elif page.startswith("8"):
+    st.title("Ask LogPulse")
+    from logpulse.agents.chat import ask
+    st.caption(f"The Orchestrator agent ({LLM_R}) chooses which tools to call (up to 3) for your question, and can hand an anomaly to the incident team; the Critic "
+               "refuses calls with unseen anomaly ids; every number in the answer must come from the tool results, "
+               "otherwise the answer is rebuilt from them.")
+    ex = st.columns(3)
+    for k, q in enumerate(["Which system is most at risk right now?", "What should I do about the SSH attacks?",
+                           "Investigate A-bd751967d5c3e51c"]):
+        if ex[k].button(q, key=f"ex{k}"):
+            st.session_state["chat_q"] = q
+    q = st.chat_input("Ask about the six systems") or st.session_state.pop("chat_q", None)
+    hist = st.session_state.setdefault("chat", [])
+    if q:
+        with st.spinner("Agent choosing tools..."):
+            hist.append(ask(q, use_llm=LLM != "none (rules path)"))
+    for r in reversed(hist[-5:]):
+        with st.chat_message("user"):
+            st.write(r["question"])
+        with st.chat_message("assistant"):
+            st.write(r["answer"])
+            st.caption(f"Evidence: {', '.join(r['evidence_ids']) or '-'} · tools chosen by {r['tools_chosen_by']} · "
+                       f"answer by {r['answer_by']} (gate: {r['gate']}) · {r['seconds']} s")
+            with st.expander("Tool calls and results"):
+                for c, o in zip(r["calls"], r["observations"]):
+                    st.markdown(f"**{c['tool']}**({c['dataset']}, {c['arg']!r}) chosen by {c['by']}")
+                    st.json(o["result"], expanded=False)
+                if r.get("critic_refused"):
+                    st.warning("Critic refused: " + "; ".join(r["critic_refused"]))
+                st.markdown(f"**From the tools (rules summary):** {r['facts_summary']}")
+
 # ---------------- 7. On-call replay (autonomous) ----------------
 elif page.startswith("7"):
     st.title("On-call replay: LogPulse acts on its own, a human approves")
@@ -838,13 +926,12 @@ elif page.startswith("7"):
     hours = c3.slider("Hours", 1, 12, 6)
     budget = c4.slider("Max investigations", 1, 5, 2)
     use_llm = st.checkbox("LLM agents", value=LLM != "none (rules path)", key="oc_llm", help=f"{LLM_R}; off = rules path (seconds)")
-    if st.button("▶ Start on-call replay", type="primary"):
+    if st.button("Start on-call replay", type="primary"):
         feed, end = [], None
-        icons = {"agent": "🤖", "tool": "🛠️", "gate": "🚦", "human": "👤"}
         with st.status("On call...", expanded=True) as box:
             for ev in replay(ds, start, hours=hours, max_investigations=budget, use_llm=use_llm):
                 feed.append(ev)
-                ico = icons.get(ev.get("kind"), "⏱️" if ev["who"] == "On-call loop" else "📈")
+                ico = T.KIND_MD.get(ev.get("kind"), ":gray[**loop**]" if ev["who"] == "On-call loop" else ":blue[**detector**]")
                 box.write(f"`{ev['ts'][5:16]}` {ico} **{ev['who']}** ({ev['by']}): {ev['text'][:230]}")
                 if ev.get("kind") == "end":
                     end = ev
@@ -860,9 +947,9 @@ elif page.startswith("7"):
         s4.metric("Actions waiting for approval", sum(len(i["proposals"]) for i in end["inbox"]))
         st.subheader("Approval inbox")
         if not end["inbox"]:
-            st.info("Nothing waiting: the Advisor abstained or nothing was escalated.")
+            T.empty("Nothing waiting: the Advisor abstained or nothing was escalated.")
         for item in end["inbox"]:
-            with st.container(border=True):
+            with st.container(key=f"box_inbox_{item['thread_id']}"):
                 st.markdown(f"**{item['anomaly_id']}** at {item['at']}: {item['summary']}")
                 for w in item.get("withheld", []):
                     st.warning(f"Withheld {w['action_id']}: {w['why_withheld']}")
