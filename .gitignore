@@ -11,3 +11,8 @@ data/*.duckdb
 models/
 .ipynb_checkpoints/
 .streamlit/secrets.toml
+
+# outputs (pipeline-written; never commit)
+data/processed/
+artifacts/
+runs/

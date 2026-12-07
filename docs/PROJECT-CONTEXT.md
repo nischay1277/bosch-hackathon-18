@@ -12,8 +12,8 @@ Repo: https://github.com/nischay1277/bosch-hackathon-18 (local `D:\bosch\logpuls
 | Field | Value |
 |---|---|
 | Architecture | **LOCKED v1.0, 14:25 Mon.** Change only by a new entry in §10 |
-| Current phase | Phase 0 – Setup |
-| Works end-to-end (verified live) | nothing yet |
+| Current phase | Phase 0 done (15:19 Mon). Phase 1 next, when the team says go |
+| Works end-to-end (verified live) | `python -m logpulse.cli parse --dataset proxifier --sample`: archive stream → adapter → Drain3 |
 | Simulated / mocked (say so in the demo) | none yet |
 | LLM provider + API key | **PENDING – the team supplies it when the agents are implemented.** Until then the code runs in no-LLM mode (§4 "LLM access") |
 | Open decisions | Parser accuracy only on HDFS (official templates), since we use only the BGSW archives and no LogHub 2k samples. Team to confirm (§10, 14:40) |
@@ -109,6 +109,8 @@ All Day 2 output also goes through the Critic and the code gate.
 **LLM access:** LangChain is a library, not an LLM. It talks to a provider through a package (`langchain-anthropic`, `langchain-openai`, `langchain-google-genai`, `langchain-ollama`…), and the provider needs its own API key in `.env`. All code gets the model from one place, `agents/llm.py`, via `init_chat_model("<provider>:<model>")`, so switching provider is a one-line change in `.env` (`LLM_MODEL=…`). Fallback: local Ollama; if no LLM is reachable, the rules-only path runs.
 **Until the key is supplied:** `LLM_MODEL` is unset, `get_llm()` returns `None`, the Orchestrator uses its default plan, and the Parser, Log Analysis and Critic agents use their rules path. Phases 0–1 never need the LLM, so nothing is blocked.
 
+**Parser agent design:** `docs/PARSER-AGENT.md` (layout proposal, tests, fallback, template naming).
+
 **Single-writer rule:** only the pipeline writes Parquet. Agents and the dashboard open DuckDB **read-only**.
 
 ## 5. Datasets (all 6 LogHub system types)
@@ -163,9 +165,11 @@ Work is done **phase by phase**, in the order below. A phase starts only when th
 ## 9. Measured results (ONLY real numbers)
 | Metric | Dataset | Value | How measured |
 |---|---|---|---|
-| | | | |
+| Templates in the first 2,000 lines | Proxifier | 7 templates, 100% header split, 0.03 s | `python -m logpulse.cli parse --dataset proxifier --sample` (Drain3 sim_th 0.4, depth 4, masks BLK/IP/HEX/NUM), 15:19 Mon |
 
 ## 10. Decisions log (newest first)
+- 15:19 Mon – Phase 0 done. Added to Milestone 1: keyword tags per template (`templates.category`) and a thin Orchestrator → Parser agent run, so the Milestone 1 demo shows an agent. Parser agent refined: it proposes the header layout from 200 lines spread over the first chunk, but is **tested on the whole first chunk** (not on the 200 lines); failing lines go back to the LLM; accepted layout saved to `artifacts/<dataset>/layout.json` and reused, so reruns never call the LLM.
+- 15:19 Mon – Teammate notebook `log_analysis_day1.ipynb` reviewed. It ran on the LogHub 2k samples it downloaded, with a regex fallback instead of Drain3. Reuse: its format table, level map, event keyword patterns, Proxifier/HealthApp numeric metrics, median/MAD baselines, chart ideas. Do not reuse: dropping duplicate lines (deletes bursts), sorting without line numbers (breaks evidence), no chronological split, label-based baselines, reading whole files into memory.
 - 14:40 Mon – Locked v1.0 adopted as written, plus: Python 3.12 (not 3.11); chunk-level resume for parsing; durable agent resume via the LangGraph SQLite checkpointer; Docker compose (ui, pipeline+agents, MCP; healthchecks, restart policy) in Phase 5 only. LLM circuit breaker not adopted. Data: only the archives in `D:\data-bosch\BGSW`, so no download script and no LogHub 2k samples; parser accuracy proposal is in §5 (team to confirm).
 - 14:25 Mon – Architecture LOCKED v1.0. LLM provider + key pending (supplied by the team at implementation). No fixed milestone times; phases run when the team asks. Single project; team split on request.
 - 14:15 Mon – Final architecture: multi-agent only (not multimodal). Agents by job (Bosch names); one system bundle per dataset. All 6 system types: HDFS_v1, BGL (labelled), Windows slice, HealthApp, OpenSSH, Proxifier (unlabelled). Parquet + DuckDB for data, SQLite for agent state. LangGraph + langchain-core; MCP on Day 2. SHAP + counterfactual on Day 1; Granger/PCMCI on Day 2. Supervised LightGBM on the labelled sets.

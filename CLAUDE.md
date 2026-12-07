@@ -68,13 +68,13 @@ Tools return an `AnomalyReport` (Pydantic): anomaly + evidence + shap_top_k + co
 12. Real results go into PROJECT-CONTEXT §9 with how they were measured.
 
 ## Phases
-Mark `[x]` as items finish. **Current phase: 0.**
+Mark `[x]` as items finish. **Current phase: 0 done (15:19 Mon). Phase 1 starts when the team says so.**
 
 ### Phase 0 – Setup 
-- [ ] Repo skeleton as above; Python 3.12 venv on D:; `requirements.txt` (pandas, pyarrow, duckdb, drain3, scikit-learn, lightgbm, shap, langgraph, langgraph-checkpoint-sqlite, langchain-core, streamlit, plotly, pydantic, python-dotenv); `.env.example`; `.gitignore`
-- [ ] `common/config.py` (raw archives from env var `LOGPULSE_RAW`, default `D:\data-bosch\BGSW`; outputs under the repo's `data/` and `artifacts/`), `common/schema.py`, `common/ids.py`
-- [ ] No download script: `ingest/archive.py` streams lines out of the BGSW archives in place (.zip / .tar.gz), never extracts to disk
-- [ ] `cli.py` skeleton with `profile`, `parse`, `detect`, `evaluate`, `analyse` commands
+- [x] Repo skeleton as above; Python 3.12 venv on D:; `requirements.txt` (pandas, pyarrow, duckdb, drain3, scikit-learn, lightgbm, shap, langgraph, langgraph-checkpoint-sqlite, langchain-core, streamlit, plotly, pydantic, python-dotenv); `.env.example`; `.gitignore`
+- [x] `common/config.py` (raw archives from env var `LOGPULSE_RAW`, default `D:\data-bosch\BGSW`; outputs under the repo's `data/` and `artifacts/`), `common/schema.py`, `common/ids.py`
+- [x] No download script: `ingest/archive.py` streams lines out of the BGSW archives in place (.zip / .tar.gz), never extracts to disk
+- [x] `cli.py` skeleton with `profile`, `parse`, `detect`, `evaluate`, `analyse` commands
 **Done when:** `python -m logpulse.cli parse --dataset proxifier --sample` parses the first 2,000 lines of `Proxifier.log` and prints the template count.
 
 ### Phase 1 – Milestone 1: Setup & Exploration 
@@ -84,6 +84,8 @@ Mark `[x]` as items finish. **Current phase: 0.**
 - [ ] `profile.json` per dataset: lines, time span, components, levels, template count, label ratio, unparsed rate, parse time
 - [ ] Chunking → `units.parquet`, `counts.parquet`; window size chosen so each split has enough units (print the counts)
 - [ ] Baseline metrics per unit: volume, error/warn rate, new templates
+- [ ] Keyword tags per template → `templates.category` (error, security, timeout, restart, warning, performance, other; first match wins; `named_by: rules`). Team decision 15:19
+- [ ] Thin agent run (team decision 15:19): LangGraph Orchestrator (default plan) → Parser agent (see `docs/PARSER-AGENT.md`: propose on 200 sampled lines, test on the whole first chunk, ≤3 tries, built-in adapter fallback, `layout.json` reused on reruns) → ingest tools. SQLite checkpointer, trace to `runs/*.jsonl`. Must run with no LLM key
 - [ ] Parser accuracy (grouping + parsing accuracy) on HDFS vs `HDFS.log_templates.csv`; template count, growth curve and unmatched rate for the other 5 (proposal, team to confirm)
 - [ ] UI page: dataset picker, profile table, timeline (volume, error rate, top event types)
 **Done when:** for every dataset we can show format, fields, components, time range, labels, event types and trends, with real numbers in §9.

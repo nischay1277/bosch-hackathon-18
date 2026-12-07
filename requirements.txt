@@ -1,0 +1,15 @@
+# Python 3.12. Exact versions are pinned in requirements.lock after install.
+pandas
+pyarrow
+duckdb
+drain3
+scikit-learn
+lightgbm
+shap
+langgraph
+langgraph-checkpoint-sqlite
+langchain-core
+streamlit
+plotly
+pydantic
+python-dotenv
