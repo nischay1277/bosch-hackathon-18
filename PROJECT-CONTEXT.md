@@ -15,7 +15,7 @@ Bosch BGSW AI Hackathon, VIT Chennai (Mon 7 – Tue 8 Dec 2026). Problem slides:
 | Works end-to-end (verified live) | nothing yet |
 | Works but simulated / mocked (say so in the demo) | none yet |
 | Not started / cut | Day 2 items (correlation, prediction, advisor) – not started by design |
-| Repo | `D:\bosch\logpulse` (local git), remote TBD |
+| Repo | https://github.com/nischay1277/bosch-hackathon-18 (local: `D:\bosch\logpulse`, branch `main`) |
 
 ## 1. One-line pitch
 LogPulse turns raw application + infrastructure logs into evidence-backed early warnings: every anomaly it raises links back to the exact log lines and metric windows that triggered it.
@@ -152,6 +152,7 @@ flowchart LR
 | | | |
 
 ## 9. Decisions log (append: time, decision, why)
+- 12:25 Mon – Repo = nischay1277/bosch-hackathon-18 (created by Nischay). Open choices awaiting Nischay: dataset path, UI stack, LLM provider, which agents to build (defaults proposed: Streamlit + Plotly; hosted LLM + Ollama + rules fallback; 2 agents on Day 1).
 - 12:15 Mon – Problem = LogPulse. Day 1 scope = Eyes only. Grounded-by-evidence design borrowed from earlier BGSW on-call teams and own oncall-agent / Incident Atlas / TenantGuard.
 
 ## 10. Demo script (≤90 s, Day 1 checkpoint)
