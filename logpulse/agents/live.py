@@ -66,7 +66,7 @@ def detect_dataset(lines: list[str]) -> list[dict]:
     return sorted(rows, key=lambda r: -r["lines_split"])
 
 
-def run_live(lines: list[str], dataset: str | None = None) -> dict:
+def run_live(lines: list[str], dataset: str | None = None, ask_parser_llm: bool = False) -> dict:
     lines = [l.rstrip("\r\n") for l in lines if l.strip()]
     steps, llm = [], get_llm()
 
@@ -106,10 +106,28 @@ def run_live(lines: list[str], dataset: str | None = None) -> dict:
                        {"ts": f.get("ts"), "component": f.get("component"), "level": normalise_level(f.get("level")),
                         "message": f.get("message", "")})})
     n_ok = sum(p["ok"] for p in parsed)
-    _step(steps, "Parser agent", "agent", b["layout"].get("decided_by", "builtin"),
+    proposal = None
+    if ask_parser_llm and llm is not None:   # show the Parser agent's LLM path on these lines
+        try:
+            import re as _re
+            from logpulse.agents.parser_agent import _propose, compile_spec
+            from logpulse.ingest.adapters import Adapter
+            spec = _propose(llm, pick, [mask_for_llm(l) for l in lines], None)
+            pat, fmt, yr = compile_spec(spec)
+            ad = Adapter(pick, _re.compile(pat), fmt, yr)
+            ok_llm = sum(ad.split(l) is not None for l in lines)
+            proposal = {"llm_fields": [f.model_dump() for f in spec.fields], "llm_regex": pat[:200],
+                        "llm_layout_splits": f"{ok_llm}/{len(lines)}",
+                        "decision": ("kept the saved layout: it passed the test on "
+                                     f"{b['layout'].get('metrics', {}).get('lines_tested', 0):,} lines; an LLM layout "
+                                     "is only adopted when it passes the test on the whole first chunk")}
+        except Exception as e:
+            proposal = {"llm_error": str(e)[:200]}
+    _step(steps, "Parser agent", "agent", "llm proposal shown" if proposal else b["layout"].get("decided_by", "builtin"),
           f"Split {n_ok}/{len(lines)} headers with the saved layout (tested on "
-          f"{b['layout'].get('metrics', {}).get('lines_tested', 0):,} lines)",
-          {"pattern": b["layout"]["pattern"][:160], "rows": parsed}, t0)
+          f"{b['layout'].get('metrics', {}).get('lines_tested', 0):,} lines)"
+          + (f" · LLM proposed a layout that splits {proposal.get('llm_layout_splits', '0')}" if proposal else ""),
+          {"pattern": b["layout"]["pattern"][:160], "rows": parsed, **({"llm_proposal": proposal} if proposal else {})}, t0)
 
     # 3. Drain3 tool: frozen templates
     t0 = time.perf_counter()

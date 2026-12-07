@@ -184,16 +184,23 @@ elif page.startswith("3"):
     samples = _json(config.ARTIFACTS_DIR / "demo_samples.json")
     c = st.columns([2, 2, 3])
     ds = c[0].selectbox("Dataset", ["auto-detect (Orchestrator decides)"] + datasets)
-    kind = c[1].radio("Sample", ["anomalous", "normal"], horizontal=True)
+    kind_label = c[1].radio("Pre-filled example (you can paste any lines instead)",
+                            ["lines from a window our detectors flagged", "lines from a quiet training window"],
+                            horizontal=False, help="Only fills the text box. The agents are NOT told which one it is.")
+    kind = "anomalous" if kind_label.startswith("lines from a window") else "normal"
+    ask_llm = c[2].checkbox("Also ask the Parser agent's LLM to propose a header layout for these lines", value=True)
     src = ds if ds in samples else next(iter(samples), None)
     default = "\n".join((samples.get(src, {}) or {}).get(kind, [])[:10]) if src else ""
     text = st.text_area("Log lines (paste or edit, one per line)", default, height=230, key=f"{src}-{kind}")
     if st.button("▶ Run the agents", type="primary"):
         from logpulse.agents.live import run_live
         with st.spinner(f"Running agents with {LLM} ..."):
-            res = run_live(text.splitlines()[:10], None if ds.startswith("auto") else ds)
+            res = run_live(text.splitlines()[:10], None if ds.startswith("auto") else ds, ask_parser_llm=ask_llm)
         sev = res["final_severity"] or "normal"
-        st.success(f"**{res['dataset']}** · models say **{res['severity_models'] or 'normal'}** · agent verdict "
+        is_anom = res["final_severity"] is not None and not (res["verdict"] == "downgrade" and res["final_severity"] == "Low")
+        (st.error if is_anom else st.success)(
+            f"## {'🚨 ANOMALY' if is_anom else '✅ NORMAL'} · severity {sev}")
+        st.info(f"**{res['dataset']}** · models say **{res['severity_models'] or 'normal'}** · agent verdict "
                    f"**{res['verdict']}** → final **{sev}** · {res['reason']}")
         icon = {"agent": "🤖", "tool": "🛠️", "gate": "✅"}
         for i, s in enumerate(res["steps"], 1):
@@ -207,6 +214,9 @@ elif page.startswith("3"):
                 elif "rows" in d:
                     st.caption("IN: raw line → OUT: timestamp, component, level, message")
                     st.dataframe(pd.DataFrame(d["rows"]), hide_index=True, use_container_width=True)
+                    if d.get("llm_proposal"):
+                        st.markdown("**LLM (llama3.2) proposed this layout from the masked lines:**")
+                        st.json(d["llm_proposal"], expanded=True)
                 elif "events" in d:
                     st.caption("IN: message → OUT: event type (frozen Drain3 template), category, new or known")
                     st.dataframe(pd.DataFrame(d["events"]), hide_index=True, use_container_width=True)
