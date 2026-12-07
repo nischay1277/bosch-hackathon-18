@@ -1,21 +1,58 @@
 # LogPulse – Predictive Incident Intelligence
 
-Bosch BGSW AI Hackathon, VIT Chennai, 7–8 Dec 2026.
+Bosch BGSW AI Hackathon, 7–8 Dec 2026.
 
-LogPulse turns raw application and infrastructure logs into evidence-backed early warnings. Every anomaly links back to the exact log lines, templates and time windows that triggered it, and detection accuracy is measured against the datasets' own labels.
+LogPulse reads raw logs from six systems (HDFS, BGL, OpenSSH, Proxifier, HealthApp, Windows), finds anomalies,
+and hands each incident to a team of agents. The agents **correlate** events, **predict** what comes next, and
+**recommend** actions. A human approves every action, and every claim links back to log lines and evidence IDs.
 
-**Status:** architecture defined, code not started. Live status, architecture, decisions and results: [docs/PROJECT-CONTEXT.md](docs/PROJECT-CONTEXT.md).
+**Principle:** agents decide, tools compute, code gates, a human approves. An agent is used only where the next step
+depends on what was just found, and it must prove its value with a number.
 
-## Day 1: multi-agent design (agents decide, tools compute, code gates)
-```text
-Goal -> Orchestrator agent (plans, checks the plan, replans)
-  -> Parser agent (infers log layout, Drain3 templates, names templates) -> Parquet + DuckDB
-  -> Log Analysis agent (picks detection strategy, runs detector tools, investigates top anomalies)
-  -> Critic agent (re-checks every claim against evidence) -> code gate
-  -> findings report + dashboard + agent trace -> human feedback -> memory
-Evaluator tool: precision / recall / F1 against the datasets' labels.
-Day 2: Correlation, Prediction and Advisor agents.
+## Agents
+
+| Agent | Decides | Guardrail |
+|---|---|---|
+| Parser | log layout for an unknown format | tested on the first chunk; fallback adapter |
+| Log Analysis | which anomalies and evidence to open; verdict + reason | Critic + code gate; **cannot lower severity on its own** (measured: it removed 2 of 15 real BGL anomalies) |
+| Correlation | which event pairs to test as "A precedes and predicts B" | Critic: cause first, Granger p < 0.01, lift ≥ 1.5; one retry with reasons |
+| Prediction | what to watch for next; whether to escalate | watch list only from accepted links or the incident; escalation must match the risk tool |
+| Advisor | runbook searches; which actions fit | BM25 abstains when weak; actions only from runbooks; past rejections withheld (feedback memory) |
+| Orchestrator (chat) | which tools answer a question, or delegate to the incident team | unseen anomaly IDs refused; numbers gated |
+| Critic | accept / reject / send back (rules) | — |
+
+All of it runs in LangGraph with SQLite checkpoints. Actions wait at a LangGraph `interrupt` for human approval, and
+every decision goes to an append-only log. The **on-call replay** runs the whole loop on past logs by itself: it
+triggers investigations, groups duplicates, and fills an approval inbox. Every agent has a rules path, so the app
+works with no LLM. Models run locally on Ollama: llama3.2 for fast steps, qwen2.5:7b for multi-step agents.
+
+## Measured results (details and method: [docs/PROJECT-CONTEXT.md](docs/PROJECT-CONTEXT.md) §9)
+
+| What | Result |
+|---|---|
+| HDFS anomaly detection (real labels, chronological test) | LightGBM F1 0.9967 |
+| BGL anomaly detection (real labels) | LightGBM F1 0.5469, MCC 0.4398 |
+| Unlabelled systems (SYNTHETIC injected anomalies) | detection / false-positive rate: OpenSSH 0.91 / 0.026 · HealthApp 0.775 / 0.037 · Proxifier 0.785 / 0.07 · Windows 0.51 / 0.13 |
+| BGL risk, next 60 min | PR-AUC 0.21 vs base rate 0.137; 34 of 123 alert onsets warned, median lead 50 min |
+| Incident agents (qwen2.5:7b vs rules, OpenSSH) | links kept 18/24 vs 13/24; watch list came true 0.60 vs base 0.28 (rules 0.83 vs 0.59) |
+
+What did not work is reported too: per-midplane prediction, precursor events and HDFS early warning
+(`logpulse/eval/predict_framings/`), and agent downgrades (now human-only).
+
+## Run
+
+```powershell
+.venv\Scripts\streamlit run logpulse/ui/app.py --server.address 127.0.0.1
 ```
+Page 6 = incident response + chat, page 7 = on-call replay. Evaluations:
+```powershell
+.venv\Scripts\python -m logpulse.eval.incident_eval --n 6
+```
+```powershell
+.venv\Scripts\python -m pytest -q tests
+```
+Config: `.env` (`LLM_MODEL`, `LLM_MODEL_REASONING`; empty = rules path). Architecture: [docs/ARCHITECTURE-V3.md](docs/ARCHITECTURE-V3.md).
+Demo script: [docs/DEMO-BRIEF-M3.md](docs/DEMO-BRIEF-M3.md).
 
 ## Data
-Datasets are not committed. Sources: [LogHub](https://github.com/logpai/loghub) and [AIT anomaly-detection-log-datasets](https://github.com/ait-aecid/anomaly-detection-log-datasets) (Landauer, Skopik & Wurzenberger, FSE 2024). Raw files go in `data/raw/` (gitignored).
+Datasets are not committed. Sources: [LogHub](https://github.com/logpai/loghub) and [AIT anomaly-detection-log-datasets](https://github.com/ait-aecid/anomaly-detection-log-datasets) (Landauer, Skopik & Wurzenberger, FSE 2024). Raw archives are streamed in place from `LOGPULSE_RAW` (default `D:\data-bosch\BGSW`).
