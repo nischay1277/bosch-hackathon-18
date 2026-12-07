@@ -34,3 +34,12 @@ def test_graph_pauses_for_a_human_and_remembers_rejections(tmp_path, monkeypatch
     assert first not in [p["action_id"] for p in st2["proposals"]]
     for link in st2["chain"]:
         assert link["significant"] and link["p_value"] < 0.01 and link["lift"] >= 1.5
+
+
+def test_oncall_replay_groups_and_respects_budget(tmp_path, monkeypatch):
+    from logpulse.agents.oncall import busiest_period, replay
+    monkeypatch.setattr(runbooks, "DECISIONS", tmp_path / "decisions.jsonl")
+    evs = list(replay("hdfs", busiest_period("hdfs"), hours=1, max_investigations=1, use_llm=False))
+    end = evs[-1]
+    assert end["kind"] == "end" and end["stats"]["investigated"] == 1
+    assert end["stats"]["attached"] + end["stats"]["queued"] > 0      # no duplicate investigations

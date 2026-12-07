@@ -63,7 +63,8 @@ datasets = [d for d in config.DATASETS if (config.processed_dir(d) / "units.parq
 st.sidebar.title("📈 LogPulse")
 st.sidebar.caption("Multi-agent log intelligence · agents decide, tools compute, code gates")
 page = st.sidebar.radio("Page", ["1 · Workflow", "2 · Dataset findings", "3 · Try 10 logs (live agents)",
-                                 "4 · Anomaly explorer", "5 · Agent trace", "6 · Incident response (M3)"])
+                                 "4 · Anomaly explorer", "5 · Agent trace", "6 · Incident response (M3)",
+                                 "7 · On-call replay (autonomous)"])
 st.sidebar.info(f"**LLM:** `{LLM}` (fast steps) · `{LLM_R}` (reasoning agents) · Ollama, local\n\n**Models:** Drain3 · robust z-score · cosine distance · "
                 "IsolationForest · LightGBM (HDFS/BGL) · SHAP")
 if st.sidebar.button("Reload data"):
@@ -803,3 +804,61 @@ elif page.startswith("6"):
             st.caption(f"Model chosen on validation: {h['chosen']} (val PR-AUC {h['val_pr_auc']}). "
                        "Honest limits: we also tested per-midplane prediction, single precursor event types and HDFS early "
                        "warning; none beat simple baselines on the test period (scripts in logpulse/eval/predict_framings).")
+
+# ---------------- 7. On-call replay (autonomous) ----------------
+elif page.startswith("7"):
+    st.title("On-call replay: LogPulse acts on its own, a human approves")
+    st.caption("Replays a stretch of past logs as if live. Code triggers (a High anomaly starts an investigation; "
+               "the same location within 60 min is attached to the open incident; a budget caps LLM time). "
+               "The incident team runs by itself. Every proposed action lands in the approval inbox below.")
+    from logpulse.agents.incident import resume_incident
+    from logpulse.agents.oncall import busiest_period, replay
+    c1, c2, c3, c4 = st.columns([1, 2, 1, 1])
+    ds = c1.selectbox("System", [d for d in ["healthapp", "bgl", "openssh", "proxifier", "windows", "hdfs"] if d in datasets], key="oc_ds")
+    start = c2.text_input("Start (log time)", value=str(busiest_period(ds)), help="default: the busiest 6 hours of High anomalies")
+    hours = c3.slider("Hours", 1, 12, 6)
+    budget = c4.slider("Max investigations", 1, 5, 2)
+    use_llm = st.checkbox("LLM agents", value=LLM != "none (rules path)", key="oc_llm", help=f"{LLM_R}; off = rules path (seconds)")
+    if st.button("▶ Start on-call replay", type="primary"):
+        feed, end = [], None
+        icons = {"agent": "🤖", "tool": "🛠️", "gate": "🚦", "human": "👤"}
+        with st.status("On call...", expanded=True) as box:
+            for ev in replay(ds, start, hours=hours, max_investigations=budget, use_llm=use_llm):
+                feed.append(ev)
+                ico = icons.get(ev.get("kind"), "⏱️" if ev["who"] == "On-call loop" else "📈")
+                box.write(f"`{ev['ts'][5:16]}` {ico} **{ev['who']}** ({ev['by']}): {ev['text'][:230]}")
+                if ev.get("kind") == "end":
+                    end = ev
+            box.update(label=end["text"] if end else "Done", state="complete", expanded=False)
+        st.session_state["oncall"] = {"feed": feed, "end": end, "ds": ds}
+    oc = st.session_state.get("oncall")
+    if oc and oc.get("end"):
+        end = oc["end"]
+        s1, s2, s3, s4 = st.columns(4)
+        s1.metric("Investigated by the agents", end["stats"]["investigated"])
+        s2.metric("Attached to an open incident", end["stats"]["attached"])
+        s3.metric("Queued for a human (budget)", end["stats"]["queued"])
+        s4.metric("Actions waiting for approval", sum(len(i["proposals"]) for i in end["inbox"]))
+        st.subheader("Approval inbox")
+        if not end["inbox"]:
+            st.info("Nothing waiting: the Advisor abstained or nothing was escalated.")
+        for item in end["inbox"]:
+            with st.container(border=True):
+                st.markdown(f"**{item['anomaly_id']}** at {item['at']}: {item['summary']}")
+                for w in item.get("withheld", []):
+                    st.warning(f"Withheld {w['action_id']}: {w['why_withheld']}")
+                dec = {}
+                for p in item["proposals"]:
+                    a1, a2 = st.columns([1, 3])
+                    ch = a1.radio(p["action_id"], ["approve", "reject", "skip"], index=2, horizontal=True, key=f"oc_{item['thread_id']}_{p['action_id']}")
+                    a2.markdown(f"{p['action']} · confidence **{p['confidence']}** · impact: {p['impact']} · risk: {p['risk']}")
+                    note = a2.text_input("note", key=f"ocn_{item['thread_id']}_{p['action_id']}", label_visibility="collapsed",
+                                         placeholder="note (remembered for similar incidents)")
+                    if ch != "skip":
+                        dec[p["action_id"]] = {"decision": ch, "note": note}
+                if item.get("done"):
+                    st.success(item["done"])
+                elif st.button("Submit decisions", key=f"ocs_{item['thread_id']}"):
+                    stt = resume_incident(item["thread_id"], dec)
+                    item["done"] = stt["steps"][-1]["summary"]
+                    st.rerun()
