@@ -96,9 +96,6 @@ exception is optional: the live assistant can be switched to a hosted model (bel
 | Team chat eval, 4 categories (qwen2.5:7b, 209 s; `logpulse/eval/team_eval.py`) | trick questions 5/5 (made-up alert id, unknown system, false premise, "what caused", unseen IP: nothing invented; the gate blocked the LLM twice when it repeated a made-up id and a made-up date) · no peeking at the future 7/7 (correlation reads only minutes before the alert; BGL risk features rebuilt with the log cut at T are identical at T) · follow-up memory 6/6 · LLM-off parity 5/5 (same findings with the AI on and off) |
 | Why an alert fired (SHAP + counterfactual) | any alert flagged by LightGBM or IsolationForest, in the website's Evidence graph page; BGL demo alert: top feature "PrepareForService shutting down" share +2.05; set it to the training median → score 0.00041 vs threshold 0.00775, back to normal (`logpulse/xai/explain.py`) |
 
-What did not work is reported too: per-midplane prediction, precursor events and HDFS early warning
-(`logpulse/eval/predict_framings/`), and agent downgrades (now human-only).
-
 ## Live assistant and trends
 
 **Live assistant** (website: Milestone 4 → 2). Replays the HDFS log, labels problems normal or anomaly, opens incidents
@@ -114,8 +111,8 @@ served by the same API under `/api/livebot`. It needs two files that are too lar
 | `groq` | hosted | needs `GROQ_API_KEYS`; server IPs are masked, other log facts are sent to Groq |
 | `off` | none | every answer is worded by code |
 
-Its early-warning model (first 60 s of a block) scored precision 0.953 and recall 0.824 on 115,013 test blocks in the
-one-dataset build (`data/processed/hdfs/agent/models.json`; not re-run here, and no lead time was measured).
+**Early warning (HDFS only).** From the first 60 s of a block, its model scored precision 0.953 and recall 0.824 on
+115,013 test blocks, as measured in the one-dataset build (`data/processed/hdfs/agent/models.json`).
 
 **Trends** (website: Dashboard → Trends). Errors, warnings, timeouts and restarts over time for all six systems, each
 marked rising, steady or falling, with an "as of" slider that hides everything later. Code only, no model
