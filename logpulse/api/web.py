@@ -118,6 +118,20 @@ async def system_detail(request: Request):
     return _json(DETAIL[ds])
 
 
+TRENDS: dict = {}
+
+
+async def trends(request: Request):
+    """Errors, warnings, timeouts and restarts over time (logpulse/detect/trends.py)."""
+    ds = request.path_params["ds"]
+    if ds not in ORDER:
+        return _err("unknown system", 404)
+    if ds not in TRENDS:
+        from logpulse.detect.trends import trends as _trends
+        TRENDS[ds] = await run_in_threadpool(_trends, ds)
+    return _json(TRENDS[ds])
+
+
 async def sample10(request: Request):
     """10 log lines to try: kind=alert (from a random serious alert) or kind=random (anywhere early in the log)."""
     from logpulse.agents import run10
@@ -508,7 +522,7 @@ from logpulse.api.livebot import routes as livebot_routes  # noqa: E402  (live H
 
 app = Starlette(routes=[
     Route("/api/health", health), Route("/api/systems", systems), Route("/api/alerts/{ds}", alerts),
-    Route("/api/systems/{ds}", system_detail), Route("/api/examples", examples),
+    Route("/api/systems/{ds}", system_detail), Route("/api/trends/{ds}", trends), Route("/api/examples", examples),
     Route("/api/sample/{ds}", sample10), Route("/api/run10", run_lines, methods=["POST"]), Route("/api/live", live, methods=["POST"]), Route("/api/llm", llm_info),
     Route("/api/chats", list_chats, methods=["GET"]), Route("/api/chats", new_chat, methods=["POST"]),
     Route("/api/chats/{cid}", get_chat), Route("/api/chats/{cid}/messages", message, methods=["POST"]),

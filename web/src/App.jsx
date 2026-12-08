@@ -11,10 +11,12 @@ import Parser from "./pages/Parser.jsx";
 import TeamBuild from "./pages/TeamBuild.jsx";
 import EvidenceGraph from "./pages/EvidenceGraph.jsx";
 import Live from "./pages/Live.jsx";
+import Trends from "./pages/Trends.jsx";
 import M1 from "./pages/M1.jsx";
 
 const NAV = [
   ["systems", "Systems at risk", "/systems"],
+  ["trends", "Trends", "/trends"],
   ["alerts", "Serious alerts", "/alerts"],
   ["parser", "Raw line → alert", "/parser"],
   ["how", "How the agents work", "/how"],
@@ -29,7 +31,7 @@ export default function App() {
     window.addEventListener("hashchange", on);
     return () => window.removeEventListener("hashchange", on);
   }, []);
-  const Page = { overview: Overview, live: Live, m1: M1, try: TryLines, chat: Chat, systems: Systems, alerts: Alerts, how: How, parser: Parser, team: TeamBuild, graph: EvidenceGraph, m3: Milestone3 }[route.page];
+  const Page = { overview: Overview, live: Live, m1: M1, trends: Trends, try: TryLines, chat: Chat, systems: Systems, alerts: Alerts, how: How, parser: Parser, team: TeamBuild, graph: EvidenceGraph, m3: Milestone3 }[route.page];
   return (
     <div className="app">
       <aside className="sidebar">
