@@ -113,7 +113,7 @@ export const AGENTS = [
       { who: "agent", title: "Propose plan", text: "order, sessions or windows" },
       { who: "code", title: "Validate", text: "same systems, allowed grouping; up to 2 replans" },
       { who: "data", title: "Plan" },
-    ], fallback: "No LLM or no valid plan: the default plan (small systems first)." },
+    ] },
   { name: "Parser agent", llm: "llama3.2", what: "Finds where time, level and message sit in each line of a new log format.",
     steps: [
       { who: "data", title: "200 sample lines" },

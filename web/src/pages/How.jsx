@@ -42,8 +42,7 @@ export default function How() {
       <PageHead title="How the agents work">Agents decide, tools compute, code checks. The AI never makes a number.</PageHead>
       <Card title="1. Raw logs to serious alerts"><Flow steps={FLOWS.pipeline} />
         <p className="small muted" style={{ marginBottom: 0 }}>Runs once per system. Each alert keeps the raw lines that triggered it.</p></Card>
-      <Card title="2. The agent team (chatbot and alerts)"><TeamGraph />
-        <p className="small muted" style={{ marginBottom: 0 }}>Only the supervisor and the writer use the LLM; the four specialist agents follow rules and run code tools, so every number is computed. If the LLM is off or the gate rejects the draft, you still get an answer written by code.</p></Card>
+      <Card title="2. The agent team (chatbot and alerts)"><TeamGraph /></Card>
       <EachAgent />
       <LlmCard />
     </div>
