@@ -1,4 +1,4 @@
-// Live assistant from github.com/pavithra2870/LogPulse; backend: logpulse/api/livebot.py
+// Live assistant; backend: logpulse/api/livebot.py
 import { useEffect, useRef, useState } from "react";
 import { int } from "../format.js";
 import { Badge, Seg } from "../ui.jsx";

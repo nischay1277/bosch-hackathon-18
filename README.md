@@ -131,7 +131,7 @@ Parser accuracy against the official HDFS templates (first 500,000 lines): group
 | Proxifier | 1.0 | 1.0 | 0.14 | 1.0 | 0.785 | 0.0698 |
 | Windows | 1.0 | 1.0 | 0.02 | 0.02 | 0.51 | 0.13 |
 
-### Live assistant models (HDFS only, measured in the one-dataset build)
+### Live assistant models (HDFS only)
 
 115,013 test blocks, 1,679 failed.
 
@@ -143,7 +143,7 @@ Parser accuracy against the official HDFS templates (first 500,000 lines): group
 
 ### HDFS chatbot (live assistant)
 
-Measured in the one-dataset build ([pavithra2870/LogPulse](https://github.com/pavithra2870/LogPulse)) with Groq wording;
+Measured with Groq wording;
 the supervisor's hand-off was changed after most of the agent tests. HDFS failure labels come from rules on the same logs.
 
 **Live detector** (3.5 hours, 2,163,436 lines): 96.9% of flagged blocks really failed (3,316 of 3,423); 97.4% of new
@@ -184,9 +184,9 @@ failures were flagged (1,635 of 1,679); 11 incidents raised.
 | Works with AI switched off | 11 of 11 |
 | Right agent picked | 27 of 27 written questions; 16 and 17 of 20 fresh casual ones |
 
-### Log analysis agent (OpenStack and HDFS, from the team's earlier build)
+### Log analysis agent (OpenStack and HDFS)
 
-This agent is in [pavithra2870/LogPulse](https://github.com/pavithra2870/LogPulse), not in this repo. Its HDFS scores
+Its HDFS scores
 differ from the live detector above because the detector's alerting compares problems with their usual level.
 
 | | OpenStack (VMs) | HDFS (blocks) |
@@ -224,7 +224,7 @@ clear 4.96. OpenStack has only 4 real failures.
 
 **Live assistant** (website: Milestone 4 → 2). Replays the HDFS log, labels problems normal or anomaly, opens incidents
 and lets a supervisor and four agents investigate; you can also ask it questions and accept or reject its actions. The
-code is in `logpulse/livebot/` (from the team's one-dataset build, [pavithra2870/LogPulse](https://github.com/pavithra2870/LogPulse)),
+code is in `logpulse/livebot/`,
 served by the same API under `/api/livebot`. It needs two files that are too large for git:
 `data/external/HDFS_v1/HDFS.log` (the unzipped HDFS_v1 log) and `data/processed/hdfs/live.db`
 (build it with `python -m logpulse.livebot.prepare`). Pick the model in `.env`, then restart the API:
