@@ -16,7 +16,7 @@ from logpulse.agents import analysis_tools as T
 from logpulse.agents.investigator import apply_verdict, check_proposal, investigate, rule_verdict
 from logpulse.agents.llm import get_llm, model_name
 from logpulse.agents.tools import mask_for_llm, trace
-from logpulse.agents.validator import check_claims, check_numbers
+from logpulse.agents.validator import check_claims, check_facts
 from logpulse.common import config
 from logpulse.common.schema import Findings
 from logpulse.detect.detectors import NEVER_CUT
@@ -161,7 +161,7 @@ def critic(state) -> dict:
             else:
                 issues.append(f"{name} flags {rate:.1%} of units after training: likely drift, drop it and re-run")
                 drop.append(name)
-    bad = check_numbers(a["draft"], facts)
+    bad = check_facts(a["draft"], facts)
     if bad:
         issues.append(f"numbers not found in the facts: {bad[:5]}")
     # re-check every proposal against the same tool facts
@@ -193,7 +193,7 @@ def gate(state) -> dict:
     a, c = state["analysis"][ds], state.get("critic", {}).get(ds, {})
     facts = json.loads(_facts_path(ds).read_text())
     summary, by = a["draft"], a["generated_by"]
-    bad = check_numbers(summary, facts)
+    bad = check_facts(summary, facts)
     if bad:                                   # ungrounded numbers -> fall back to the rules text
         summary, by = rules_summary(facts), "rules"
     signals = [f"{s['template']} ({s['text'][:60]}) is {s['lift']}x more frequent {s['where']} High anomalies "
@@ -205,7 +205,7 @@ def gate(state) -> dict:
         aid = prop["anomaly_id"]
         ok = checks.get(aid, {}).get("accepted", False)
         reason, reason_by = prop["reason"], prop["by"]
-        blocked = check_numbers(reason, facts) + check_claims(reason, inv["tool_facts"][aid])
+        blocked = check_facts(reason, facts) + check_claims(reason, inv["tool_facts"][aid])
         if blocked:                           # a number or a claim the facts don't support -> rules reason
             reason, reason_by = rule_verdict(inv["tool_facts"][aid])[1], "rules"
         final, review = apply_verdict(prop["old_severity"], prop["verdict"], ok)

@@ -17,7 +17,7 @@ from pydantic import BaseModel, Field
 from logpulse.agents.llm import get_llm, model_name
 from logpulse.agents.runbooks import search_runbooks
 from logpulse.agents.tools import mask_for_llm
-from logpulse.agents.validator import check_numbers
+from logpulse.agents.validator import check_facts
 from logpulse.common import config
 from logpulse.detect.predict import risk_now
 from logpulse.xai.timeline import incident_timeline
@@ -294,7 +294,7 @@ def ask(question: str, use_llm: bool = True) -> dict:
                 f"Question: {question}\nTool results: {json.dumps(facts, default=str)[:5000]}\n"
                 "Answer in at most 3 sentences: what is happening, which event types show it, and what to do next "
                 "if the results include actions. Use only numbers and ids that appear in the tool results."))
-            bad = check_numbers(a.text, facts)
+            bad = check_facts(a.text, facts)
             if bad:
                 gate = f"blocked numbers {bad[:5]} -> rules answer"
             elif len(a.text.strip()) < 40:

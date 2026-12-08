@@ -130,7 +130,7 @@ Before starting: re-read PROJECT-CONTEXT §0, §9 and §10 (what actually works 
 - [ ] PROJECT-CONTEXT §9 filled with real numbers; §0 says what is live vs simulated
 - [ ] 5-min pitch from PROJECT-CONTEXT §12
 - [x] Docker compose: built as one `logpulse` container (API + built website + read tools), healthcheck + `restart: unless-stopped`; data/artifacts mounted read-only from D:, `runs/` in a named volume. Pipeline and MCP stay host commands
-- [ ] v4 step 1: SHAP + counterfactual in the incident view (done: website Evidence graph page, `xai/explain.py`); gate also checks ids, IPs, times, "caused" wording and that each number keeps its label (the walkthrough found two wrong sentences that passed)
+- [x] v4 step 1: SHAP + counterfactual in the incident view (website Evidence graph + Live run pages, `xai/explain.py`); `validator.check_facts` at every gate also checks ids, IPs, dates, times; gate also checks ids, IPs, times, "caused" wording and that each number keeps its label (the walkthrough found two wrong sentences that passed)
 - [ ] v4 step 2: HDFS early warning from the first 60 s of a block, used by `predict` (HDFS lead time)
 - [x] v4 step 3: root-cause ranking in the event chain (`xai/rootcause.py`, Evidence graph page)
 - [ ] v4 step 4: live agent progress in the UI (event bus)

@@ -35,7 +35,7 @@ from logpulse.agents.llm import get_llm, model_name
 from logpulse.agents.runbooks import (MIN_SCORE, confidence, recall_feedback, record_decision, search_runbooks,
                                       signal_matches)
 from logpulse.agents.tools import mask_for_llm
-from logpulse.agents.validator import check_numbers
+from logpulse.agents.validator import check_facts
 from logpulse.common import config
 from logpulse.detect.predict import risk_now
 from logpulse.xai.causal import lagged_link
@@ -288,7 +288,7 @@ def n_prediction(s: State) -> dict:
         escalate = True
     low = reason.lower()
     wrong_band = ("high risk" in low and band != "High") or ("low risk" in low and band in ("High", "Incident now"))
-    if check_numbers(reason, {"risk": risk, "chain": chain, "timeline": tl}) or wrong_band:
+    if check_facts(reason, {"risk": risk, "chain": chain, "timeline": tl}) or wrong_band:
         notes.append("reason rewritten: " + ("it named a risk level the risk tool did not give" if wrong_band
                                              else "it had a number that is not in the facts"))
         reason = f"severity {sev}, risk band {band}, {len(chain)} accepted link(s)"
@@ -376,7 +376,7 @@ def n_advisor(s: State) -> dict:
                           + [f"{l['cause']}->{l['effect']}" for l in chain][:2],
                           "status": "waiting for approval"})
     facts = {"timeline": tl, "chain": chain, "risk": s.get("risk", {}), "proposals": proposals}
-    if not summary or check_numbers(summary, facts):
+    if not summary or check_facts(summary, facts):
         summary = (f"{tl['anomaly']['severity']} incident in {tl['scope']}: "
                    + ", ".join(e["name"] for e in sorted(ev, key=lambda e: -e["during"])[:3])
                    + f". Suggested first step: {proposals[0]['action'] if proposals else 'see withheld actions'}.")

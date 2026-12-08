@@ -32,7 +32,7 @@ from pydantic import BaseModel, Field
 from logpulse.agents import chat, runbooks
 from logpulse.agents.llm import get_llm, model_name
 from logpulse.agents.tools import mask_for_llm
-from logpulse.agents.validator import check_numbers
+from logpulse.agents.validator import check_facts
 from logpulse.common import config
 from logpulse.detect.predict import risk_now
 from logpulse.xai.timeline import _events, incident_timeline, scope_of
@@ -455,7 +455,7 @@ def writer(s: TeamState) -> dict:
                 except Exception:                # Ollama can fail once while it swaps models in GPU memory
                     draft = llm.with_structured_output(Written).invoke(mask_for_llm(prompt)).text.strip()
                 lines = [l for f in findings for l in f["lines"]]
-                bad = check_numbers(draft, {"lines": lines, "facts": [f["facts"] for f in findings]})
+                bad = check_facts(draft, {"lines": lines, "facts": [f["facts"] for f in findings], "focus": focus})
                 bad += label_problems(draft, lines) + (["says 'caused'"] if CAUSE.search(draft) else [])
                 if draft and not bad:
                     text, by, gate = draft, "llm", "passed"

@@ -23,7 +23,7 @@ from logpulse.agents.investigator import Verdict, apply_verdict, check_proposal,
 from logpulse.agents.llm import get_llm, model_name
 from logpulse.agents.parser_agent import adapter_from_layout
 from logpulse.agents.tools import mask_for_llm
-from logpulse.agents.validator import check_claims, check_numbers
+from logpulse.agents.validator import check_claims, check_facts
 from logpulse.common import config
 from logpulse.ingest.tags import normalise_level
 
@@ -238,7 +238,7 @@ def run_live(lines: list[str], dataset: str | None = None, ask_parser_llm: bool 
 
     # 7. Code gate
     t0 = time.perf_counter()
-    bad = check_numbers(reason, facts)
+    bad = check_facts(reason, facts)
     bad = bad + check_claims(reason, cmp)  # words must match the facts too, not only numbers
     if bad:
         verdict, reason = rule_verdict(cmp)

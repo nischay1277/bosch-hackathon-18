@@ -77,3 +77,15 @@ def test_agent_cannot_silence_an_alert():
     assert apply_verdict("High", "downgrade", True) == ("High", True)      # goes to a human, severity kept
     assert apply_verdict("Medium", "escalate", True) == ("High", False)
     assert apply_verdict("Medium", "escalate", False) == ("Medium", False)  # Critic rejected -> unchanged
+
+
+def test_gate_checks_ids_ips_and_times():
+    """An id, IP, date or time the facts do not contain is blocked, even when its digits appear elsewhere."""
+    from logpulse.agents.validator import check_facts, check_ids
+    facts = {"lines": ["Alert A-e1f5f7bb7550fcd3 started 2005-09-20 14:30:00 on 10.250.19.102; action HW-1"]}
+    ok = "A-e1f5f7bb7550fcd3 began at 14:30 on 2005-09-20 from 10.250.19.102; do HW-1."
+    assert check_ids(ok, facts) == [] and check_facts(ok, facts) == []
+    bad = "A-ffffffffffffffff began at 15:30 on 2005-09-21 from 10.250.99.1; do HW-7 for blk_-42."
+    assert check_ids(bad, facts) == ["alert id A-ffffffffffffffff", "action id HW-7", "block id blk_-42",
+                                     "IP 10.250.99.1", "date 2005-09-21", "time 15:30"]
+    assert check_ids("UTF-8 text", facts) == []                  # not a runbook prefix, not an action id

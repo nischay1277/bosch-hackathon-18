@@ -6,7 +6,7 @@ LogPulse reads raw logs from six systems (HDFS, BGL, OpenSSH, Proxifier, HealthA
 and hands each incident to a team of agents. The agents **correlate** events, **predict** what comes next, and
 **recommend** actions. A human approves every action, and every claim links back to log lines and evidence IDs.
 
-**Principle:** agents decide, tools compute, code gates, a human approves. An agent is used only where the next step
+**Principle:** agents decide, tools compute, code gates (every number, alert/evidence/action id, IP, date and time in agent text must appear in the tool facts; no "caused"; a number keeps its words; `agents/validator.py`), a human approves. An agent is used only where the next step
 depends on what was just found, and it must prove its value with a number.
 
 ## Agents
