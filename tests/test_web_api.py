@@ -22,3 +22,19 @@ def test_milestone3_view():
     assert all("precedes and predicts" in x for x in d["correlation"]["lines"][:len(links[:3])])
     assert len(d["ten_lines"]["lines"]) == 10 and {l["role"] for l in d["ten_lines"]["lines"]} == {"A", "B"}
     assert d["forecast"]["checks"] and all("base_rate" in f for f in d["forecast"]["checks"])
+
+
+def test_system_detail_covers_whole_log():
+    c = TestClient(app)
+    w = c.get("/api/systems/windows").json()
+    assert w["high"] == 6 and len(w["series"]) > 20            # every day of the log, quiet days as 0
+    assert sum(s["n"] for s in w["series"]) == w["high"]
+    assert c.get("/api/systems/hdfs").json()["unit"].startswith("block sessions")
+
+
+def test_examples_and_plots():
+    c = TestClient(app)
+    ex = c.get("/api/examples").json()["examples"]
+    assert ex["openssh"]["anomaly_id"] == DEMO
+    p = c.get(f"/api/m3/openssh/{DEMO}").json()["plots"]
+    assert p["pair"]["rows"] and p["risk"]["rows"] and p["after"]["rows"]

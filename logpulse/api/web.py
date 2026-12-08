@@ -20,6 +20,7 @@ from __future__ import annotations
 import json
 import threading
 import time
+from pathlib import Path
 
 import duckdb
 import pandas as pd
@@ -70,6 +71,54 @@ async def systems(request: Request):
     rows = [{**r, "name": NAME[r["system"]][0], "sub": NAME[r["system"]][1],
              "band_plain": PLAIN_BAND.get(r["risk_band_now"], r["risk_band_now"])} for r in ro["systems"]]
     return _json({"systems": rows, "most_at_risk": ro["most_at_risk"], "note": ro["note"]})
+
+
+UNIT = {"window": "5-minute windows", "node_window": "windows per node group (midplane)", "session": "block sessions (one per HDFS block)"}
+DETAIL: dict[str, dict] = {}
+
+
+def _detail(ds: str) -> dict:
+    """Whole-log picture of one system: size, time span, alerts by severity, serious alerts over time, the latest one."""
+    prof = json.loads((config.processed_dir(ds) / "profile.json").read_text(encoding="utf-8"))
+    an = pd.read_parquet(config.processed_dir(ds) / "anomalies.parquet", columns=["anomaly_id", "start", "severity", "reason"])
+    units = pd.read_parquet(config.processed_dir(ds) / "units.parquet", columns=["unit_type"])
+    hi = an[an["severity"] == "High"].sort_values("start")
+    lo, up = an["start"].min(), an["start"].max()
+    days = max((up - lo).total_seconds() / 86400, 1 / 24)
+    freq, word = ("W", "week") if days > 45 else ("D", "day") if days > 4 else ("h", "hour")
+    ends = pd.Series(0, index=pd.DatetimeIndex([lo, up]))           # so quiet weeks at either end show as 0, not missing
+    series = pd.concat([pd.Series(1, index=pd.DatetimeIndex(hi["start"])), ends]).resample(freq).sum()
+    peak = series.idxmax() if series.max() > 0 else None
+    last = hi.iloc[-1] if len(hi) else None
+    sev = an["severity"].value_counts()
+    cap = prof.get("max_lines")
+    return {"system": ds, "name": NAME[ds][0], "sub": NAME[ds][1],
+            "sliced": f"first {int(cap):,} lines of a larger file (read as a stream and stopped there)"
+                      if cap and int(prof.get("lines_read") or 0) >= int(cap) else None,
+            "lines": int(prof.get("lines_read") or 0), "from": str(prof.get("time_from", lo))[:16], "to": str(prof.get("time_to", up))[:16],
+            "days": round(days, 1), "unit": UNIT.get(units["unit_type"].iloc[0], units["unit_type"].iloc[0]), "units": int(len(units)),
+            "labelled": bool(prof.get("labelled")), "event_types": int(prof.get("templates_learned") or 0),
+            "high": int(sev.get("High", 0)), "medium": int(sev.get("Medium", 0)), "low": int(sev.get("Low", 0)),
+            "high_share": round(float(sev.get("High", 0)) / max(len(units), 1), 4),
+            "per": word, "series": [{"t": str(t)[:10 if freq != "h" else 13], "n": int(n)} for t, n in series.items()],
+            "peak": {"t": str(peak)[:10 if freq != "h" else 13], "n": int(series.max())} if peak is not None else None,
+            "latest": {"anomaly_id": last.anomaly_id, "start": str(last.start)[:16], "plain": plain_reason(last.reason)} if last is not None else None}
+
+
+async def system_detail(request: Request):
+    ds = request.path_params["ds"]
+    if ds not in ORDER:
+        return _err("unknown system", 404)
+    if ds not in DETAIL:
+        DETAIL[ds] = await run_in_threadpool(_detail, ds)
+    return _json(DETAIL[ds])
+
+
+async def examples(request: Request):
+    p = Path(__file__).resolve().parents[2] / "docs" / "demo_examples.json"      # written by python -m logpulse.eval.demo_examples
+    if not p.exists():
+        return _err("Run: python -m logpulse.eval.demo_examples", 404)
+    return _json(json.loads(p.read_text(encoding="utf-8")))
 
 
 async def alerts(request: Request):
@@ -201,6 +250,53 @@ def _ten_lines(ds: str, tl: dict, link: dict | None, where: str) -> dict:
             "lines": lines, "raw": ok}
 
 
+def _plots(ds: str, an: dict, chain: list, forecast: list, where: str) -> dict:
+    """Data for the three Milestone 3 plots. Counts come from events.parquet, risk from risk.parquet: nothing is made up."""
+    from logpulse.xai.causal import _series, _tid
+    s, e = pd.Timestamp(an["start"]), pd.Timestamp(an["end"])
+    out = {"pair": None, "risk": None, "after": None}
+    if chain:                                                      # 1. A and B per minute around the alert
+        l = chain[0]
+        lo, hi = s - pd.Timedelta(minutes=60), e + pd.Timedelta(minutes=60)
+        w = _series(ds, [_tid(l["cause"]), _tid(l["effect"])], lo, hi, where)
+        out["pair"] = {"a": l["cause_name"], "b": l["effect_name"], "lag_min": l["lag_min"],
+                       "rows": [{"t": str(t)[11:16], "a": int(r[_tid(l["cause"])]), "b": int(r[_tid(l["effect"])])} for t, r in w.iterrows()],
+                       "alert_from": str(s)[11:16], "alert_to": str(e)[11:16]}
+    rp = config.processed_dir(ds) / "risk.parquet"                 # 2. risk score over the day around the alert
+    if ds != "hdfs" and rp.exists():
+        r = pd.read_parquet(rp)
+        tcol = "slot" if "slot" in r.columns else "start"
+        r = r[(r[tcol] >= e - pd.Timedelta(hours=12)) & (r[tcol] <= e + pd.Timedelta(hours=12))]
+        out["risk"] = {"rows": [{"t": str(x[tcol])[5:16], "risk": round(float(x["risk"]), 4), "band": str(x["band"]),
+                                 "alert": bool(x.get("alert_now", False))} for _, x in r.iterrows()],
+                       "alert_at": str(e)[5:16], "labelled": "alert_now" in r.columns}
+    if forecast and ds != "hdfs":                                  # 3. the watched event after the alert, with the forecast window
+        came = [x for x in forecast if x["appeared"]]               # same pick as eval/demo_examples: came true, rarest otherwise
+        pick = min(came, key=lambda x: x["base_rate"] if x["base_rate"] is not None else 1) if came else forecast[0]
+        f = next(x for x in chain if x["effect_name"] == pick["effect_name"] and x["cause_name"] == pick["cause_name"])
+        within = pick["within_min"]
+        w = _series(ds, [_tid(f["effect"])], e - pd.Timedelta(minutes=30), e + pd.Timedelta(minutes=within + 30), where)
+        out["after"] = {"event": f["effect_name"], "within_min": within, "alert_end": str(e)[11:16],
+                        "window_to": str(e + pd.Timedelta(minutes=within))[11:16],
+                        "rows": [{"t": str(t)[11:16], "n": int(v)} for t, v in w[_tid(f["effect"])].items()]}
+    return out
+
+
+def _model_card(ds: str) -> dict:
+    """How the risk model was built and tested, straight from artifacts/<ds>/predictor.json."""
+    from logpulse.common.config import artifacts_dir
+    pj = artifacts_dir(ds) / "predictor.json"
+    meta = json.loads(pj.read_text(encoding="utf-8")) if pj.exists() else {}
+    card = {"kind": meta.get("kind"), "how": meta.get("how")}
+    if "horizons" in meta:
+        h = meta["horizons"][str(meta["default_horizon_min"])]
+        card.update(horizon_min=meta["default_horizon_min"], chosen=h["chosen"], val_pr_auc=h["val_pr_auc"], test=h["test"],
+                    lead=h.get("lead_time_test"), slot_minutes=meta.get("slot_minutes"))
+    else:
+        card.update(high_threshold=meta.get("high_threshold"), medium_threshold=meta.get("medium_threshold"))
+    return card
+
+
 def _m3(ds: str, aid: str) -> dict:
     from logpulse.xai.causal import next_appearance
     from logpulse.xai.timeline import scope_of
@@ -216,7 +312,7 @@ def _m3(ds: str, aid: str) -> dict:
         forecast.append({"cause_name": l["cause_name"], "effect_name": l["effect_name"], "within_min": within,
                          "appeared": r.get("appeared"), "first_at": r.get("first_at"), "base_rate": r.get("base_rate")})
     keep = ("cause", "effect", "cause_name", "effect_name", "lag_min", "lift", "p_value", "method", "agent_why", "proposed_by")
-    return {"system": ds, "name": NAME[ds][0], "scope": label,
+    return {"system": ds, "name": NAME[ds][0], "scope": label, "plots": _plots(ds, an, chain, forecast, where),
             "alert": {"anomaly_id": aid, "start": an["start"], "end": an["end"], "severity": an["severity"],
                       "plain": plain_reason(an["reason"]), "reason": an["reason"]},
             "correlation": {"lines": corr["lines"], "links": [{k: l.get(k) for k in keep} for l in chain],
@@ -224,7 +320,7 @@ def _m3(ds: str, aid: str) -> dict:
                             "order": [{"name": e["name"], "first_seen": e["first_seen"]} for e in corr["facts"]["order"]]},
             "prediction": {"lines": [x for x in pred["lines"] if not x.startswith(("Watch for", "No tested link"))],
                            "risk": pred["facts"].get("risk") or {}, "hdfs": ds == "hdfs",
-                           "at_alert": risk_now(ds, at=an["end"]) if ds != "hdfs" else {}},
+                           "at_alert": risk_now(ds, at=an["end"]) if ds != "hdfs" else {}, "how": _model_card(ds)},
             "forecast": {"lines": [x for x in pred["lines"] if x.startswith(("Watch for", "No tested link"))], "checks": forecast},
             "ten_lines": _ten_lines(ds, tl, chain[0] if chain else None, where)}
 
@@ -266,6 +362,7 @@ async def decide(request: Request):
 
 app = Starlette(routes=[
     Route("/api/health", health), Route("/api/systems", systems), Route("/api/alerts/{ds}", alerts),
+    Route("/api/systems/{ds}", system_detail), Route("/api/examples", examples),
     Route("/api/chats", list_chats, methods=["GET"]), Route("/api/chats", new_chat, methods=["POST"]),
     Route("/api/chats/{cid}", get_chat), Route("/api/chats/{cid}/messages", message, methods=["POST"]),
     Route("/api/chats/{cid}/decisions", decide, methods=["POST"]),

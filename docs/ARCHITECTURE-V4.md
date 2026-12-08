@@ -177,4 +177,7 @@ Tests: `tests/test_team_chat.py` (label check, alert + follow-up memory, all-sys
   answer. The answer itself is not streamed token by token because the gate checks the whole text first.
 - "Which anomaly is causing this?" routes to Correlation (`caus*`, `correlat*`, `which anomal*`); the reply names links as
   "precedes and predicts" and the closest earlier alert ("came first, not proof"); "causing" is blocked by the gate.
-Tests: `tests/test_web_api.py` (systems, alerts, Milestone 3 view on the OpenSSH demo alert).
+- Version B pages for the presentation (Tue 14:00): **Overview** (what Milestone 3 shows + one real example alert per system,
+  picked by `python -m logpulse.eval.demo_examples`), **How the agents work** (flowcharts for the pipeline, the team, correlation,
+  prediction and forecasting, each with one real example and its plot), **Systems at risk** (whole-log view per system).
+Tests: `tests/test_web_api.py` (systems, whole-log detail, alerts, examples, Milestone 3 view and plots on the OpenSSH demo alert).

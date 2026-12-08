@@ -1,0 +1,107 @@
+{
+ "made_by": "python -m logpulse.eval.demo_examples",
+ "made_at": "2026-12-08 12:49",
+ "examples": {
+  "openssh": {
+   "system": "openssh",
+   "name": "OpenSSH",
+   "sub": "login server",
+   "anomaly_id": "A-bd751967d5c3e51c",
+   "start": "2000-12-12 04:25",
+   "plain": "602 error messages, far more than usual",
+   "scope": "whole system",
+   "links_kept": 4,
+   "links_rejected": 0,
+   "link": "Failed Login Attempt precedes and predicts Authentication Failure: 1 min later, 3.95x more often than chance (p < 0.001)",
+   "forecast": {
+    "watch": "Received Disconnect",
+    "after": "Unknown User",
+    "within_min": 11,
+    "appeared": true,
+    "first_at": "2000-12-12 04:30:00",
+    "base_rate": 0.41
+   },
+   "forecasts_checked": 3,
+   "forecasts_came_true": 3,
+   "tried": 1
+  },
+  "bgl": {
+   "system": "bgl",
+   "name": "BGL",
+   "sub": "supercomputer",
+   "anomaly_id": "A-e1f5f7bb7550fcd3",
+   "start": "2005-09-20 14:00",
+   "plain": "an unusual pattern, looks like past incidents",
+   "scope": "location R30-M1",
+   "links_kept": 4,
+   "links_rejected": 0,
+   "link": "Node Card Not Functional precedes and predicts Missing Node Card Info: 10 min later, 73.99x more often than chance (p < 0.001)",
+   "forecast": null,
+   "forecasts_checked": 3,
+   "forecasts_came_true": 0,
+   "tried": 10
+  },
+  "hdfs": {
+   "system": "hdfs",
+   "name": "HDFS",
+   "sub": "storage cluster",
+   "anomaly_id": "A-aa5f49be16e1a78a",
+   "start": "2008-11-09 23:31",
+   "plain": "looks like past incidents",
+   "scope": "block blk_8661235890126764840",
+   "links_kept": 4,
+   "links_rejected": 0,
+   "link": "Block Receive precedes and predicts Block Responder: 10 min later, 28.08x more often than chance (p < 0.001)",
+   "forecast": null,
+   "forecasts_checked": 0,
+   "forecasts_came_true": 0,
+   "tried": 10
+  },
+  "proxifier": {
+   "system": "proxifier",
+   "name": "Proxifier",
+   "sub": "network proxy",
+   "anomaly_id": "A-7d7763720e2cf209",
+   "start": "2000-07-27 05:05",
+   "plain": "49 error messages, far more than usual",
+   "scope": "whole system",
+   "links_kept": 3,
+   "links_rejected": 1,
+   "link": "Proxy Connection Established precedes and predicts Proxy Connection Closed with Time: 10 min later, 17.62x more often than chance (p < 0.001)",
+   "forecast": {
+    "watch": "Proxy Connection Error with Details",
+    "after": "Proxy Connection Closed",
+    "within_min": 11,
+    "appeared": true,
+    "first_at": "2000-07-27 05:06:00",
+    "base_rate": 0.008
+   },
+   "forecasts_checked": 3,
+   "forecasts_came_true": 3,
+   "tried": 4
+  },
+  "healthapp": {
+   "system": "healthapp",
+   "name": "HealthApp",
+   "sub": "health app backend",
+   "anomaly_id": "A-ca9c5e9f6ddd42e0",
+   "start": "2017-12-25 14:00",
+   "plain": "3 error messages, far more than usual, an unusual pattern",
+   "scope": "whole system",
+   "links_kept": 4,
+   "links_rejected": 0,
+   "link": "Get Binder Package precedes and predicts New Date Set: 5 min later, 17.94x more often than chance (p < 0.001)",
+   "forecast": {
+    "watch": "Save Health Detail",
+    "after": "Get Binder Package",
+    "within_min": 13,
+    "appeared": true,
+    "first_at": "2017-12-25 14:08:00",
+    "base_rate": 0.09
+   },
+   "forecasts_checked": 3,
+   "forecasts_came_true": 3,
+   "tried": 10
+  }
+ }
+}

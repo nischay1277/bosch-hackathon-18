@@ -167,7 +167,7 @@ def plain_reason(reason: str) -> str:
     for part in str(reason).split(";"):
         part = part.strip()
         if part.startswith("D1:") and (m := re.search(r"(\d+) new event type", part)):
-            out.append(f"{m.group(1)} kinds of message never seen before")
+            out.append(f"{m.group(1)} kind{'' if m.group(1) == '1' else 's'} of message never seen before")
         elif part.startswith("D3:"):
             m = re.search(r"(\d+) error lines", part)
             n = re.search(r"(\d+) lines \(", part)

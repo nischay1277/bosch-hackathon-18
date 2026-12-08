@@ -20,7 +20,7 @@ export function useApi(path) {
       if (alive && tries > 0) timer = setTimeout(() => load(tries - 1), 1500);   // the backend may still be starting
       else if (alive) setState({ data: null, err: e.message });
     });
-    load(3);
+    load(8);
     return () => { alive = false; clearTimeout(timer); };
   }, [path]);
   return [state.data, state.err];
@@ -28,8 +28,8 @@ export function useApi(path) {
 
 /* Routes live in the hash: #/chat/<id>, #/m3/<section>, #/systems, #/alerts/<system>, #/how */
 export function readRoute() {
-  const [page, arg] = window.location.hash.replace(/^#\/?/, "").split("/");
-  return { page: ["chat", "systems", "alerts", "how", "m3"].includes(page) ? page : "m3", arg: arg || "" };
+  const [page, arg, ...rest] = window.location.hash.replace(/^#\/?/, "").split("/");
+  return { page: ["overview", "chat", "systems", "alerts", "how", "m3"].includes(page) ? page : "overview", arg: arg || "", rest };
 }
 export const navigate = (path) => { window.location.hash = path; };
 
