@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useApi } from "../api.js";
 import { Card, PageHead } from "../ui.jsx";
-import { AGENTS, FLOWS, Flow, Key } from "../flow.jsx";
+import { AGENTS, FLOWS, Flow, TeamGraph } from "../flow.jsx";
 
 /** Which LLM runs where: shown here and on the Overview. */
 export function LlmCard() {
@@ -13,7 +13,6 @@ export function LlmCard() {
       <ul className="small" style={{ margin: 0, paddingLeft: 18 }}>
         {l.models.map((m) => <li key={m.model}><b>{m.model}</b>: {m.used_for}.</li>)}
         <li><b>Groq</b>: used for the single-dataset chatbot (the HDFS live assistant). The 6-system chatbot here runs on Ollama.</li>
-        <li>Correlation, prediction and forecasting: every number comes from code and models (statistical tests, the risk model). The LLM only picks what to test and words the result; the 10-line run uses no LLM.</li>
       </ul>
     </Card>
   );
@@ -43,9 +42,8 @@ export default function How() {
       <PageHead title="How the agents work">Agents decide, tools compute, code checks. The AI never makes a number.</PageHead>
       <Card title="1. Raw logs to serious alerts"><Flow steps={FLOWS.pipeline} />
         <p className="small muted" style={{ marginBottom: 0 }}>Runs once per system. Each alert keeps the raw lines that triggered it.</p></Card>
-      <Card title="2. The agent team (chatbot and alerts)"><Flow steps={FLOWS.team} />
-        <p className="small muted" style={{ marginBottom: 0 }}>The four specialists run in parallel. Each chat remembers its alert, so follow-up questions work.</p>
-        <div className="mt"><Key /></div></Card>
+      <Card title="2. The agent team (chatbot and alerts)"><TeamGraph />
+        <p className="small muted" style={{ marginBottom: 0 }}>Only the supervisor and the writer use the LLM; the four specialist agents follow rules and run code tools, so every number is computed. If the LLM is off or the gate rejects the draft, you still get an answer written by code.</p></Card>
       <EachAgent />
       <LlmCard />
     </div>

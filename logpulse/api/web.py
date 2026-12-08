@@ -139,7 +139,8 @@ async def run_lines(request: Request):
     if not lines:
         return _err("paste at least one log line")
     try:
-        return _json(await run_in_threadpool(run10.run, lines, b.get("system")))
+        return _json(await run_in_threadpool(run10.run, lines, b.get("system"),
+                                             "log_analysis" if b.get("upto") == "log_analysis" else None))
     except Exception as e:
         return _err(f"{type(e).__name__}: {str(e)[:200]}", 500)
 

@@ -7,10 +7,12 @@ import How from "./pages/How.jsx";
 import Milestone3 from "./pages/Milestone3.jsx";
 import Overview from "./pages/Overview.jsx";
 import TryLines from "./pages/TryLines.jsx";
+import Parser from "./pages/Parser.jsx";
 
 const NAV = [
   ["systems", "Systems at risk", "/systems"],
   ["alerts", "Serious alerts", "/alerts"],
+  ["parser", "Raw line → alert", "/parser"],
   ["how", "How the agents work", "/how"],
 ];
 const M3 = [["correlation", "1 · Correlation"], ["prediction", "2 · Prediction"], ["forecasting", "3 · Forecasting"]];
@@ -23,7 +25,7 @@ export default function App() {
     window.addEventListener("hashchange", on);
     return () => window.removeEventListener("hashchange", on);
   }, []);
-  const Page = { overview: Overview, try: TryLines, chat: Chat, systems: Systems, alerts: Alerts, how: How, m3: Milestone3 }[route.page];
+  const Page = { overview: Overview, try: TryLines, chat: Chat, systems: Systems, alerts: Alerts, how: How, parser: Parser, m3: Milestone3 }[route.page];
   return (
     <div className="app">
       <aside className="sidebar">

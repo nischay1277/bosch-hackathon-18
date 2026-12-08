@@ -1,11 +1,18 @@
 // Flowcharts for the presentation: what goes in, each step (who does it: code, model, agent, person), what comes out.
-const WHO = { code: ["code", "var(--sand)"], model: ["model", "#efe2bf"], agent: ["agent", "#f1d8c4"], person: ["person", "#e6e6c4"], data: ["data", "var(--card)"] };
+// [label, fill, bar colour]: each kind has its own hue; the word on the box says the same, so colour is never the only cue.
+const WHO = {
+  data: ["data", "#fbf6ea", "#9c8a66"],
+  code: ["code", "#dde7ef", "#3b6e8f"],
+  model: ["model", "#e3ebd0", "#5f6d1f"],
+  agent: ["agent", "#f6d9c2", "#a8481f"],
+  person: ["person", "#e9dff0", "#6e4f8c"],
+};
 
 function Box({ s }) {
-  const [tag, bg] = WHO[s.who] || WHO.code;
+  const [tag, bg, bar] = WHO[s.who] || WHO.code;
   return (
-    <div style={{ background: bg, border: "1px solid var(--rule)", borderRadius: 6, padding: "6px 8px", minWidth: 0, flex: "1 1 0" }}>
-      <div className="small muted" style={{ fontFamily: "var(--mono)", fontSize: 10, textTransform: "uppercase" }}>{tag}</div>
+    <div style={{ background: bg, border: `1px solid ${bar}`, borderTop: `5px solid ${bar}`, borderRadius: 6, padding: "6px 8px", minWidth: 0, flex: "1 1 0" }}>
+      <div className="small" style={{ fontFamily: "var(--mono)", fontSize: 10, textTransform: "uppercase", fontWeight: 700, color: "var(--ink)" }}>{tag}</div>
       <b style={{ fontSize: 13 }}>{s.title}</b>
       {s.text && <div className="small" style={{ marginTop: 2 }}>{s.text}</div>}
     </div>
@@ -14,8 +21,10 @@ function Box({ s }) {
 const Arrow = () => <div aria-hidden style={{ alignSelf: "center", color: "var(--ink-2)", fontSize: 18, padding: "0 2px" }}>→</div>;
 
 /** steps: a list; an item that is a list is drawn as parallel boxes stacked in one column. */
-export function Flow({ steps }) {
+export function Flow({ steps, legend = true }) {
+  const used = [...new Set(steps.flat().map((x) => x.who || "code"))];
   return (
+    <div>
     <div style={{ display: "flex", alignItems: "stretch", gap: 4, overflowX: "auto", paddingBottom: 4 }}>
       {steps.map((s, i) => (
         <div key={i} style={{ display: "contents" }}>
@@ -26,12 +35,19 @@ export function Flow({ steps }) {
         </div>
       ))}
     </div>
+    {legend && <div style={{ marginTop: 6 }}><Key only={used} /></div>}
+    </div>
   );
 }
 
-export const Key = () => (
-  <div className="row small" style={{ gap: 10, flexWrap: "wrap" }}>
-    {Object.entries(WHO).map(([k, [tag, bg]]) => <span key={k} className="row" style={{ gap: 4 }}><span style={{ width: 14, height: 10, background: bg, border: "1px solid var(--rule)", display: "inline-block" }} />{tag}</span>)}
+const MEANS = { data: "input or output", code: "plain code, same answer every time", model: "trained ML model or detectors",
+  agent: "an agent: own role and tools (LLM or rules)", person: "a human" };
+export const Key = ({ only }) => (
+  <div className="row small" style={{ gap: 12, flexWrap: "wrap" }}>
+    {Object.entries(WHO).filter(([k]) => !only || only.includes(k)).map(([k, [tag, bg, bar]]) => (
+      <span key={k} className="row" style={{ gap: 4 }}>
+        <span style={{ width: 16, height: 12, background: bg, border: `1px solid ${bar}`, borderTop: `4px solid ${bar}`, display: "inline-block" }} />
+        <b>{tag}</b> <span className="muted">{MEANS[k]}</span></span>))}
   </div>
 );
 
@@ -62,7 +78,7 @@ export const FLOWS = {
       { who: "agent", title: "Prediction" },
       { who: "agent", title: "Recommendation" },
     ],
-    { who: "model", title: "Writer", text: "3 sentences" },
+    { who: "agent", title: "Writer", text: "LLM, 3 sentences" },
     { who: "code", title: "Code gate", text: "checks every number" },
     { who: "person", title: "You", text: "approve or reject" },
   ],
@@ -164,3 +180,72 @@ export const AGENTS = [
       { who: "person", title: "Approve / reject", text: "nothing executes" },
     ] },
 ];
+
+/** The team chat as a graph (agents/team.py): parallel specialists, the review loop, and the fallbacks (dashed). */
+export function TeamGraph() {
+  const W = 130, H = 56;
+  const N = {
+    q: { x: 10, y: 120, who: "data", title: "Question or alert" },
+    mem: { x: 170, y: 14, who: "data", title: "Chat memory", text: "which system, which alert" },
+    sup: { x: 170, y: 120, who: "agent", title: "Supervisor", text: "LLM picks specialists" },
+    kw: { x: 170, y: 236, who: "code", title: "Keyword rules", text: "picks them without an LLM" },
+    s1: { x: 345, y: 16, who: "agent", tag: "agent · rules", title: "Log analysis", text: "what happened" },
+    s2: { x: 345, y: 84, who: "agent", tag: "agent · rules", title: "Correlation", text: "what is connected" },
+    s3: { x: 345, y: 152, who: "agent", tag: "agent · rules", title: "Prediction", text: "what is next" },
+    s4: { x: 345, y: 220, who: "agent", tag: "agent · rules", title: "Recommendation", text: "what to do" },
+    rev: { x: 540, y: 120, who: "code", title: "Review", text: "is every part answered?" },
+    wr: { x: 710, y: 120, who: "agent", title: "Writer", text: "LLM, max 3 sentences" },
+    gate: { x: 880, y: 120, who: "code", title: "Code gate", text: "numbers, labels, no \"caused\"" },
+    safe: { x: 795, y: 236, who: "code", title: "Code-written answer", text: "built from the findings" },
+    you: { x: 1050, y: 120, who: "person", title: "You", text: "approve or reject actions" },
+  };
+  const L = (n) => [N[n].x, N[n].y + H / 2], R = (n) => [N[n].x + W, N[n].y + H / 2];
+  const T = (n) => [N[n].x + W / 2, N[n].y], B = (n) => [N[n].x + W / 2, N[n].y + H];
+  const line = (a, b) => `M${a[0]},${a[1]} C${(a[0] + b[0]) / 2},${a[1]} ${(a[0] + b[0]) / 2},${b[1]} ${b[0]},${b[1]}`;
+  const vline = (a, b) => `M${a[0]},${a[1]} C${a[0]},${(a[1] + b[1]) / 2} ${b[0]},${(a[1] + b[1]) / 2} ${b[0]},${b[1]}`;
+  const E = [
+    [line(R("q"), L("sup"))], [vline(B("mem"), T("sup")), "dash", "remembers", 240, 104],
+    [vline(B("sup"), T("kw")), "dash", "no LLM", 240, 216],
+    ...["s1", "s2", "s3", "s4"].map((s) => [line(R("sup"), L(s))]),
+    [line(R("kw"), L("s4")), "dash"],
+    ...["s1", "s2", "s3", "s4"].map((s) => [line(R(s), L("rev"))]),
+    [`M${T("rev")[0]},${T("rev")[1]} C${T("rev")[0]},6 ${R("s1")[0] + 60},6 ${R("s1")[0] + 4},${N.s1.y + 12}`, "dash", "a part not answered → 1 more specialist (once)", 612, 12],
+    [line(R("rev"), L("wr"))], [line(R("wr"), L("gate"))], [line(R("gate"), L("you")), null, "passes", 1030, 140],
+    [vline(B("wr"), [N.safe.x + 30, N.safe.y]), "dash", "no LLM", 752, 216],
+    [vline(B("gate"), [N.safe.x + W - 10, N.safe.y]), "dash", "check fails", 946, 216],
+    [line([N.safe.x + W + 40, N.safe.y + H / 2], B("you")), "dash"],
+  ];
+  return (
+    <div>
+      <svg viewBox="0 0 1190 300" style={{ width: "100%", height: "auto", display: "block" }} role="img"
+        aria-label="Question goes to the supervisor, which sends it to up to four specialists in parallel; a review can add one more; the writer drafts; the code gate checks; fallbacks use keyword rules and a code-written answer.">
+        <defs><marker id="tg-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6f5f48" /></marker></defs>
+        <rect x="330" y="6" width="160" height="282" rx="8" fill="none" stroke="#cdbd9a" strokeDasharray="2 3" />
+        <text x="410" y="298" textAnchor="middle" fontSize="11" fill="#6f5f48">run in parallel</text>
+        {E.map(([d, kind, label, lx, ly], i) => (
+          <g key={i}>
+            <path d={d} fill="none" stroke="#6f5f48" strokeWidth="1.6" strokeDasharray={kind === "dash" ? "5 4" : null} markerEnd="url(#tg-arrow)" />
+            {label && <text x={lx} y={ly} textAnchor="middle" fontSize="11" fill="#2a1f14" style={{ paintOrder: "stroke", stroke: "#fbf6ea", strokeWidth: 4 }}>{label}</text>}
+          </g>
+        ))}
+        {Object.entries(N).map(([k, n]) => {
+          const [tag, bg, bar] = WHO[n.who];
+          return (
+            <g key={k}>
+              <rect x={n.x} y={n.y} width={W} height={H} rx="6" fill={bg} stroke={bar} />
+              <rect x={n.x} y={n.y} width={W} height="5" rx="2" fill={bar} />
+              <text x={n.x + 8} y={n.y + 17} fontSize="9" fontWeight="700" fontFamily="var(--mono)" fill="#2a1f14">{(n.tag || tag).toUpperCase()}</text>
+              <text x={n.x + 8} y={n.y + 32} fontSize="12.5" fontWeight="700" fill="#2a1f14">{n.title}</text>
+              {n.text && <text x={n.x + 8} y={n.y + 47} fontSize="10.5" fill="#2a1f14">{n.text}</text>}
+            </g>
+          );
+        })}
+      </svg>
+      <div className="row small" style={{ gap: 12, flexWrap: "wrap", marginTop: 6 }}>
+        <Key only={["data", "code", "agent", "person"]} />
+        <span className="row" style={{ gap: 4 }}><svg width="28" height="8"><path d="M0,4 H28" stroke="#6f5f48" strokeWidth="1.6" /></svg>normal path</span>
+        <span className="row" style={{ gap: 4 }}><svg width="28" height="8"><path d="M0,4 H28" stroke="#6f5f48" strokeWidth="1.6" strokeDasharray="5 4" /></svg>fallback or loop</span>
+      </div>
+    </div>
+  );
+}

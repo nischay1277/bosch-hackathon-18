@@ -73,7 +73,8 @@ def sample(ds: str, kind: str = "alert", n: int = 10, seed: int | None = None) -
     return [got[k] for k in sorted(got)]
 
 
-def run(lines: list[str], system: str | None = None) -> dict:
+def run(lines: list[str], system: str | None = None, upto: str | None = None) -> dict:
+    """upto="log_analysis" stops after the first two agents (the Parser page)."""
     t0 = time.perf_counter()
     lines = [l.rstrip() for l in lines if l.strip()][:20]
     det = detect_system(lines)
@@ -99,8 +100,10 @@ def run(lines: list[str], system: str | None = None) -> dict:
             ts = str(t)
         except Exception:
             ts = None
+        tt = _templates(ds)
         rows.append({"n": i, "fits": True, "ts": ts, "component": f.get("component"), "level": f.get("level"),
-                     "tid": tid, "event": _name(ds, tid), "text": l})
+                     "tid": tid, "event": _name(ds, tid), "text": l, "message": msg, "masked": parser.mask(msg),
+                     "template": str(tt.at[tid, "text"]) if tid is not None and tid in tt.index else None})
     ok = [r for r in rows if r["fits"]]
     times = sorted(r["ts"] for r in ok if r["ts"])
     last = times[-1] if times else None
@@ -121,12 +124,14 @@ def run(lines: list[str], system: str | None = None) -> dict:
     errors = sum(1 for r in ok if str(r.get("level") or "").upper() in ("ERROR", "FATAL", "SEVERE", "FAILURE", "CRITICAL"))
     inside = None
     if times:
-        an = pd.read_parquet(config.processed_dir(ds) / "anomalies.parquet", columns=["anomaly_id", "start", "end", "severity", "reason"])
+        an = pd.read_parquet(config.processed_dir(ds) / "anomalies.parquet",
+                             columns=["anomaly_id", "start", "end", "severity", "reason", "detectors"])
         a, b = pd.Timestamp(times[0]), pd.Timestamp(times[-1])
         hit = an[(an["start"] <= b) & (an["end"] >= a)].sort_values("severity")
         if len(hit):
             h = hit.iloc[0]
-            inside = {"anomaly_id": h.anomaly_id, "severity": h.severity, "start": str(h.start)[:16]}
+            inside = {"anomaly_id": h.anomaly_id, "severity": h.severity, "start": str(h.start)[:16],
+                      "detectors": [str(d) for d in h.detectors], "reason": str(h.reason)}
     unusual = [k for k in kinds if k["new"] or k["rare"]]
     verdict = "anomaly" if (inside and inside["severity"] == "High") or any(k["new"] for k in kinds) else \
               "worth a look" if unusual or errors or inside else "normal"
@@ -134,6 +139,13 @@ def run(lines: list[str], system: str | None = None) -> dict:
                                     "says": (f"{len(unusual)} rare or new event types, {errors} error-level lines. "
                                              + (f"These lines fall inside {inside['severity']} alert {inside['anomaly_id']}."
                                                 if inside else "No alert was raised at this time."))}
+
+    if upto == "log_analysis":
+        prof = json.loads((config.processed_dir(ds) / "profile.json").read_text())
+        out["grouping"] = {"unit_type": prof.get("unit_type"), "window": prof.get("window"),
+                           "templates_learned": prof.get("templates_learned")}
+        out["seconds"] = round(time.perf_counter() - t0, 1)
+        return out
 
     # 3. correlation: lagged test between the event types, in order of first appearance
     order = [k for k in kinds if k["tid"] is not None and k["tid"] < NEW_OFFSET][:5]

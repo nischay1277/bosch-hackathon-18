@@ -23,12 +23,12 @@ Needs Node 18+. Ollama is optional: with `LLM_MODEL` unset every answer is worde
 | 0 · Try 10 log lines | paste lines or pick 10 real ones (from a serious alert, or random); runs parser, log analysis, correlation, prediction, forecasting, recommendation and shows each agent's output | `GET /api/sample/{system}?kind=alert\|random`, `POST /api/run10` |
 | 1 · Correlation / 2 · Prediction / 3 · Forecasting | one page each: flowchart, two-line explanation, the result on a real alert, one plot | `GET /api/m3/{system}/{alert}`, `GET /api/examples` |
 | 4 · Ask the chatbot | team chat; streams the supervisor's choice, each specialist's card, then the checked answer; Approve / Reject | `POST /api/chats/{id}/stream` |
+| Raw line → alert | one line step by step (header split, masking, Drain3 event type) and the log analysis verdict with the detectors that fired | `POST /api/run10` with `upto: "log_analysis"` |
 | Systems at risk, Serious alerts, How the agents work | whole-log view per system, alert list, architecture flowcharts | `GET /api/systems/{system}`, `GET /api/alerts/{system}` |
 
 ## AI models
 Ollama on the laptop: `qwen2.5:7b` (chatbot supervisor + writer, incident agents) and `llama3.2` (parser agent, orchestrator,
 log analysis agent, naming). Groq: used for the single-dataset chatbot (the HDFS live assistant), not in this build.
-Correlation, prediction and forecasting numbers come from code and models; the LLM only picks what to test and words the result. The 10-line run uses no LLM.
 
 ## Plots
 Hand-built SVG (`src/plots.jsx`), no chart package. Correlation: A and B per minute around the alert. Prediction: risk score
