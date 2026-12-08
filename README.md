@@ -97,6 +97,22 @@ exception is optional: the live assistant can be switched to a hosted model (bel
 
 Parser accuracy against the official HDFS templates (first 500,000 lines): grouping 0.7847, parsing 0.785.
 
+### Data dashboard findings (Milestone 1: OpenStack and HDFS)
+
+| | OpenStack | HDFS |
+|---|---|---|
+| Log lines | 207,820 | 11,175,629 |
+| Tracked | 2,069 VMs | 575,061 blocks on 203 servers |
+| Real failures | 4 VMs | 16,838 blocks (2.9%) |
+| Best rule | a boot step is too slow | risky event, or missing copies |
+| Failures caught by the rule | 4 of 4 | 6,668 of 6,668 (test half) |
+| Alarms that were real | 4 of 5 (80%) | 80.2% |
+
+- **OpenStack:** the failure run has 0 error lines; the failed VMs took 22.4 to 44.5 s to start (normal 13.1 s). After a
+  login failure the cloud went quiet for 5.6 hours.
+- **HDFS:** one harmless message is 98% of warnings; the biggest spike (644,359 lines in 10 minutes) was mostly routine
+  deletes; 4 of 203 servers stand out (10 to 22% of their writes belong to failed blocks, average 2.7%).
+
 ### Anomaly detection, labelled systems (chronological 60/20/20, test split)
 
 | System | Model | Precision | Recall | F1 | MCC | PR-AUC |
@@ -125,7 +141,50 @@ Parser accuracy against the official HDFS templates (first 500,000 lines): group
 | CatBoost, whole block | 0.999 | 0.958 | 0.978 | 2 |
 | IsolationForest | 0.747 | 0.623 | 0.679 | 355 |
 
-### Prediction, root cause and agents
+### HDFS chatbot (live assistant)
+
+Measured in the one-dataset build ([pavithra2870/LogPulse](https://github.com/pavithra2870/LogPulse)) with Groq wording;
+the supervisor's hand-off was changed after most of the agent tests. HDFS failure labels come from rules on the same logs.
+
+**Live detector** (3.5 hours, 2,163,436 lines): 96.9% of flagged blocks really failed (3,316 of 3,423); 97.4% of new
+failures were flagged (1,635 of 1,679); 11 incidents raised.
+
+| Problem (counted per block) | In an anomaly | Failed | At its normal level | Failed |
+|---|---|---|---|---|
+| Delete failed, data not found | 1,920 | 100% | 0 | - |
+| New data likely to fail | 372 | 98.4% | 1,080 | 94.3% |
+| Backup copies missing | 0 | - | 1,073 | 96.4% |
+| Errors while saving data | 0 | - | 572 | 100% |
+| Empty data received | 41 | 100% | 111 | 100% |
+| Extra copies nobody expected | 16 | 100% | 163 | 100% |
+| Copying to another server failed | 0 | - | 11 | 100% |
+| **Total** | **2,349** | **99.7%** | **3,010** | **96.6%** |
+
+| Agent | Test | Result |
+|---|---|---|
+| Log analysis | precision / recall | 96.9% / 97.4% |
+| Correlation | delete bursts linked to the right cleanup, in order | 4 of 4 |
+| Correlation | false links on random healthy blocks | 0 of 20 |
+| Prediction | early model precision / recall | 95.3% / 82.4% |
+| Prediction | cleanup warnings that came true | 4 of 4 |
+| Prediction | 5-minute forecasts inside their range | 60% (aimed 60%) |
+| Prediction | forecast error vs guessing "no change" | 8.9 vs 9.2 |
+| Recommendation | expected action given (rules and test written by us) | 11 of 11 |
+| Recommendation | said "no action" when all was normal | 7 of 7 |
+
+| Agents working together | Result |
+|---|---|
+| Automatic investigations completed | 11 of 11, typically 7 s |
+| Answers backed by evidence | 23 of 23 |
+| Facts correct | 6 of 6 |
+| Trick questions handled | 6 of 6 |
+| No looking into the future | 4 of 4 |
+| Follow-up questions remembered | 3 of 3 |
+| Second AI agreed with the meaning | 27 of 28 |
+| Works with AI switched off | 11 of 11 |
+| Right agent picked | 27 of 27 written questions; 16 and 17 of 20 fresh casual ones |
+
+### Prediction, root cause and agents (six-system pipeline)
 
 | What | Result |
 |---|---|
