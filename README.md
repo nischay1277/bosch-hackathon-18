@@ -6,8 +6,15 @@ LogPulse reads raw logs from six systems (HDFS, BGL, OpenSSH, Proxifier, HealthA
 and hands each incident to a team of agents. The agents **correlate** events, **predict** what comes next, and
 **recommend** actions. A human approves every action, and every claim links back to log lines and evidence IDs.
 
-**Principle:** agents decide, tools compute, code gates (every number, alert/evidence/action id, IP, date and time in agent text must appear in the tool facts; no "caused"; a number keeps its words; `agents/validator.py`), a human approves. An agent is used only where the next step
-depends on what was just found, and it must prove its value with a number.
+**Principle: agents decide, tools compute, code gates, a human approves.** The code gate (`agents/validator.py`)
+checks that every number, alert / evidence / action id, IP, date and time in agent text appears in the tool facts, that
+no "caused" wording slips in, and that each number keeps its words. An agent is used only where the next step depends
+on what was just found, and it must prove its value with a number.
+
+**Contents:** [Screenshots](#screenshots) · [Milestones 1 to 4](#milestones-1-to-4) · [Pipeline](#pipeline) ·
+[Agents](#agents) · [Measured results](#measured-results) · [Live assistant and trends](#live-assistant-and-trends) ·
+[Setup](#setup) · [Run](#run) · [Testing](#testing) · [Repository layout](#repository-layout) · [Data](#data) ·
+[Responsible AI and known limits](#responsible-ai-and-known-limits) · [Documentation](#documentation) · [Credits](#credits)
 
 ## Screenshots
 
@@ -22,6 +29,20 @@ depends on what was just found, and it must prove its value with a number.
 
 **Milestone 1 data exploration (HDFS)**
 ![HDFS dashboard](docs/screenshots/hdfs-dashboard.png)
+
+## Milestones 1 to 4
+
+What we built for each milestone, where the code is, and where to see it.
+
+| Milestone | What we built | Main code | See it |
+|---|---|---|---|
+| **1 · Setup & exploration** | 6 adapters (header split); Drain3 event types learned on the train period, then frozen; `profile.json` per system; sessions / windows + baselines; Parser agent; OpenStack + HDFS data-exploration dashboards; trends over time | `logpulse/ingest/`, `logpulse/detect/features.py`, `logpulse/agents/parser_agent.py`, `logpulse/api/m1.py`, `web/src/m1/`, `logpulse/detect/trends.py` | Website → Milestone 1 pages, Dashboard → Trends; terminal → `cli lines` |
+| **2 · Anomaly detection + Log Analysis agent** | D1 new event type, D2 count-mix distance, D3 robust spike, D5 IsolationForest, LightGBM on HDFS/BGL; severity vote; evidence (raw line ranges); SHAP + counterfactual; Log Analysis agent → Critic → code gate | `logpulse/detect/`, `logpulse/xai/explain.py`, `logpulse/agents/log_analysis.py`, `logpulse/agents/validator.py` | Website → Live run (Milestone 2 section), Serious alerts, Raw line → alert |
+| **3 · Correlation + prediction** | incident timeline; lagged-link tool (Granger + lift); Correlation agent with a Critic; prediction tool + agent; forecasts checked against the real log; evidence graph with root-cause ranking | `logpulse/xai/timeline.py`, `logpulse/xai/causal.py`, `logpulse/xai/rootcause.py`, `logpulse/detect/predict.py`, `logpulse/agents/incident.py` | Website → Milestone 3 (Correlation, Prediction, Forecasting, Evidence graph) |
+| **4 · Advisor** | 12 runbooks; BM25 search that abstains when evidence is weak; Advisor agent; approvals via LangGraph `interrupt`; team chat (supervisor + 4 specialists + code review + memory); MCP server; live HDFS assistant (replay, incidents, supervisor + 4 agents) | `knowledge/runbooks/`, `logpulse/agents/runbooks.py`, `logpulse/agents/team.py`, `logpulse/mcp/`, `logpulse/livebot/` | Website → Milestone 4 · Advisor (1 chatbot, 2 live assistant + detailed workflow), Systems at risk |
+
+The **Live run** page (and `python -m logpulse.cli lines` in a terminal) pushes 10 real log lines through all four
+milestones in one go, stage by stage.
 
 ## Pipeline
 
@@ -42,6 +63,13 @@ flowchart LR
     K --> L[Human approves<br/>or rejects]
     D --> M[Trends<br/>code only]
 ```
+
+- **One bundle per system** (`artifacts/<system>/`): frozen parser state, thresholds, trained detectors and risk model.
+  Every tool takes `dataset=` and loads only that bundle.
+- **Single writer:** only the pipeline writes Parquet; agents, API and UI open DuckDB read-only.
+- **Deterministic:** fixed Drain3 config, `random_state=42`, thresholds chosen on validation then frozen,
+  `anomaly_id = hash(dataset, unit, start, end, detectors)`; a rerun diffs to zero (measured below).
+- **No peeking:** agents see nothing after an alert ends; correlation history stops at the alert end.
 
 **Live assistant** (one dataset, HDFS):
 
@@ -82,7 +110,10 @@ triggers investigations, groups duplicates, and fills an approval inbox. Every a
 works with no LLM. Models run locally on Ollama: llama3.2 for fast steps, qwen2.5:7b for multi-step agents. The one
 exception is optional: the live assistant can be switched to a hosted model (below).
 
-## Measured results (details and method: [docs/PROJECT-CONTEXT.md](docs/PROJECT-CONTEXT.md) §9)
+## Measured results
+
+Details and method: [docs/PROJECT-CONTEXT.md](docs/PROJECT-CONTEXT.md) §9. Thresholds are chosen on validation and
+frozen; the test split is never used for tuning.
 
 ### Parsing
 
@@ -220,6 +251,10 @@ clear 4.96. OpenStack has only 4 real failures.
 | Why an alert fired (SHAP + counterfactual) | any alert flagged by LightGBM or IsolationForest, in the website's Evidence graph page; BGL demo alert: top feature "PrepareForService shutting down" share +2.05; set it to the training median → score 0.00041 vs threshold 0.00775, back to normal (`logpulse/xai/explain.py`) |
 | Rerun check (determinism) | detection run twice on all 6 systems: 0 rows differ, identical hashes (BGL 116 s, HDFS 130 s; `logpulse/eval/rerun_diff.py`) |
 
+**What did not work** is reported too: per-midplane prediction, precursor events and HDFS early warning inside the
+six-system predictor (`logpulse/eval/predict_framings/`), LLM-written parser layouts, and agent severity downgrades
+(now human-only).
+
 ## Live assistant and trends
 
 **Live assistant** (website: Milestone 4 → 2). Replays the HDFS log, labels problems normal or anomaly, opens incidents
@@ -243,67 +278,162 @@ marked rising, steady or falling, with an "as of" slider that hides everything l
 
 ## Setup
 
-Python 3.12 and Node 20.
+Python 3.12 and Node 20. Optional: [Ollama](https://ollama.com) with `llama3.2` and `qwen2.5:7b`, and Docker (we run
+Docker Engine in WSL). The processed data and trained bundles are committed (about 310 MB), so the website, terminal
+and tests run without the raw logs.
 
 ```powershell
 python -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.lock
 cd web; npm install; cd ..
 ```
-Copy `.env.example` to `.env` (optional: with no `.env`, the six-system agents use their rules path).
+Copy `.env.example` to `.env` (optional: with no `.env`, the six-system agents use their rules path). The six-system
+agents read `LLM_MODEL` (fast steps, e.g. `ollama:llama3.2`) and `LLM_MODEL_REASONING` (e.g. `ollama:qwen2.5:7b`);
+empty means the rules path, with the same facts worded by code.
 
 ## Run
 
-```powershell
-.venv\Scripts\streamlit run logpulse/ui/app.py --server.address 127.0.0.1
-```
-Run it from the repo root so `.streamlit/config.toml` (theme, font) loads. It opens in a **simple view** for non-technical readers: Overview (one-line headline, a card per system, recent agent activity) → Investigate an alert (the agents' result as a plain story: what happened, how it unfolded, what to expect, what we recommend, approve/reject) → Autopilot (on call) → Ask LogPulse → How it works. The **Technical detail** switch (top right) adds model names, tests, evidence ids, graphs and the Anomalies, Systems, Try 10 logs and Agent trace tabs. The look follows the team's OpenPath "Pulli" design system (flat fills, status as words: red High, amber Medium, green Low; Geist font, OFL licence in `logpulse/ui/static/`). Evaluations:
-```powershell
-.venv\Scripts\python -m logpulse.eval.incident_eval --n 6
-```
-```powershell
-.venv\Scripts\python -m logpulse.eval.team_eval
-```
-```powershell
-.venv\Scripts\python -m pip install pytest
-.venv\Scripts\python -m pytest -q tests
-```
-Some tests read the raw log archives and fail without them.
-Config: `.env` (`LLM_MODEL`, `LLM_MODEL_REASONING`; empty = rules path). Architecture: [docs/ARCHITECTURE-V3.md](docs/ARCHITECTURE-V3.md).
-Demo script: [docs/DEMO-BRIEF-M3.md](docs/DEMO-BRIEF-M3.md).
+Run every command from the repo root.
 
-**Website (React, version B)**: the same backend behind a React UI. Start the API, then the site, and open http://localhost:5173:
+### Website (React, main UI)
+
+Start the API, then the site, and open http://localhost:5173:
 ```powershell
 .venv\Scripts\python -m logpulse.api.web
 ```
 ```powershell
 cd web; npm run dev
 ```
-Pages: Overview · Live run: Milestones 1 → 4 (example logs through every step, live) · Milestone 1 (OpenStack and HDFS data-exploration dashboards: overview, log format, explore, funnel, anomalies, lifecycle/DataNodes, data quality, log explorer, pipeline) · Milestone 3 (Try 10 log lines, Correlation, Prediction, Forecasting, Evidence graph) · Milestone 4 · Advisor (chatbot, detailed chatbot workflow) · Systems at risk · Trends ·
+Pages: Overview · Live run: Milestones 1 → 4 (example logs through every step, live) · Milestone 1 (OpenStack and HDFS data-exploration dashboards: overview, log format, explore, funnel, anomalies, lifecycle/DataNodes, data quality, log explorer, pipeline) · Milestone 3 (Try 10 log lines, Correlation, Prediction, Forecasting, Evidence graph) · Milestone 4 · Advisor (chatbot, live assistant and detailed chatbot workflow) · Systems at risk · Trends ·
 Serious alerts · Raw line → alert · How the agents work. Details: [web/README.md](web/README.md).
 
-**Docker** (one container: the API serves the built website and all read tools). Run from WSL, in the repo folder:
+### Terminal
+
+Run any log lines through Milestones 1-4 and print every step (cheat sheet: [docs/DEMO-TERMINAL.md](docs/DEMO-TERMINAL.md)):
+```powershell
+.venv\Scripts\python -m logpulse.cli lines --sample bgl
+```
+`--file docs\samples\hdfs.log --pick 10` picks random lines from a file; `--text "<line>"` takes typed lines; no option = paste.
+Lines that fit none of the six formats are refused, not guessed.
+
+### Docker
+
+One container: the API serves the built website and all read tools. Run from WSL, in the repo folder:
 ```bash
 docker compose up -d --build
 ```
 Open http://localhost:8010 (`LOGPULSE_PORT=8020 docker compose up -d` if the dev API already uses 8010). `data/` and `artifacts/` are
 mounted read-only, the raw archives at `/raw` (`LOGPULSE_RAW_HOST`, default `/mnt/d/data-bosch/BGSW`), and chats go to the
-`logpulse-runs` volume. The LLM is off (rules path) unless `OLLAMA_HOST` reaches an Ollama that listens on 0.0.0.0. Image: 1.6 GB
+`logpulse-runs` volume. The port binds to 127.0.0.1 only, the container runs as a non-root user, and `.env` is kept out
+of the image. The LLM is off (rules path) unless `OLLAMA_HOST` reaches an Ollama that listens on 0.0.0.0. Image: 1.6 GB
 (python:3.12-slim + requirements.lock; the site is built in a node:20 stage). Tested: health, site, alerts, 10-line run,
 evidence graph (4 nodes, root "Node Card Not Functional" on the BGL demo alert), chat answer on the rules path.
 
-**Terminal:** run any log lines through Milestones 1-4 and print every step (cheat sheet: [docs/DEMO-TERMINAL.md](docs/DEMO-TERMINAL.md)):
-```powershell
-.venv\Scripts\python -m logpulse.cli lines --sample bgl
-```
-`--file docs\samples\hdfs.log --pick 10` picks random lines from a file; `--text "<line>"` takes typed lines; no option = paste.
+### Streamlit dashboard (version A)
 
-MCP server (the same read tools for any MCP client; stdio, no extra package):
+```powershell
+.venv\Scripts\streamlit run logpulse/ui/app.py --server.address 127.0.0.1
+```
+Run it from the repo root so `.streamlit/config.toml` (theme, font) loads. It opens in a **simple view** for non-technical readers: Overview (one-line headline, a card per system, recent agent activity) → Investigate an alert (the agents' result as a plain story: what happened, how it unfolded, what to expect, what we recommend, approve/reject) → Autopilot (on call) → Ask LogPulse → How it works. The **Technical detail** switch (top right) adds model names, tests, evidence ids, graphs and the Anomalies, Systems, Try 10 logs and Agent trace tabs. The look follows the team's OpenPath "Pulli" design system (flat fills, status as words: red High, amber Medium, green Low; Geist font, OFL licence in `logpulse/ui/static/`).
+
+### MCP server
+
+The same read tools for any MCP client (stdio, no extra package):
 ```powershell
 .venv\Scripts\python -m logpulse.mcp.server
 ```
 Client config: `{"command": "<repo>/.venv/Scripts/python.exe", "args": ["<repo>/logpulse/mcp/server.py"]}`.
 Set `LOGPULSE_TOOLS=mcp` to make the Orchestrator agent call its tools through it.
 
+## Testing
+
+```powershell
+.venv\Scripts\python -m pip install pytest
+.venv\Scripts\python -m pytest -q tests
+```
+41 tests ([tests/README.md](tests/README.md)): the gate blocks invented numbers, ids, IPs and times; an agent cannot
+silence an alert; actions wait for a human; MCP tools cannot approve or execute; every website endpoint answers and the
+live run streams every stage in order; trend labels never read later periods. Some tests read the raw log archives
+and fail without them.
+
+Evaluations (results land in `artifacts/`):
+```powershell
+.venv\Scripts\python -m logpulse.eval.incident_eval --n 6
+```
+```powershell
+.venv\Scripts\python -m logpulse.eval.team_eval
+```
+`team_eval --no-llm` runs the rules path; `logpulse/eval/rerun_diff.py` is the determinism check.
+
+## Repository layout
+
+```
+logpulse/                 Python package (map of every module: logpulse/README.md)
+  common/                 contracts: config (paths, seeds), schema (tables), stable ids
+  ingest/                 archive streaming, 6 adapters, Drain3 parser, Parquet store, profile
+  detect/                 units + count table, detectors D1-D5 + LightGBM, severity vote, prediction, trends
+  xai/                    SHAP + counterfactual, timeline, lagged links (Granger + lift), root-cause ranking
+  agents/                 LangGraph agents, Critic, code gate, team chat, runbook search, LLM factory
+  livebot/                live HDFS assistant: replay, detector, incidents, supervisor + 4 agents, own runbooks
+  api/                    Starlette JSON + server-sent-events API for the website (Milestone 1, live assistant)
+  mcp/                    MCP server + client (stdio JSON-RPC)
+  ui/                     Streamlit dashboard (version A)
+  eval/                   evaluations: metrics, injected anomalies, parser accuracy, rerun diff, agent evals
+  cli.py                  python -m logpulse.cli <command>
+web/                      React + Vite website (main UI)                    -> web/README.md
+knowledge/runbooks/       12 runbooks the Advisor searches                  -> knowledge/runbooks/README.md
+data/processed/           pipeline outputs per system (Parquet + JSON)      -> data/README.md
+artifacts/                frozen bundles per system + evaluation results    -> artifacts/README.md
+tests/                    41 pytest tests                                   -> tests/README.md
+docs/                     architecture, demo briefs, walkthrough, screenshots, samples -> docs/README.md
+notebooks/                Milestone 1 facts notebook                        -> notebooks/README.md
+Dockerfile, docker-compose.yml   one-container build (website + API)
+requirements.txt / .lock  dependencies / exact pinned versions
+.env.example              placeholders for model settings (no keys in the repo)
+```
+
 ## Data
+
 Raw logs are not committed. The pipeline's outputs are: `data/processed/<system>/` (parsed events, event types, windows, counts, alerts, evidence; Parquet + JSON) and `artifacts/<system>/` (frozen Drain3 parser, thresholds, trained detectors and risk model), about 310 MB, so the app and the tests run without re-running the pipeline. Sources: [LogHub](https://github.com/logpai/loghub) and [AIT anomaly-detection-log-datasets](https://github.com/ait-aecid/anomaly-detection-log-datasets) (Landauer, Skopik & Wurzenberger, FSE 2024). Raw archives are streamed in place from `LOGPULSE_RAW` (default `D:\data-bosch\BGSW`).
+
+| System | What it is | Time span | Labels | Unit judged |
+|---|---|---|---|---|
+| HDFS | Hadoop file system | 1 day 15 h | real, per block (2.6% of lines) | block session |
+| BGL | Blue Gene/L supercomputer | 214 days | real, per line (7.4% of lines) | 30-min node window |
+| OpenSSH | SSH login server | 28 days | none → synthetic + rule pseudo-labels | 5-min window |
+| HealthApp | Android health app | 10 days | none → synthetic | 5-min window |
+| Proxifier | proxy client | 96 days | none → synthetic | 1-min window |
+| Windows | CBS servicing log (first 2,000,000 lines, streaming cap) | 27 days | none → synthetic | time window |
+
+Rebuild one system from the raw archives with `python -m logpulse.cli parse --dataset <system>`, then `units`,
+`profile`, `detect`, `evaluate` and `run` (`accuracy` is HDFS only).
+
+## Responsible AI and known limits
+
+- **Local by default:** the six-system agents use Ollama on the laptop. Only the live assistant can be switched to a
+  hosted model (`LIVEBOT_LLM=groq`); server addresses are masked first, other log facts are sent. Keys live in `.env`
+  (gitignored); `.env.example` holds placeholders only.
+- **The LLM never produces a number:** the code gate checks numbers, ids, IPs, dates, times and wording; the live
+  assistant checks numbers, times, servers and files against tool output (`logpulse/livebot/verify.py`).
+- **A human approves every action;** nothing executes. Agents cannot lower a severity.
+- **Wording:** links are "A precedes and predicts B", never "causes"; the root cause is a ranked candidate.
+- **Known limits:** small local models could not write parser layouts (built-in layouts are used); Windows synthetic
+  detection is 0.51 (bursty log, 2 M lines read); BGL F1 is 0.5469; the 10-line live run scores 10 lines as one unit,
+  shorter than a normal window; HDFS chatbot failure labels come from rules on the same logs.
+
+Full note: [docs/RESPONSIBLE-AI.md](docs/RESPONSIBLE-AI.md).
+
+## Documentation
+
+Index: [docs/README.md](docs/README.md). Start with [docs/PROJECT-CONTEXT.md](docs/PROJECT-CONTEXT.md) (source of
+truth: problem, datasets, rules, results), then [docs/ARCHITECTURE-V4.md](docs/ARCHITECTURE-V4.md) (current design)
+and [docs/WALKTHROUGH.md](docs/WALKTHROUGH.md) (real OpenSSH lines through every step). Demo script:
+[docs/DEMO-BRIEF-M3.md](docs/DEMO-BRIEF-M3.md).
+
+## Credits
+
+- Logs: LogHub and the AIT datasets (links under [Data](#data)). The AIT repo is GPL-3.0: ideas were re-implemented,
+  no code was copied.
+- The Milestone 1 dashboards and the live HDFS assistant come from the team's second repo and run on the same API.
+- Runbooks were written by the team from general operations practice; they are not Bosch procedures.
+- AI coding assistants were used to build this; see [docs/RESPONSIBLE-AI.md](docs/RESPONSIBLE-AI.md).
