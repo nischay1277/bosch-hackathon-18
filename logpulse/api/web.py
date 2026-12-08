@@ -384,6 +384,38 @@ def _m3(ds: str, aid: str) -> dict:
             "ten_lines": _ten_lines(ds, tl, chain[0] if chain else None, where)}
 
 
+def _graph(ds: str, aid: str, with_lines: bool) -> dict:
+    """Evidence graph of one alert: kept links as edges, event types as nodes, root-cause ranking (xai/rootcause.py)."""
+    from logpulse.xai.rootcause import rank
+    tl, out = team._timeline(ds, aid), team._links(ds, aid)
+    g = rank(out["chain"], tl["events"])
+    an = tl["anomaly"]
+    g.update(system=ds, name=NAME[ds][0], rejected=len(out["rejected_links"]),
+             alert={"anomaly_id": aid, "start": an["start"], "end": an["end"], "severity": an["severity"],
+                    "plain": plain_reason(an["reason"]), "evidence_ids": an.get("evidence_ids", [])})
+    if with_lines:                               # the first raw line of each event type in the alert window (one archive pass)
+        from logpulse.ingest.archive import LineReader
+        nos = {x["id"]: int(str(x["first_line"]).rsplit(":", 1)[-1]) for x in g["nodes"] if x.get("first_line")}
+        got = LineReader(config.DATASETS[ds]).fetch(set(nos.values()))
+        for x in g["nodes"]:
+            x["first_text"] = got.get(nos.get(x["id"]))
+    return g
+
+
+async def graph(request: Request):
+    ds, aid = request.path_params["ds"], request.path_params["aid"]
+    if ds not in ORDER:
+        return _err("unknown system", 404)
+    lines = request.query_params.get("lines") == "1"
+    key = ("graph", ds, aid, lines)
+    if key not in M3:
+        try:
+            M3[key] = await run_in_threadpool(_graph, ds, aid, lines)
+        except Exception as e:
+            return _err(f"{type(e).__name__}: {str(e)[:200]}", 500)
+    return _json(M3[key])
+
+
 async def m3(request: Request):
     ds, aid = request.path_params["ds"], request.path_params["aid"]
     if ds not in ORDER:
@@ -426,7 +458,7 @@ app = Starlette(routes=[
     Route("/api/chats", list_chats, methods=["GET"]), Route("/api/chats", new_chat, methods=["POST"]),
     Route("/api/chats/{cid}", get_chat), Route("/api/chats/{cid}/messages", message, methods=["POST"]),
     Route("/api/chats/{cid}/decisions", decide, methods=["POST"]),
-    Route("/api/chats/{cid}/stream", stream, methods=["POST"]), Route("/api/m3/{ds}/{aid}", m3),
+    Route("/api/chats/{cid}/stream", stream, methods=["POST"]), Route("/api/m3/{ds}/{aid}", m3), Route("/api/graph/{ds}/{aid}", graph),
 ])
 
 if __name__ == "__main__":

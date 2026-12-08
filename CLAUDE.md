@@ -132,7 +132,7 @@ Before starting: re-read PROJECT-CONTEXT §0, §9 and §10 (what actually works 
 - [ ] Docker compose only if everything else is done: `ui`, `pipeline` (+ agents), `mcp` containers; healthchecks + `restart: unless-stopped`; data and `runs/` mounted from D:
 - [ ] v4 step 1: SHAP + counterfactual in the incident view; gate also checks ids, IPs, times, "caused" wording and that each number keeps its label (the walkthrough found two wrong sentences that passed)
 - [ ] v4 step 2: HDFS early warning from the first 60 s of a block, used by `predict` (HDFS lead time)
-- [ ] v4 step 3: root-cause ranking in the event chain
+- [x] v4 step 3: root-cause ranking in the event chain (`xai/rootcause.py`, Evidence graph page)
 - [ ] v4 step 4: live agent progress in the UI (event bus)
 - [x] v4 step 5 (chat): team chat `agents/team.py` – supervisor, 4 specialists in parallel (`Send`), code review round, chat memory, "Ask about this alert", approvals in chat, label check in the writer. Not built: `search_logs`, the incident page still uses the v3 incident graph. Second UI (React `web/` + `logpulse/api/web.py`) with a Milestone 3 page; team picks A or B (ARCHITECTURE-V4 §10)
 - [ ] v4 step 6: eval categories: trick questions, no-future, memory follow-ups, LLM-off parity

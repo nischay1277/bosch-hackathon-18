@@ -74,3 +74,16 @@ def test_chat_log_lookup_pasted_line():
     assert m["focus"]["dataset"] == "openssh" and m["focus"]["anomaly_id"].startswith("A-")
     look = m["findings"][0]
     assert look["agent"] == "log_lookup" and "Failed Login Attempt" in look["lines"][0]
+
+
+def test_evidence_graph_root_cause_ranking():
+    """Root-cause ranking: links it starts x earliness; on the BGL demo alert the first node card failure ranks first."""
+    from logpulse.xai.rootcause import rank
+    links = [{"cause": "A", "effect": "B", "lift": 3, "lag_min": 1}, {"cause": "A", "effect": "C", "lift": 2, "lag_min": 2},
+             {"cause": "B", "effect": "C", "lift": 4, "lag_min": 1}]
+    events = [{"event_id": "A", "first_seen": "t0", "first_line": "f:10"}, {"event_id": "B", "first_seen": "t0", "first_line": "f:12"},
+              {"event_id": "C", "first_seen": "t1", "first_line": "f:5"}]
+    g = rank(links, events)
+    assert [n["id"] for n in g["nodes"]] == ["A", "B", "C"] and g["root"]["id"] == "A" and g["nodes"][2]["score"] == 0
+    r = TestClient(app).get("/api/graph/bgl/A-e1f5f7bb7550fcd3").json()
+    assert r["root"]["name"] == "Node Card Not Functional" and len(r["edges"]) == 4

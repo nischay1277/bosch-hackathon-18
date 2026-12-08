@@ -37,6 +37,8 @@ works with no LLM. Models run locally on Ollama: llama3.2 for fast steps, qwen2.
 | BGL risk, next 60 min | PR-AUC 0.21 vs base rate 0.137; 34 of 123 alert onsets warned, median lead 50 min |
 | Incident agents (qwen2.5:7b vs rules, OpenSSH) | links kept 18/24 vs 13/24; watch list came true 0.60 vs base 0.28 (rules 0.83 vs 0.59) |
 
+| Root cause with an evidence graph (stretch) | per alert: event types joined by kept links; ranked by links it starts × earliness; BGL demo alert → "Node Card Not Functional" (starts 2 of 4 links, appeared first). A candidate, not proof (`logpulse/xai/rootcause.py`) |
+
 What did not work is reported too: per-midplane prediction, precursor events and HDFS early warning
 (`logpulse/eval/predict_framings/`), and agent downgrades (now human-only).
 
@@ -62,7 +64,7 @@ Demo script: [docs/DEMO-BRIEF-M3.md](docs/DEMO-BRIEF-M3.md).
 ```powershell
 cd web; npm run dev
 ```
-Pages: Overview · Milestone 3 (Try 10 log lines, Correlation, Prediction, Forecasting, chatbot) · Systems at risk ·
+Pages: Overview · Milestone 3 (Try 10 log lines, Correlation, Prediction, Forecasting, Evidence graph, chatbot) · Systems at risk ·
 Serious alerts · Raw line → alert · How the agents work · Team HDFS build (Pavithra's Milestone 1 findings and chatbot
 workflow, credited, numbers from that build). Details: [web/README.md](web/README.md).
 

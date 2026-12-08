@@ -9,6 +9,7 @@ import Overview from "./pages/Overview.jsx";
 import TryLines from "./pages/TryLines.jsx";
 import Parser from "./pages/Parser.jsx";
 import TeamBuild from "./pages/TeamBuild.jsx";
+import EvidenceGraph from "./pages/EvidenceGraph.jsx";
 
 const NAV = [
   ["systems", "Systems at risk", "/systems"],
@@ -26,7 +27,7 @@ export default function App() {
     window.addEventListener("hashchange", on);
     return () => window.removeEventListener("hashchange", on);
   }, []);
-  const Page = { overview: Overview, try: TryLines, chat: Chat, systems: Systems, alerts: Alerts, how: How, parser: Parser, team: TeamBuild, m3: Milestone3 }[route.page];
+  const Page = { overview: Overview, try: TryLines, chat: Chat, systems: Systems, alerts: Alerts, how: How, parser: Parser, team: TeamBuild, graph: EvidenceGraph, m3: Milestone3 }[route.page];
   return (
     <div className="app">
       <aside className="sidebar">
@@ -42,7 +43,8 @@ export default function App() {
         {M3.map(([id, label]) => (
           <button key={id} className={`nav-item ${route.page === "m3" && route.arg === id ? "active" : ""}`} onClick={() => navigate(`/m3/${id}`)}>{label}</button>
         ))}
-        <button className={`nav-item ${route.page === "chat" ? "active" : ""}`} onClick={() => navigate("/chat")}>4 · Ask the chatbot</button>
+        <button className={`nav-item ${route.page === "graph" ? "active" : ""}`} onClick={() => navigate("/graph")}>4 · Evidence graph</button>
+        <button className={`nav-item ${route.page === "chat" ? "active" : ""}`} onClick={() => navigate("/chat")}>5 · Ask the chatbot</button>
         <div className="nav-label">Dashboard</div>
         {NAV.map(([id, label, path]) => (
           <button key={id} className={`nav-item ${route.page === id ? "active" : ""}`} onClick={() => navigate(path)}>{label}</button>
