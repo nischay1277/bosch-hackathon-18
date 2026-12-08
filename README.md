@@ -9,6 +9,60 @@ and hands each incident to a team of agents. The agents **correlate** events, **
 **Principle:** agents decide, tools compute, code gates (every number, alert/evidence/action id, IP, date and time in agent text must appear in the tool facts; no "caused"; a number keeps its words; `agents/validator.py`), a human approves. An agent is used only where the next step
 depends on what was just found, and it must prove its value with a number.
 
+## Screenshots
+
+**Live assistant** (HDFS logs replayed as if live; an incident opens by itself and the agent team investigates it)
+![Live assistant investigating an incident](docs/screenshots/live-assistant.png)
+
+| Overview | Systems at risk |
+|---|---|
+| ![Overview](docs/screenshots/overview.png) | ![Systems at risk](docs/screenshots/systems-at-risk.png) |
+| **Evidence graph and root-cause candidate** | **Trends** (BGL as of 2 Aug 2005) |
+| ![Evidence graph](docs/screenshots/evidence-graph.png) | ![Trends](docs/screenshots/trends.png) |
+
+**Milestone 1 data exploration (HDFS)**
+![HDFS dashboard](docs/screenshots/hdfs-dashboard.png)
+
+## Pipeline
+
+Six systems go through the same steps. Each keeps its own parser, thresholds and models; data is never pooled.
+
+```mermaid
+flowchart LR
+    A[Raw logs<br/>6 systems] --> B[Adapter<br/>time, source, level, message]
+    B --> C[Drain3<br/>event types]
+    C --> D[(events.parquet)]
+    D --> E[Sessions or<br/>time windows]
+    E --> F[Count table]
+    F --> G[Detectors<br/>+ LightGBM where labelled]
+    G --> H[Alerts + evidence<br/>SHAP, counterfactual]
+    H --> I[Agent team<br/>correlate, predict, recommend]
+    I --> J{Code gate}
+    J --> K[Findings]
+    K --> L[Human approves<br/>or rejects]
+    D --> M[Trends<br/>code only]
+```
+
+**Live assistant** (one dataset, HDFS):
+
+```mermaid
+flowchart LR
+    A[Log replay] --> B[Detector<br/>rules + CatBoost early model]
+    B --> C{Above the<br/>usual level?}
+    C -- no --> D[Listed as normal]
+    C -- yes --> E[Incident]
+    E --> F[Supervisor]
+    Q[Your question] --> F
+    F --> G[Log analysis]
+    F --> H[Correlation]
+    F --> I[Prediction]
+    F --> J[Recommendation]
+    G & H & I & J --> K[Checks<br/>numbers, times, servers, wording]
+    K --> L[You accept or reject]
+```
+
+![The live assistant's agent team and their tools](web/public/team/agent-team.svg)
+
 ## Agents
 
 | Agent | Decides | Guardrail |
@@ -25,7 +79,8 @@ depends on what was just found, and it must prove its value with a number.
 All of it runs in LangGraph with SQLite checkpoints. Actions wait at a LangGraph `interrupt` for human approval, and
 every decision goes to an append-only log. The **on-call replay** runs the whole loop on past logs by itself: it
 triggers investigations, groups duplicates, and fills an approval inbox. Every agent has a rules path, so the app
-works with no LLM. Models run locally on Ollama: llama3.2 for fast steps, qwen2.5:7b for multi-step agents.
+works with no LLM. Models run locally on Ollama: llama3.2 for fast steps, qwen2.5:7b for multi-step agents. The one
+exception is optional: the live assistant can be switched to a hosted model (below).
 
 ## Measured results (details and method: [docs/PROJECT-CONTEXT.md](docs/PROJECT-CONTEXT.md) §9)
 
@@ -44,6 +99,39 @@ works with no LLM. Models run locally on Ollama: llama3.2 for fast steps, qwen2.
 What did not work is reported too: per-midplane prediction, precursor events and HDFS early warning
 (`logpulse/eval/predict_framings/`), and agent downgrades (now human-only).
 
+## Live assistant and trends
+
+**Live assistant** (website: Milestone 4 → 2). Replays the HDFS log, labels problems normal or anomaly, opens incidents
+and lets a supervisor and four agents investigate; you can also ask it questions and accept or reject its actions. The
+code is in `logpulse/livebot/` (from the team's one-dataset build, [pavithra2870/LogPulse](https://github.com/pavithra2870/LogPulse)),
+served by the same API under `/api/livebot`. It needs two files that are too large for git:
+`data/external/HDFS_v1/HDFS.log` (the unzipped HDFS_v1 log) and `data/processed/hdfs/live.db`
+(build it with `python -m logpulse.livebot.prepare`). Pick the model in `.env`, then restart the API:
+
+| `LIVEBOT_LLM` | Model | Notes |
+|---|---|---|
+| `ollama` (default) | `LIVEBOT_OLLAMA_MODEL`, default `qwen2.5:7b` | local; on a 4 GB GPU an investigation took about 3 minutes with `qwen3.5:4b` |
+| `groq` | hosted | needs `GROQ_API_KEYS`; server IPs are masked, other log facts are sent to Groq |
+| `off` | none | every answer is worded by code |
+
+Its early-warning model (first 60 s of a block) scored precision 0.953 and recall 0.824 on 115,013 test blocks in the
+one-dataset build (`data/processed/hdfs/agent/models.json`; not re-run here, and no lead time was measured).
+
+**Trends** (website: Dashboard → Trends). Errors, warnings, timeouts and restarts over time for all six systems, each
+marked rising, steady or falling, with an "as of" slider that hides everything later. Code only, no model
+(`logpulse/detect/trends.py`). It describes what is building up; it is not a forecast.
+
+## Setup
+
+Python 3.12 and Node 20.
+
+```powershell
+python -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.lock
+cd web; npm install; cd ..
+```
+Copy `.env.example` to `.env` (optional: with no `.env`, the six-system agents use their rules path).
+
 ## Run
 
 ```powershell
@@ -57,8 +145,10 @@ Run it from the repo root so `.streamlit/config.toml` (theme, font) loads. It op
 .venv\Scripts\python -m logpulse.eval.team_eval
 ```
 ```powershell
+.venv\Scripts\python -m pip install pytest
 .venv\Scripts\python -m pytest -q tests
 ```
+Some tests read the raw log archives and fail without them.
 Config: `.env` (`LLM_MODEL`, `LLM_MODEL_REASONING`; empty = rules path). Architecture: [docs/ARCHITECTURE-V3.md](docs/ARCHITECTURE-V3.md).
 Demo script: [docs/DEMO-BRIEF-M3.md](docs/DEMO-BRIEF-M3.md).
 
@@ -69,7 +159,7 @@ Demo script: [docs/DEMO-BRIEF-M3.md](docs/DEMO-BRIEF-M3.md).
 ```powershell
 cd web; npm run dev
 ```
-Pages: Overview · Live run: Milestones 1 → 4 (example logs through every step, live) · Milestone 1 (OpenStack and HDFS data-exploration dashboards: overview, log format, explore, funnel, anomalies, lifecycle/DataNodes, data quality, log explorer, pipeline) · Milestone 3 (Try 10 log lines, Correlation, Prediction, Forecasting, Evidence graph) · Milestone 4 · Advisor (chatbot, detailed chatbot workflow) · Systems at risk ·
+Pages: Overview · Live run: Milestones 1 → 4 (example logs through every step, live) · Milestone 1 (OpenStack and HDFS data-exploration dashboards: overview, log format, explore, funnel, anomalies, lifecycle/DataNodes, data quality, log explorer, pipeline) · Milestone 3 (Try 10 log lines, Correlation, Prediction, Forecasting, Evidence graph) · Milestone 4 · Advisor (chatbot, detailed chatbot workflow) · Systems at risk · Trends ·
 Serious alerts · Raw line → alert · How the agents work. Details: [web/README.md](web/README.md).
 
 **Docker** (one container: the API serves the built website and all read tools). Run from WSL, in the repo folder:
