@@ -84,17 +84,58 @@ exception is optional: the live assistant can be switched to a hosted model (bel
 
 ## Measured results (details and method: [docs/PROJECT-CONTEXT.md](docs/PROJECT-CONTEXT.md) §9)
 
+### Parsing
+
+| System | Lines | Header split | Event types (learned + new later) | Parse time |
+|---|---|---|---|---|
+| HDFS | 11,175,629 | 100% | 43 + 3 | 161.1 s |
+| BGL | 4,747,963 | 99.274% | 354 + 806 | 79.9 s |
+| Windows | 2,000,000 | 100% | 363 + 53 | 71.3 s |
+| HealthApp | 253,395 | 100% | 172 + 31 | 3.1 s |
+| OpenSSH | 655,147 | 100% | 43 + 5 | 9.4 s |
+| Proxifier | 21,329 | 99.958% | 23 + 17 | 0.6 s |
+
+Parser accuracy against the official HDFS templates (first 500,000 lines): grouping 0.7847, parsing 0.785.
+
+### Anomaly detection, labelled systems (chronological 60/20/20, test split)
+
+| System | Model | Precision | Recall | F1 | MCC | PR-AUC |
+|---|---|---|---|---|---|---|
+| HDFS (115,013 units, 1.46% anomalous) | LightGBM | 0.9988 | 0.9946 | 0.9967 | 0.9967 | 0.9982 |
+| HDFS (115,013 units, 1.46% anomalous) | Any detector | 0.9427 | 0.9988 | 0.9699 | 0.9699 | 0.9958 |
+| BGL (17,736 units, 21.84% anomalous) | LightGBM | 0.381 | 0.9688 | 0.5469 | 0.4398 | 0.428 |
+| BGL (17,736 units, 21.84% anomalous) | Any detector | 0.2723 | 0.9752 | 0.4257 | 0.2472 | 0.3499 |
+
+### Anomaly detection, unlabelled systems (SYNTHETIC injected anomalies)
+
+| System | Error burst | New event | Volume spike | Mix shift | Mean detection | False-positive rate |
+|---|---|---|---|---|---|---|
+| OpenSSH | 1.0 | 1.0 | 0.64 | 1.0 | 0.91 | 0.0263 |
+| HealthApp | 1.0 | 1.0 | 0.1 | 1.0 | 0.775 | 0.037 |
+| Proxifier | 1.0 | 1.0 | 0.14 | 1.0 | 0.785 | 0.0698 |
+| Windows | 1.0 | 1.0 | 0.02 | 0.02 | 0.51 | 0.13 |
+
+### Live assistant models (HDFS only, measured in the one-dataset build)
+
+115,013 test blocks, 1,679 failed.
+
+| Model | Precision | Recall | F1 | False alarms |
+|---|---|---|---|---|
+| Early warning (first 60 s of a block) | 0.953 | 0.824 | 0.884 | 68 |
+| CatBoost, whole block | 0.999 | 0.958 | 0.978 | 2 |
+| IsolationForest | 0.747 | 0.623 | 0.679 | 355 |
+
+### Prediction, root cause and agents
+
 | What | Result |
 |---|---|
-| HDFS anomaly detection (real labels, chronological test) | LightGBM F1 0.9967 |
-| BGL anomaly detection (real labels) | LightGBM F1 0.5469, MCC 0.4398 |
-| Unlabelled systems (SYNTHETIC injected anomalies) | detection / false-positive rate: OpenSSH 0.91 / 0.026 · HealthApp 0.775 / 0.037 · Proxifier 0.785 / 0.07 · Windows 0.51 / 0.13 |
-| BGL risk, next 60 min | PR-AUC 0.21 vs base rate 0.137; 34 of 123 alert onsets warned, median lead 50 min |
+| BGL risk, next 60 min | PR-AUC 0.21 vs base rate 0.137; High band precision 0.23, recall 0.49; 34 of 123 alert onsets warned, median lead 50 min. Next 240 min: PR-AUC 0.45 vs base 0.35 |
 | Incident agents (qwen2.5:7b vs rules, OpenSSH) | links kept 18/24 vs 13/24; watch list came true 0.60 vs base 0.28 (rules 0.83 vs 0.59) |
-| Root cause with an evidence graph (stretch) | per alert: event types joined by kept links; ranked by links it starts × earliness; BGL demo alert → "Node Card Not Functional" (starts 2 of 4 links, appeared first). A candidate, not proof (`logpulse/xai/rootcause.py`) |
-| Rerun check (determinism) | detection run twice on all 6 systems: 0 rows differ, identical hashes (BGL 116 s, HDFS 130 s; `logpulse/eval/rerun_diff.py`) |
+| Chat routing, 22 questions (16 tuned on, 6 held out) | qwen2.5:7b 21/22 vs rules 18/22; 0 made-up ids; 21/21 LLM answers passed the code gate; median 23.7 s vs 0.15 s |
 | Team chat eval, 4 categories (qwen2.5:7b, 209 s; `logpulse/eval/team_eval.py`) | trick questions 5/5 (made-up alert id, unknown system, false premise, "what caused", unseen IP: nothing invented; the gate blocked the LLM twice when it repeated a made-up id and a made-up date) · no peeking at the future 7/7 (correlation reads only minutes before the alert; BGL risk features rebuilt with the log cut at T are identical at T) · follow-up memory 6/6 · LLM-off parity 5/5 (same findings with the AI on and off) |
+| Root cause with an evidence graph (stretch) | per alert: event types joined by kept links; ranked by links it starts × earliness; BGL demo alert → "Node Card Not Functional" (starts 2 of 4 links, appeared first). A candidate, not proof (`logpulse/xai/rootcause.py`) |
 | Why an alert fired (SHAP + counterfactual) | any alert flagged by LightGBM or IsolationForest, in the website's Evidence graph page; BGL demo alert: top feature "PrepareForService shutting down" share +2.05; set it to the training median → score 0.00041 vs threshold 0.00775, back to normal (`logpulse/xai/explain.py`) |
+| Rerun check (determinism) | detection run twice on all 6 systems: 0 rows differ, identical hashes (BGL 116 s, HDFS 130 s; `logpulse/eval/rerun_diff.py`) |
 
 ## Live assistant and trends
 
@@ -111,8 +152,7 @@ served by the same API under `/api/livebot`. It needs two files that are too lar
 | `groq` | hosted | needs `GROQ_API_KEYS`; server IPs are masked, other log facts are sent to Groq |
 | `off` | none | every answer is worded by code |
 
-**Early warning (HDFS only).** From the first 60 s of a block, its model scored precision 0.953 and recall 0.824 on
-115,013 test blocks, as measured in the one-dataset build (`data/processed/hdfs/agent/models.json`).
+**Early warning** works for HDFS only: its model judges a block from the first 60 s (scores under Measured results).
 
 **Trends** (website: Dashboard → Trends). Errors, warnings, timeouts and restarts over time for all six systems, each
 marked rising, steady or falling, with an "as of" slider that hides everything later. Code only, no model
