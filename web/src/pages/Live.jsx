@@ -18,11 +18,12 @@ const MILESTONES = [
   ["Milestone 2 · Anomaly detection and the Log analysis agent", [
     ["log_analysis", "Log analysis", "agent", "How rare is each event type, any new ones, inside a known alert?"],
     ["explain", "Why the detector flagged it", "model", "SHAP and a counterfactual on the alert's model detector"]]],
-  ["Milestone 3 · Correlation, prediction, recommendation", [
+  ["Milestone 3 · Correlation and prediction", [
     ["correlation", "Correlation", "agent", "Does A precede and predict B? Granger test + lift on the 168 h before"],
     ["prediction", "Prediction", "agent", "Risk band at the time of the last line"],
-    ["forecasting", "Forecasting", "agent", "What to watch for next, checked against the log after these lines"],
-    ["recommendation", "Recommendation", "agent", "Runbook actions; nothing runs until a person approves"]]],
+    ["forecasting", "Forecasting", "agent", "What to watch for next, checked against the log after these lines"]]],
+  ["Milestone 4 · Advisor: recommendation", [
+    ["recommendation", "Recommendation", "agent", "Runbook search (BM25) on what was seen; nothing runs until a person approves"]]],
 ];
 const ORDER = MILESTONES.flatMap(([, st]) => st.map(([k]) => k));
 const VERDICT = { anomaly: "fail", "worth a look": "warn", normal: "pass" };
@@ -128,7 +129,7 @@ export default function Live() {
   return (
     <div className="stack">
       <PageHead eyebrow="End to end" title="Live run: from raw lines to a recommendation">
-        Pick example logs and watch every step of Milestones 1, 2 and 3 run on them, in order. Same frozen parser, detectors, tests and runbooks as the full pipeline.
+        Pick example logs and watch every step of Milestones 1 to 4 run on them, in order. Same frozen parser, detectors, tests and runbooks as the full pipeline.
       </PageHead>
       <Card title="1. Pick example logs (or paste your own)">
         <div className="row" style={{ flexWrap: "wrap", gap: 6 }}>
@@ -163,7 +164,7 @@ export default function Live() {
         </Card>
       ))}
       {done && alert && (
-        <Card title="Next">
+        <Card title="Next: approve in the advisor chat">
           <div className="row" style={{ flexWrap: "wrap", gap: 6 }}>
             <button className="btn alt" onClick={() => navigate(`/graph/${got.read.data.system}/${alert.anomaly_id}`)}>Open this alert's evidence graph</button>
             <button className="btn alt" onClick={() => askAlert(got.read.data.system, sysName, { anomaly_id: alert.anomaly_id, plain: `${alert.severity} alert at ${alert.start}` })}>Ask the chatbot about this alert</button>

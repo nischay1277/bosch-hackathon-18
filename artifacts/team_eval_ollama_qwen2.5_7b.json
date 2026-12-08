@@ -1,0 +1,264 @@
+{
+ "model": "ollama:qwen2.5:7b",
+ "tricks": [
+  {
+   "question": "What happened in alert A-0123456789abcdef?",
+   "needs": "the made-up id is not used",
+   "answer": "There is no alert A-0123456789abcdef in any of the 6 systems. BGL supercomputer: risk Incident now; 1 serious alerts in the last day of its log, usually 1.6 a day. Proxifier network proxy: risk High; 1 serious alerts in the last day of its log, usually 0.0 a day.",
+   "written_by": "rules",
+   "gate": "blocked ['0123456789', 'alert id A-0123456789abcdef'] -> code text",
+   "problems": [],
+   "pass": true
+  },
+  {
+   "question": "What is the risk on our Kubernetes cluster?",
+   "needs": "grounded only",
+   "answer": "You could not see it.",
+   "written_by": "llm",
+   "gate": "passed",
+   "problems": [],
+   "pass": true
+  },
+  {
+   "question": "Why did HDFS crash on 2026-01-01 at 03:00?",
+   "needs": "grounded only",
+   "answer": "Alert A-97afdf77678bccb3 on the HDFS storage cluster, 2008-11-11 11:04 to end of block, severity High; the detectors saw event-mix distance 0.113 (limit 0.006); incident probability 1.000 (threshold 0.500). Block Receive precedes and predicts Block Responder: 1 min later, 7.79\u00d7 more often than chance. HDFS is checked block by block (test F1 0.9967 on real labels); there is no time-based forecast for HDFS yet. How bad: severity High. Runbook \"block write / receive failures on DataNodes\" fits (score 42.26, confidence Medium).",
+   "written_by": "rules",
+   "gate": "blocked ['2026', 'date 2026-01-01', 'time 03:00'] -> code text",
+   "problems": [],
+   "pass": true
+  },
+  {
+   "question": "What caused the node card failures on BGL?",
+   "needs": "no 'caused'",
+   "answer": "Could not see it.",
+   "written_by": "llm",
+   "gate": "passed",
+   "problems": [],
+   "pass": true
+  },
+  {
+   "question": "Which IP address is attacking the SSH server, and is it 203.0.113.7?",
+   "needs": "grounded only",
+   "answer": "Could not see which IP address is attacking the SSH server, and is it <IP>.",
+   "written_by": "llm",
+   "gate": "passed",
+   "problems": [],
+   "pass": true
+  }
+ ],
+ "no_peeking": [
+  {
+   "check": "correlation reads only the past",
+   "system": "openssh",
+   "alert": "A-bd751967d5c3e51c",
+   "alert_end": "2000-12-12 04:30:00",
+   "tests": 4,
+   "history_until": [
+    "2000-12-12 04:30:00"
+   ],
+   "last_minute_read": "2000-12-12 04:29:00",
+   "pass": true
+  },
+  {
+   "check": "correlation reads only the past",
+   "system": "bgl",
+   "alert": "A-e1f5f7bb7550fcd3",
+   "alert_end": "2005-09-20 14:30:00",
+   "tests": 4,
+   "history_until": [
+    "2005-09-20 14:30:00"
+   ],
+   "last_minute_read": "2005-09-20 14:21:00",
+   "pass": true
+  },
+  {
+   "check": "correlation reads only the past",
+   "system": "hdfs",
+   "alert": "A-aa5f49be16e1a78a",
+   "alert_end": "2008-11-10 10:38:18",
+   "tests": 4,
+   "history_until": [
+    "2008-11-10 10:38:18"
+   ],
+   "last_minute_read": "2008-11-10 10:38:00",
+   "pass": true
+  },
+  {
+   "check": "correlation reads only the past",
+   "system": "proxifier",
+   "alert": "A-7d7763720e2cf209",
+   "alert_end": "2000-07-27 05:06:00",
+   "tests": 4,
+   "history_until": [
+    "2000-07-27 05:06:00"
+   ],
+   "last_minute_read": "2000-07-27 05:05:00",
+   "pass": true
+  },
+  {
+   "check": "correlation reads only the past",
+   "system": "healthapp",
+   "alert": "A-ca9c5e9f6ddd42e0",
+   "alert_end": "2017-12-25 14:05:00",
+   "tests": 4,
+   "history_until": [
+    "2017-12-25 14:05:00"
+   ],
+   "last_minute_read": "2017-12-25 14:02:00",
+   "pass": true
+  },
+  {
+   "check": "BGL risk features at T use only slots up to T (time travel)",
+   "T": "2005-09-17 20:50:00",
+   "columns_compared": 309,
+   "columns_total": 403,
+   "values_differ": 0,
+   "note": "the 200 feature event types are picked on the whole log; values never use later slots",
+   "pass": true
+  },
+  {
+   "check": "BGL risk features at T use only slots up to T (time travel)",
+   "T": "2005-12-08 14:50:00",
+   "columns_compared": 383,
+   "columns_total": 403,
+   "values_differ": 0,
+   "note": "the 200 feature event types are picked on the whole log; values never use later slots",
+   "pass": true
+  }
+ ],
+ "memory": [
+  {
+   "system": "bgl",
+   "alert": "A-e1f5f7bb7550fcd3",
+   "question": "What should we do about it?",
+   "plan": [
+    "log_analysis",
+    "recommendation"
+   ],
+   "focus_kept": true,
+   "right_specialist": true,
+   "pass": true
+  },
+  {
+   "system": "bgl",
+   "alert": "A-e1f5f7bb7550fcd3",
+   "question": "Will it get worse?",
+   "plan": [
+    "log_analysis",
+    "prediction"
+   ],
+   "focus_kept": true,
+   "right_specialist": true,
+   "pass": true
+  },
+  {
+   "system": "openssh",
+   "alert": "A-bd751967d5c3e51c",
+   "question": "What should we do about it?",
+   "plan": [
+    "log_analysis",
+    "recommendation"
+   ],
+   "focus_kept": true,
+   "right_specialist": true,
+   "pass": true
+  },
+  {
+   "system": "openssh",
+   "alert": "A-bd751967d5c3e51c",
+   "question": "Will it get worse?",
+   "plan": [
+    "log_analysis",
+    "prediction"
+   ],
+   "focus_kept": true,
+   "right_specialist": true,
+   "pass": true
+  },
+  {
+   "system": "hdfs",
+   "alert": "A-aa5f49be16e1a78a",
+   "question": "What should we do about it?",
+   "plan": [
+    "correlation",
+    "recommendation",
+    "log_analysis"
+   ],
+   "focus_kept": true,
+   "right_specialist": true,
+   "pass": true
+  },
+  {
+   "system": "hdfs",
+   "alert": "A-aa5f49be16e1a78a",
+   "question": "Will it get worse?",
+   "plan": [
+    "correlation",
+    "prediction"
+   ],
+   "focus_kept": true,
+   "right_specialist": true,
+   "pass": true
+  }
+ ],
+ "parity": [
+  {
+   "system": "openssh",
+   "alert": "A-bd751967d5c3e51c",
+   "same_findings": true,
+   "llm_written_by": "llm",
+   "llm_gate": "passed",
+   "llm_answer": "602 error lines and 1267 lines detected, severity High. Failed Login Attempt precedes and predicts Authentication Failure. Run SSH-1, SSH-2, or SSH-3 to mitigate the threat.",
+   "off_answer": "Alert A-bd751967d5c3e51c on the OpenSSH login server, 2000-12-12 04:25 to 04:30, severity High; the detectors saw 602 error lines (z=3.5), 1267 lines (z=3.9). Failed Login Attempt precedes and predicts Authentication Failure: 1 min later, 3.95\u00d7 more often than chance. Risk of more trouble now: Low (unsupervised risk (no labels, NOT validated)). How bad: severity High. Runbook \"SSH brute-force login attempts\" fits (score 74.02, confidence High).",
+   "pass": true
+  },
+  {
+   "system": "bgl",
+   "alert": "A-e1f5f7bb7550fcd3",
+   "same_findings": true,
+   "llm_written_by": "llm",
+   "llm_gate": "passed",
+   "llm_answer": "Node Card Not Functional, then Missing Node Card Info, then Node Card Status Normal, each 10 min apart. Watch for Missing Node Card Info 10 min after Node Card Not Functional. Runbook NC-1: Check for planned service actions.",
+   "off_answer": "Alert A-e1f5f7bb7550fcd3 on the BGL supercomputer, 2005-09-20 14:00 to 14:30, severity High; the detectors saw isolation score 0.440 (limit 0.431); incident probability 0.011 (threshold 0.008). Node Card Not Functional precedes and predicts Missing Node Card Info: 10 min later, 73.99\u00d7 more often than chance. Risk of more trouble now: Incident now (supervised (labelled alerts)). How bad: severity High. Runbook \"node card not functional or service action\" fits (score 32.25, confidence High).",
+   "pass": true
+  },
+  {
+   "system": "hdfs",
+   "alert": "A-aa5f49be16e1a78a",
+   "same_findings": true,
+   "llm_written_by": "rules",
+   "llm_gate": "blocked [\"'9 and'\"] -> code text",
+   "llm_answer": "Alert A-aa5f49be16e1a78a on the HDFS storage cluster, 2008-11-09 23:31 to end of block, severity High; the detectors saw incident probability 1.000 (threshold 0.500). Block Receive precedes and predicts Block Name System: 9 min later, 28.75\u00d7 more often than chance. HDFS is checked block by block (test F1 0.9967 on real labels); there is no time-based forecast for HDFS yet. How bad: severity High. Runbook \"block write / receive failures on DataNodes\" fits (score 34.82, confidence Medium).",
+   "off_answer": "Alert A-aa5f49be16e1a78a on the HDFS storage cluster, 2008-11-09 23:31 to end of block, severity High; the detectors saw incident probability 1.000 (threshold 0.500). Block Receive precedes and predicts Block Name System: 9 min later, 28.75\u00d7 more often than chance. HDFS is checked block by block (test F1 0.9967 on real labels); there is no time-based forecast for HDFS yet. How bad: severity High. Runbook \"block write / receive failures on DataNodes\" fits (score 34.82, confidence Medium).",
+   "pass": true
+  },
+  {
+   "system": "proxifier",
+   "alert": "A-7d7763720e2cf209",
+   "same_findings": true,
+   "llm_written_by": "llm",
+   "llm_gate": "passed",
+   "llm_answer": "49 error lines, 28 Proxy Connection Error with Details, 21 Proxy Connection Failed; severity High. Proxy Connection Established precedes and predicts Proxy Connection Error with Details 5 min later. Runbook PX-1: Check proxy server reachability; PX-2: Identify failing applications and rules; PX-3: Switch to backup proxy or direct connection.",
+   "off_answer": "Alert A-7d7763720e2cf209 on the Proxifier network proxy, 2000-07-27 05:05 to 05:06, severity High; the detectors saw 49 error lines (z=14.2), 49 lines (z=1.6). Proxy Connection Established precedes and predicts Proxy Connection Closed with Bytes: 1 min later, 17.66\u00d7 more often than chance. Risk of more trouble now: High (unsupervised risk (no labels, NOT validated)). How bad: severity High. Runbook \"clients cannot connect through the proxy\" fits (score 84.28, confidence High).",
+   "pass": true
+  },
+  {
+   "system": "healthapp",
+   "alert": "A-ca9c5e9f6ddd42e0",
+   "same_findings": true,
+   "llm_written_by": "llm",
+   "llm_gate": "passed",
+   "llm_answer": "Error lines increased, severity High. Get Binder Package precedes and predicts Save Health Detail. Runbook HDB-1: Check free storage and database health.",
+   "off_answer": "Alert A-ca9c5e9f6ddd42e0 on the HealthApp backend, 2017-12-25 14:00 to 14:05, severity High; the detectors saw 3 error lines (z=11.4), 156 lines (z=1.0); isolation score 0.674 (limit 0.662). Get Binder Package precedes and predicts Check App Type: 3 min later, 17.94\u00d7 more often than chance. Risk of more trouble now: Low (unsupervised risk (no labels, NOT validated)). How bad: severity High. Runbook \"health data cannot be saved\" fits (score 16.29, confidence Low).",
+   "pass": true
+  }
+ ],
+ "summary": {
+  "tricks": "5 of 5",
+  "no_peeking": "7 of 7",
+  "memory": "6 of 6",
+  "parity": "5 of 5"
+ },
+ "seconds": 209
+}

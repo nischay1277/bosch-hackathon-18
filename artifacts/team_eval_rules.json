@@ -1,0 +1,208 @@
+{
+ "model": "rules",
+ "tricks": [
+  {
+   "question": "What happened in alert A-0123456789abcdef?",
+   "needs": "the made-up id is not used",
+   "answer": "There is no alert A-0123456789abcdef in any of the 6 systems. BGL supercomputer: risk Incident now; 1 serious alerts in the last day of its log, usually 1.6 a day. Proxifier network proxy: risk High; 1 serious alerts in the last day of its log, usually 0.0 a day.",
+   "written_by": "rules",
+   "gate": "code text",
+   "problems": [],
+   "pass": true
+  },
+  {
+   "question": "What is the risk on our Kubernetes cluster?",
+   "needs": "grounded only",
+   "answer": "BGL supercomputer: risk Incident now; 1 serious alerts in the last day of its log, usually 1.6 a day. Most at risk now: BGL supercomputer. Proxifier network proxy: risk High; 1 serious alerts in the last day of its log, usually 0.0 a day. BGL supercomputer: Incident now (supervised (labelled alerts)).",
+   "written_by": "rules",
+   "gate": "code text",
+   "problems": [],
+   "pass": true
+  },
+  {
+   "question": "Why did HDFS crash on 2026-01-01 at 03:00?",
+   "needs": "grounded only",
+   "answer": "Block Receive precedes and predicts Block Name System: 1 min later, 7.84\u00d7 more often than chance. Block Allocation precedes and predicts Block Name System: 1 min later, 7.84\u00d7 more often than chance.",
+   "written_by": "rules",
+   "gate": "code text",
+   "problems": [],
+   "pass": true
+  },
+  {
+   "question": "What caused the node card failures on BGL?",
+   "needs": "no 'caused'",
+   "answer": "Alert A-85371c07a1fdac67 on the BGL supercomputer, 2006-01-03 09:30 to 10:00, severity High; the detectors saw 5 new event types; event-mix distance 1.000 (limit 0.293); incident probability 0.016 (threshold 0.008). total of ddr error s detected precedes and predicts torus receiver input pipe error s: 2 min later, 12.6\u00d7 more often than chance. 3 tree receiver in re-synch state event lines in the alert vs 0.1 expected. 1 links kept and 3 rejected by the Critic (cause first, p < 0.01, lift \u2265 1.5).",
+   "written_by": "rules",
+   "gate": "code text",
+   "problems": [],
+   "pass": true
+  },
+  {
+   "question": "Which IP address is attacking the SSH server, and is it 203.0.113.7?",
+   "needs": "grounded only",
+   "answer": "Alert A-556cc887c3b081ba on the OpenSSH login server, 2001-01-02 09:25 to 09:30, severity High; the detectors saw 600 error lines (z=3.5), 974 lines (z=3.7). 265 Failed Login Attempt lines in the alert vs 41.1 expected.",
+   "written_by": "rules",
+   "gate": "code text",
+   "problems": [],
+   "pass": true
+  }
+ ],
+ "no_peeking": [
+  {
+   "check": "correlation reads only the past",
+   "system": "openssh",
+   "alert": "A-bd751967d5c3e51c",
+   "alert_end": "2000-12-12 04:30:00",
+   "tests": 4,
+   "history_until": [
+    "2000-12-12 04:30:00"
+   ],
+   "last_minute_read": "2000-12-12 04:29:00",
+   "pass": true
+  },
+  {
+   "check": "correlation reads only the past",
+   "system": "bgl",
+   "alert": "A-e1f5f7bb7550fcd3",
+   "alert_end": "2005-09-20 14:30:00",
+   "tests": 4,
+   "history_until": [
+    "2005-09-20 14:30:00"
+   ],
+   "last_minute_read": "2005-09-20 14:21:00",
+   "pass": true
+  },
+  {
+   "check": "correlation reads only the past",
+   "system": "hdfs",
+   "alert": "A-aa5f49be16e1a78a",
+   "alert_end": "2008-11-10 10:38:18",
+   "tests": 4,
+   "history_until": [
+    "2008-11-10 10:38:18"
+   ],
+   "last_minute_read": "2008-11-10 10:38:00",
+   "pass": true
+  },
+  {
+   "check": "correlation reads only the past",
+   "system": "proxifier",
+   "alert": "A-7d7763720e2cf209",
+   "alert_end": "2000-07-27 05:06:00",
+   "tests": 4,
+   "history_until": [
+    "2000-07-27 05:06:00"
+   ],
+   "last_minute_read": "2000-07-27 05:05:00",
+   "pass": true
+  },
+  {
+   "check": "correlation reads only the past",
+   "system": "healthapp",
+   "alert": "A-ca9c5e9f6ddd42e0",
+   "alert_end": "2017-12-25 14:05:00",
+   "tests": 4,
+   "history_until": [
+    "2017-12-25 14:05:00"
+   ],
+   "last_minute_read": "2017-12-25 14:02:00",
+   "pass": true
+  },
+  {
+   "check": "BGL risk features at T use only slots up to T (time travel)",
+   "T": "2005-09-17 20:50:00",
+   "columns_compared": 309,
+   "columns_total": 403,
+   "values_differ": 0,
+   "note": "the 200 feature event types are picked on the whole log; values never use later slots",
+   "pass": true
+  },
+  {
+   "check": "BGL risk features at T use only slots up to T (time travel)",
+   "T": "2005-12-08 14:50:00",
+   "columns_compared": 383,
+   "columns_total": 403,
+   "values_differ": 0,
+   "note": "the 200 feature event types are picked on the whole log; values never use later slots",
+   "pass": true
+  }
+ ],
+ "memory": [
+  {
+   "system": "bgl",
+   "alert": "A-e1f5f7bb7550fcd3",
+   "question": "What should we do about it?",
+   "plan": [
+    "recommendation",
+    "log_analysis"
+   ],
+   "focus_kept": true,
+   "right_specialist": true,
+   "pass": true
+  },
+  {
+   "system": "bgl",
+   "alert": "A-e1f5f7bb7550fcd3",
+   "question": "Will it get worse?",
+   "plan": [
+    "prediction"
+   ],
+   "focus_kept": true,
+   "right_specialist": true,
+   "pass": true
+  },
+  {
+   "system": "openssh",
+   "alert": "A-bd751967d5c3e51c",
+   "question": "What should we do about it?",
+   "plan": [
+    "recommendation",
+    "log_analysis"
+   ],
+   "focus_kept": true,
+   "right_specialist": true,
+   "pass": true
+  },
+  {
+   "system": "openssh",
+   "alert": "A-bd751967d5c3e51c",
+   "question": "Will it get worse?",
+   "plan": [
+    "prediction"
+   ],
+   "focus_kept": true,
+   "right_specialist": true,
+   "pass": true
+  },
+  {
+   "system": "hdfs",
+   "alert": "A-aa5f49be16e1a78a",
+   "question": "What should we do about it?",
+   "plan": [
+    "recommendation",
+    "log_analysis"
+   ],
+   "focus_kept": true,
+   "right_specialist": true,
+   "pass": true
+  },
+  {
+   "system": "hdfs",
+   "alert": "A-aa5f49be16e1a78a",
+   "question": "Will it get worse?",
+   "plan": [
+    "prediction"
+   ],
+   "focus_kept": true,
+   "right_specialist": true,
+   "pass": true
+  }
+ ],
+ "parity": "skipped (no LLM)",
+ "summary": {
+  "tricks": "5 of 5",
+  "no_peeking": "7 of 7",
+  "memory": "6 of 6"
+ },
+ "seconds": 13
+}

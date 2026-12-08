@@ -126,7 +126,7 @@ Before starting: re-read PROJECT-CONTEXT §0, §9 and §10 (what actually works 
 
 ### Phase 5 – End-to-end demo + pitch 
 - [ ] One dashboard flow: overview (risk per dataset) → incident view (evidence, SHAP, counterfactual, causal chain, prediction, actions) → chat
-- [ ] Rerun-diff = 0; "LLM off" fallback demo works; demo rehearsed twice on a clean run
+- [ ] Rerun-diff = 0 (done 8 Dec: all 6 systems, `eval/rerun_diff.py`); "LLM off" parity (done: `eval/team_eval.py`); demo rehearsed twice on a clean run (team)
 - [ ] PROJECT-CONTEXT §9 filled with real numbers; §0 says what is live vs simulated
 - [ ] 5-min pitch from PROJECT-CONTEXT §12
 - [x] Docker compose: built as one `logpulse` container (API + built website + read tools), healthcheck + `restart: unless-stopped`; data/artifacts mounted read-only from D:, `runs/` in a named volume. Pipeline and MCP stay host commands
@@ -135,7 +135,7 @@ Before starting: re-read PROJECT-CONTEXT §0, §9 and §10 (what actually works 
 - [x] v4 step 3: root-cause ranking in the event chain (`xai/rootcause.py`, Evidence graph page)
 - [ ] v4 step 4: live agent progress in the UI (event bus)
 - [x] v4 step 5 (chat): team chat `agents/team.py` – supervisor, 4 specialists in parallel (`Send`), code review round, chat memory, "Ask about this alert", approvals in chat, label check in the writer. Not built: `search_logs`, the incident page still uses the v3 incident graph. Second UI (React `web/` + `logpulse/api/web.py`) with a Milestone 3 page; team picks A or B (ARCHITECTURE-V4 §10)
-- [ ] v4 step 6: eval categories: trick questions, no-future, memory follow-ups, LLM-off parity
+- [x] v4 step 6: eval categories: trick questions, no-future, memory follow-ups, LLM-off parity (`eval/team_eval.py`, artifacts/team_eval_*.json)
 **Done when:** "show the end-to-end working solution that correlates, predicts and recommends with clear evidence" can be answered live.
 
 ## LLM access

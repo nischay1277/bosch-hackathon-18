@@ -36,8 +36,9 @@ works with no LLM. Models run locally on Ollama: llama3.2 for fast steps, qwen2.
 | Unlabelled systems (SYNTHETIC injected anomalies) | detection / false-positive rate: OpenSSH 0.91 / 0.026 · HealthApp 0.775 / 0.037 · Proxifier 0.785 / 0.07 · Windows 0.51 / 0.13 |
 | BGL risk, next 60 min | PR-AUC 0.21 vs base rate 0.137; 34 of 123 alert onsets warned, median lead 50 min |
 | Incident agents (qwen2.5:7b vs rules, OpenSSH) | links kept 18/24 vs 13/24; watch list came true 0.60 vs base 0.28 (rules 0.83 vs 0.59) |
-
 | Root cause with an evidence graph (stretch) | per alert: event types joined by kept links; ranked by links it starts × earliness; BGL demo alert → "Node Card Not Functional" (starts 2 of 4 links, appeared first). A candidate, not proof (`logpulse/xai/rootcause.py`) |
+| Rerun check (determinism) | detection run twice on all 6 systems: 0 rows differ, identical hashes (BGL 116 s, HDFS 130 s; `logpulse/eval/rerun_diff.py`) |
+| Team chat eval, 4 categories (qwen2.5:7b, 209 s; `logpulse/eval/team_eval.py`) | trick questions 5/5 (made-up alert id, unknown system, false premise, "what caused", unseen IP: nothing invented; the gate blocked the LLM twice when it repeated a made-up id and a made-up date) · no peeking at the future 7/7 (correlation reads only minutes before the alert; BGL risk features rebuilt with the log cut at T are identical at T) · follow-up memory 6/6 · LLM-off parity 5/5 (same findings with the AI on and off) |
 | Why an alert fired (SHAP + counterfactual) | any alert flagged by LightGBM or IsolationForest, in the website's Evidence graph page; BGL demo alert: top feature "PrepareForService shutting down" share +2.05; set it to the training median → score 0.00041 vs threshold 0.00775, back to normal (`logpulse/xai/explain.py`) |
 
 What did not work is reported too: per-midplane prediction, precursor events and HDFS early warning
@@ -53,6 +54,9 @@ Run it from the repo root so `.streamlit/config.toml` (theme, font) loads. It op
 .venv\Scripts\python -m logpulse.eval.incident_eval --n 6
 ```
 ```powershell
+.venv\Scripts\python -m logpulse.eval.team_eval
+```
+```powershell
 .venv\Scripts\python -m pytest -q tests
 ```
 Config: `.env` (`LLM_MODEL`, `LLM_MODEL_REASONING`; empty = rules path). Architecture: [docs/ARCHITECTURE-V3.md](docs/ARCHITECTURE-V3.md).
@@ -65,8 +69,8 @@ Demo script: [docs/DEMO-BRIEF-M3.md](docs/DEMO-BRIEF-M3.md).
 ```powershell
 cd web; npm run dev
 ```
-Pages: Overview · Live run: Milestone 1 → 3 (example logs through every step, live) · Milestone 3 (Try 10 log lines, Correlation, Prediction, Forecasting, Evidence graph, chatbot) · Systems at risk ·
-Serious alerts · Raw line → alert · How the agents work · Detailed chatbot workflow (one dataset). Details: [web/README.md](web/README.md).
+Pages: Overview · Live run: Milestones 1 → 4 (example logs through every step, live) · Milestone 3 (Try 10 log lines, Correlation, Prediction, Forecasting, Evidence graph) · Milestone 4 · Advisor (chatbot, detailed chatbot workflow) · Systems at risk ·
+Serious alerts · Raw line → alert · How the agents work. Details: [web/README.md](web/README.md).
 
 **Docker** (one container: the API serves the built website and all read tools). Run from WSL, in the repo folder:
 ```bash

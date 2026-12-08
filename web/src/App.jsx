@@ -39,15 +39,16 @@ export default function App() {
           <div className="brand-name">LogPulse</div>
         </div>
         <button className={`nav-item ${route.page === "overview" ? "active" : ""}`} onClick={() => navigate("/overview")}>Overview</button>
-        <button className={`nav-item ${route.page === "live" ? "active" : ""}`} onClick={() => navigate("/live")}>Live run: Milestone 1 → 3</button>
+        <button className={`nav-item ${route.page === "live" ? "active" : ""}`} onClick={() => navigate("/live")}>Live run: Milestones 1 → 4</button>
         <div className="nav-label">Milestone 3</div>
         <button className={`nav-item ${route.page === "try" ? "active" : ""}`} onClick={() => navigate("/try")}>0 · Try 10 log lines</button>
         {M3.map(([id, label]) => (
           <button key={id} className={`nav-item ${route.page === "m3" && route.arg === id ? "active" : ""}`} onClick={() => navigate(`/m3/${id}`)}>{label}</button>
         ))}
         <button className={`nav-item ${route.page === "graph" ? "active" : ""}`} onClick={() => navigate("/graph")}>4 · Evidence graph</button>
-        <button className={`nav-item ${route.page === "chat" ? "active" : ""}`} onClick={() => navigate("/chat")}>5 · Ask the chatbot</button>
-        <button className={`nav-item ${route.page === "team" && route.arg === "chat" ? "active" : ""}`} onClick={() => navigate("/team/chat")}>6 · Detailed chatbot workflow (one dataset)</button>
+        <div className="nav-label">Milestone 4 · Advisor</div>
+        <button className={`nav-item ${route.page === "chat" ? "active" : ""}`} onClick={() => navigate("/chat")}>1 · Ask the advisor (chatbot)</button>
+        <button className={`nav-item ${route.page === "team" && route.arg === "chat" ? "active" : ""}`} onClick={() => navigate("/team/chat")}>2 · Detailed chatbot workflow (one dataset)</button>
         <div className="nav-label">Dashboard</div>
         {NAV.map(([id, label, path]) => (
           <button key={id} className={`nav-item ${route.page === id ? "active" : ""}`} onClick={() => navigate(path)}>{label}</button>

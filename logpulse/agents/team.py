@@ -118,7 +118,7 @@ def log_analysis(ds, aid, question=""):
     where, label = scope_of(ds, an["unit_id"])
     span = "TRUE" if hdfs else f"ts >= TIMESTAMP '{an['start']}' AND ts < TIMESTAMP '{an['end']}'"
     comp = duckdb.connect().execute(f"""SELECT component, count(*) AS n FROM read_parquet('{_events(ds)}')
-                                        WHERE {span} AND {where} GROUP BY 1 ORDER BY 2 DESC""").df()
+                                        WHERE {span} AND {where} GROUP BY 1 ORDER BY 2 DESC, 1""").df()
     if len(comp):
         lines.append(f"{len(comp)} components involved ({label}); most lines from {comp.iloc[0]['component']} "
                      f"({int(comp.iloc[0]['n'])} lines).")
@@ -292,6 +292,7 @@ class TeamState(TypedDict, total=False):
     extra: list
     rounds: int
     t0: float
+    note: str                                   # code-written first sentence (an alert id that does not exist)
 
 
 class Route(BaseModel):
@@ -330,7 +331,9 @@ def supervisor(s: TeamState) -> dict:
         focus = {"dataset": lds, "anomaly_id": ins["anomaly_id"] if ins else ""}
     else:
         focus = _focus(q, s.get("focus"), s.get("focus_in"))
+    unknown = [i for i in dict.fromkeys(re.findall(r"A-[0-9a-f]{16}", q)) if not chat._system_of(i)]
     base = {"focus": focus, "findings": None, "extra": [], "rounds": 0, "t0": t0,
+            "note": f"There is no alert {', '.join(unknown)} in any of the 6 systems." if unknown else "",
             "messages": [{"role": "user", "text": q, "at": time.strftime("%H:%M:%S")}]}
     if s.get("trigger") == "alert":             # an alert: code sends every specialist, nothing gets skipped
         return {**base, "plan": [n for n in SPECIALISTS if n != "log_lookup"], "route": "alert"}
@@ -463,6 +466,8 @@ def writer(s: TeamState) -> dict:
                     gate = f"blocked {bad[:4]} -> code text" if bad else "empty -> code text"
             except Exception as e:
                 gate = f"LLM failed ({type(e).__name__}: {str(e)[:60]}) -> code text"
+    if s.get("note"):                            # written by code, before whatever the team found
+        text = f"{s['note']} {text}"
     msg = {"role": "assistant", "text": text, "evidence_ids": ev[:6], "findings": findings, "route": s.get("route"),
            "plan": [f["agent"] for f in findings], "written_by": by, "gate": gate, "focus": focus,
            "seconds": round(time.perf_counter() - s.get("t0", time.perf_counter()), 1),
