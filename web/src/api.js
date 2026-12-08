@@ -29,13 +29,15 @@ export function useApi(path) {
 /* Routes live in the hash: #/chat/<id>, #/m3/<section>, #/systems, #/alerts/<system>, #/how */
 export function readRoute() {
   const [page, arg, ...rest] = window.location.hash.replace(/^#\/?/, "").split("/");
-  return { page: ["overview", "try", "chat", "systems", "alerts", "how", "parser", "team", "graph", "m3"].includes(page) ? page : "overview", arg: arg || "", rest };
+  return { page: ["overview", "live", "try", "chat", "systems", "alerts", "how", "parser", "team", "graph", "m3"].includes(page) ? page : "overview", arg: arg || "", rest };
 }
 export const navigate = (path) => { window.location.hash = path; };
 
 /** Read a server-sent-events reply from a POST and call onEvent({type, data}) for each event as it arrives. */
-export async function streamAsk(chatId, body, onEvent) {
-  const r = await fetch(`/api/chats/${chatId}/stream`, {
+export const streamAsk = (chatId, body, onEvent) => streamPost(`/chats/${chatId}/stream`, body, onEvent);
+
+export async function streamPost(path, body, onEvent) {
+  const r = await fetch(`/api${path}`, {
     method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
   });
   if (!r.ok) {

@@ -100,3 +100,16 @@ def test_explain_shap_and_counterfactual():
     r = TestClient(app).get(f"/api/explain/openssh/{aid}").json()
     assert r["shap"] == [] and "model detectors" in r["why_none"]
     assert TestClient(app).get("/api/explain/bgl/A-nope").status_code == 404
+
+
+def test_live_run_streams_every_stage_in_order():
+    """The live page: Milestone 1 -> 3 stages stream one by one, in order, ending with done."""
+    import json
+    c = TestClient(app)
+    lines = c.get("/api/sample/openssh?kind=alert&seed=3").json()["lines"]
+    assert lines == c.get("/api/sample/openssh?kind=alert&seed=3").json()["lines"]       # same seed, same example
+    body = c.post("/api/live", json={"lines": lines}).text
+    stages = [json.loads(p[6:])["stage"] for p in body.split("\n\n") if p.startswith("data: ")]
+    assert stages == ["read", "profile", "parse", "parser", "log_analysis", "explain", "correlation", "prediction",
+                      "forecasting", "recommendation", "done"]
+    assert c.post("/api/live", json={"lines": []}).status_code == 400

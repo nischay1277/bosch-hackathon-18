@@ -75,10 +75,19 @@ const DNAME = { LGBM: "LightGBM", D5: "IsolationForest (D5)" };
 function Explain({ xp, err }) {
   if (!xp) return <Card title="Why the detector flagged it"><Loading err={err} /></Card>;
   if (!xp.shap.length) return <Card title="Why the detector flagged it"><p style={{ margin: 0 }}>No SHAP for this alert: {xp.why_none}.</p></Card>;
+  return (
+    <Card title="Why the detector flagged it" sub={`SHAP on ${DNAME[xp.detector] || xp.detector}: how much each feature pushed this alert's score up. ${xp.source}.`}>
+      <ShapView xp={xp} />
+    </Card>
+  );
+}
+
+/** SHAP bars + the counterfactual sentence (also used by the live run page). */
+export function ShapView({ xp }) {
   const max = Math.max(...xp.shap.map((s) => Math.abs(s.value)), 1e-9);
   const cf = xp.counterfactual;
   return (
-    <Card title="Why the detector flagged it" sub={`SHAP on ${DNAME[xp.detector] || xp.detector}: how much each feature pushed this alert's score up. ${xp.source}.`}>
+    <>
       <table className="small" style={{ width: "100%", borderCollapse: "collapse" }}>
         <tbody>{xp.shap.map((s) => (
           <tr key={s.feature} title={`${s.feature}: SHAP ${s.value}`} style={{ borderTop: "1px solid var(--rule)" }}>
@@ -94,7 +103,7 @@ function Explain({ xp, err }) {
           <b>Counterfactual:</b> set <i>{cf.label}</i> from {cf.from_value} back to its normal (training median) value {cf.to_value}: the score goes to {cf.new_score} vs the threshold {cf.threshold}, so the alert is{" "}
           <Badge kind={cf.flips_to_normal ? "pass" : "fail"}>{cf.flips_to_normal ? "back to normal" : "still flagged"}</Badge>
         </p>)}
-    </Card>
+    </>
   );
 }
 

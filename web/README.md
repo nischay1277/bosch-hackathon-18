@@ -20,6 +20,7 @@ Needs Node 18+. Ollama is optional: with `LLM_MODEL` unset every answer is worde
 | Sidebar | What it shows | API |
 |---|---|---|
 | Overview | Milestone 3 in one flowchart, four one-line points, which AI model runs where | `GET /api/llm` |
+| Live run: Milestone 1 → 3 | one click on an example (10 real lines from a serious alert; fixed seed, so the same lines every time) runs every step live, grouped by milestone: read + detect the system, system profile, parse (masked message → event type) · log analysis, SHAP + counterfactual · correlation, prediction, forecasting, recommendation; each step shows the time it finished | `GET /api/sample/{system}?kind=alert&seed=N`, `POST /api/live` (server-sent events, one per stage) |
 | 0 · Try 10 log lines | paste lines or pick 10 real ones (from a serious alert, or random); runs parser, log analysis, correlation, prediction, forecasting, recommendation and shows each agent's output | `GET /api/sample/{system}?kind=alert\|random`, `POST /api/run10` |
 | 1 · Correlation / 2 · Prediction / 3 · Forecasting | one page each: flowchart, two-line explanation, the result on a real alert, one plot | `GET /api/m3/{system}/{alert}`, `GET /api/examples` |
 | 4 · Evidence graph | one alert's event types joined by the links the Critic kept; root-cause candidate ranked by links it starts × earliness; click a box for its evidence (count vs expected, first raw line); "Why the detector flagged it": SHAP bars + counterfactual | `GET /api/graph/{system}/{alert}` (`?lines=1` adds the raw lines), `GET /api/explain/{system}/{alert}` |

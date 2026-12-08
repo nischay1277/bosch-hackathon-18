@@ -10,6 +10,7 @@ import TryLines from "./pages/TryLines.jsx";
 import Parser from "./pages/Parser.jsx";
 import TeamBuild from "./pages/TeamBuild.jsx";
 import EvidenceGraph from "./pages/EvidenceGraph.jsx";
+import Live from "./pages/Live.jsx";
 
 const NAV = [
   ["systems", "Systems at risk", "/systems"],
@@ -27,7 +28,7 @@ export default function App() {
     window.addEventListener("hashchange", on);
     return () => window.removeEventListener("hashchange", on);
   }, []);
-  const Page = { overview: Overview, try: TryLines, chat: Chat, systems: Systems, alerts: Alerts, how: How, parser: Parser, team: TeamBuild, graph: EvidenceGraph, m3: Milestone3 }[route.page];
+  const Page = { overview: Overview, live: Live, try: TryLines, chat: Chat, systems: Systems, alerts: Alerts, how: How, parser: Parser, team: TeamBuild, graph: EvidenceGraph, m3: Milestone3 }[route.page];
   return (
     <div className="app">
       <aside className="sidebar">
@@ -38,6 +39,7 @@ export default function App() {
           <div className="brand-name">LogPulse</div>
         </div>
         <button className={`nav-item ${route.page === "overview" ? "active" : ""}`} onClick={() => navigate("/overview")}>Overview</button>
+        <button className={`nav-item ${route.page === "live" ? "active" : ""}`} onClick={() => navigate("/live")}>Live run: Milestone 1 → 3</button>
         <div className="nav-label">Milestone 3</div>
         <button className={`nav-item ${route.page === "try" ? "active" : ""}`} onClick={() => navigate("/try")}>0 · Try 10 log lines</button>
         {M3.map(([id, label]) => (

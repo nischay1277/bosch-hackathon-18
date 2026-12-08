@@ -73,12 +73,14 @@ def sample(ds: str, kind: str = "alert", n: int = 10, seed: int | None = None) -
     return [got[k] for k in sorted(got)]
 
 
-def run(lines: list[str], system: str | None = None, upto: str | None = None) -> dict:
-    """upto="log_analysis" stops after the first two agents (the Parser page)."""
+def stream(lines: list[str], system: str | None = None, upto: str | None = None):
+    """Yields (stage, result) as each stage finishes (the live page streams these; run() collects them).
+    upto="log_analysis" stops after the first two agents (the Parser page)."""
     t0 = time.perf_counter()
     lines = [l.rstrip() for l in lines if l.strip()][:20]
     det = detect_system(lines)
     ds = system if system in SYSTEMS else det["system"]
+    yield "read", {"system": ds, "detected": det, "n_lines": len(lines)}
     ad, st = get_adapter(ds), _parser(ds)
     parser, newp = st["parser"], st["new_parser"]
     t_from = pd.Timestamp(json.loads((config.processed_dir(ds) / "profile.json").read_text())["time_from"])
@@ -107,10 +109,10 @@ def run(lines: list[str], system: str | None = None, upto: str | None = None) ->
     ok = [r for r in rows if r["fits"]]
     times = sorted(r["ts"] for r in ok if r["ts"])
     last = times[-1] if times else None
-    out = {"system": ds, "detected": det, "lines": rows, "steps": {}}
+    yield "parse", {"lines": rows}
 
     # 1. parser
-    out["steps"]["parser"] = {"says": f"{len(ok)} of {len(rows)} lines fit the {ds} layout; "
+    yield "parser", {"says": f"{len(ok)} of {len(rows)} lines fit the {ds} layout; "
                                       f"{len({r['tid'] for r in ok})} event types.",
                               "auto": system not in SYSTEMS}
 
@@ -135,17 +137,17 @@ def run(lines: list[str], system: str | None = None, upto: str | None = None) ->
     unusual = [k for k in kinds if k["new"] or k["rare"]]
     verdict = "anomaly" if (inside and inside["severity"] == "High") or any(k["new"] for k in kinds) else \
               "worth a look" if unusual or errors or inside else "normal"
-    out["steps"]["log_analysis"] = {"verdict": verdict, "kinds": kinds, "errors": errors, "inside_alert": inside,
+    yield "log_analysis", {"verdict": verdict, "kinds": kinds, "errors": errors, "inside_alert": inside,
                                     "says": (f"{len(unusual)} rare or new event types, {errors} error-level lines. "
                                              + (f"These lines fall inside {inside['severity']} alert {inside['anomaly_id']}."
                                                 if inside else "No alert was raised at this time."))}
 
     if upto == "log_analysis":
         prof = json.loads((config.processed_dir(ds) / "profile.json").read_text())
-        out["grouping"] = {"unit_type": prof.get("unit_type"), "window": prof.get("window"),
+        yield "grouping", {"unit_type": prof.get("unit_type"), "window": prof.get("window"),
                            "templates_learned": prof.get("templates_learned")}
-        out["seconds"] = round(time.perf_counter() - t0, 1)
-        return out
+        yield "done", {"seconds": round(time.perf_counter() - t0, 1)}
+        return
 
     # 3. correlation: lagged test between the event types, in order of first appearance
     order = [k for k in kinds if k["tid"] is not None and k["tid"] < NEW_OFFSET][:5]
@@ -160,7 +162,7 @@ def run(lines: list[str], system: str | None = None, upto: str | None = None) ->
                 if r.get("significant"):
                     links.append({"a": order[i]["event"], "b": order[j]["event"], "ta": order[i]["tid"], "tb": order[j]["tid"],
                                   "lag_min": r.get("lag_min"), "lift": r.get("lift"), "p_value": r.get("p_value")})
-    out["steps"]["correlation"] = {"tested": tested, "links": links,
+    yield "correlation", {"tested": tested, "links": links,
                                    "says": (f"{len(links)} of {tested} pairs pass (A before B, p < 0.01, lift ≥ 1.5)." if tested
                                             else "Fewer than 2 known event types with times: nothing to test.")}
 
@@ -173,7 +175,7 @@ def run(lines: list[str], system: str | None = None, upto: str | None = None) ->
                 "says": f"Risk at {str(r.get('at'))[:16]}: {r.get('band', 'n/a')} ({r.get('kind', r.get('reason', ''))})."}
     else:
         pred = {"band": None, "says": "No timestamps in these lines: no risk band."}
-    out["steps"]["prediction"] = pred
+    yield "prediction", pred
 
     # 5. forecasting: B to watch for after A, checked against the log after the last line
     checks = []
@@ -182,7 +184,7 @@ def run(lines: list[str], system: str | None = None, upto: str | None = None) ->
         x = next_appearance(ds, f"T{l['tb']}", last, within)
         checks.append({"watch": l["b"], "after": l["a"], "within_min": within, "appeared": x["appeared"],
                        "first_at": x["first_at"], "base_rate": x["base_rate"]})
-    out["steps"]["forecasting"] = {"checks": checks,
+    yield "forecasting", {"checks": checks,
                                    "says": (f"{sum(c['appeared'] for c in checks)} of {len(checks)} forecasts came true in the log after these lines."
                                             if checks else "No kept link, so no forecast.")}
 
@@ -194,8 +196,24 @@ def run(lines: list[str], system: str | None = None, upto: str | None = None) ->
         best = res["results"][0]
         rec = {"runbook": best["title"], "actions": [{k: a[k] for k in ("action_id", "action", "impact", "risk")} for a in best["actions"][:3]],
                "says": f"Runbook \"{best['title']}\" fits (score {best['score']}). Nothing runs until a person approves."}
-    out["steps"]["recommendation"] = rec
-    out["seconds"] = round(time.perf_counter() - t0, 1)
+    yield "recommendation", rec
+    yield "done", {"seconds": round(time.perf_counter() - t0, 1)}
+
+
+def run(lines: list[str], system: str | None = None, upto: str | None = None) -> dict:
+    """The whole chain in one result: {system, detected, lines, steps: {parser, log_analysis, ...}, seconds}."""
+    out = {"system": None, "detected": None, "lines": [], "steps": {}}
+    for stage, r in stream(lines, system, upto):
+        if stage == "read":
+            out.update(system=r["system"], detected=r["detected"])
+        elif stage == "parse":
+            out["lines"] = r["lines"]
+        elif stage == "grouping":
+            out["grouping"] = r
+        elif stage == "done":
+            out["seconds"] = r["seconds"]
+        else:
+            out["steps"][stage] = r
     return out
 
 

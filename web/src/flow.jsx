@@ -1,6 +1,6 @@
 // Flowcharts for the presentation: what goes in, each step (who does it: code, model, agent, person), what comes out.
 // [label, fill, bar colour]: each kind has its own hue; the word on the box says the same, so colour is never the only cue.
-const WHO = {
+export const WHO = {
   data: ["data", "#fbf6ea", "#9c8a66"],
   code: ["code", "#dde7ef", "#3b6e8f"],
   model: ["model", "#e3ebd0", "#5f6d1f"],

@@ -65,7 +65,7 @@ Demo script: [docs/DEMO-BRIEF-M3.md](docs/DEMO-BRIEF-M3.md).
 ```powershell
 cd web; npm run dev
 ```
-Pages: Overview · Milestone 3 (Try 10 log lines, Correlation, Prediction, Forecasting, Evidence graph, chatbot) · Systems at risk ·
+Pages: Overview · Live run: Milestone 1 → 3 (example logs through every step, live) · Milestone 3 (Try 10 log lines, Correlation, Prediction, Forecasting, Evidence graph, chatbot) · Systems at risk ·
 Serious alerts · Raw line → alert · How the agents work · Detailed chatbot workflow (one dataset). Details: [web/README.md](web/README.md).
 
 **Docker** (one container: the API serves the built website and all read tools). Run from WSL, in the repo folder:

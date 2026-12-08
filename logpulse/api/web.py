@@ -124,8 +124,51 @@ async def sample10(request: Request):
     if ds not in ORDER:
         return _err("unknown system", 404)
     kind = "random" if request.query_params.get("kind") == "random" else "alert"
-    lines = await run_in_threadpool(run10.sample, ds, kind)
+    seed = request.query_params.get("seed")
+    lines = await run_in_threadpool(run10.sample, ds, kind, 10, int(seed) if seed and seed.isdigit() else None)
     return _json({"system": ds, "kind": kind, "lines": lines})
+
+
+PROFILE_KEYS = ("file", "lines_read", "time_from", "time_to", "time_span", "components", "top_components", "levels",
+                "templates_learned", "unit_type", "window", "labelled", "label_ratio_lines", "header_split_pct", "error_lines")
+
+
+def _live(lines: list[str], system: str | None):
+    """The live page: run10's stages as they finish, plus Milestone 1's system profile and Milestone 2's SHAP,
+    as server-sent events {stage, t (seconds since start), data}."""
+    from logpulse.agents import run10
+    t0 = time.perf_counter()
+
+    def ev(stage, data):
+        return "data: " + json.dumps({"stage": stage, "t": round(time.perf_counter() - t0, 2), "data": data}, default=str) + "\n\n"
+    try:
+        ds = None
+        for stage, r in run10.stream(lines, system):
+            if stage == "done":
+                continue
+            yield ev(stage, r)
+            if stage == "read":
+                ds = r["system"]
+                prof = json.loads((config.processed_dir(ds) / "profile.json").read_text())
+                yield ev("profile", {"name": NAME[ds][0], **{k: prof.get(k) for k in PROFILE_KEYS}})
+            if stage == "log_analysis" and r.get("inside_alert"):
+                from logpulse.xai.explain import explain as _explain
+                yield ev("explain", _explain(ds, r["inside_alert"]["anomaly_id"]))
+        yield ev("done", {"seconds": round(time.perf_counter() - t0, 1)})
+    except Exception as e:
+        yield ev("error", f"{type(e).__name__}: {str(e)[:200]}")
+
+
+async def live(request: Request):
+    """POST {lines, system?}: stream every stage from raw lines to a recommendation (Milestone 1 -> 3)."""
+    b = await request.json()
+    lines = b.get("lines") or []
+    if isinstance(lines, str):
+        lines = lines.splitlines()
+    lines = [str(l)[:2000] for l in lines if str(l).strip()][:20]
+    if not lines:
+        return _err("paste at least one log line")
+    return StreamingResponse(_live(lines, b.get("system")), media_type="text/event-stream")
 
 
 async def run_lines(request: Request):
@@ -471,7 +514,7 @@ async def decide(request: Request):
 app = Starlette(routes=[
     Route("/api/health", health), Route("/api/systems", systems), Route("/api/alerts/{ds}", alerts),
     Route("/api/systems/{ds}", system_detail), Route("/api/examples", examples),
-    Route("/api/sample/{ds}", sample10), Route("/api/run10", run_lines, methods=["POST"]), Route("/api/llm", llm_info),
+    Route("/api/sample/{ds}", sample10), Route("/api/run10", run_lines, methods=["POST"]), Route("/api/live", live, methods=["POST"]), Route("/api/llm", llm_info),
     Route("/api/chats", list_chats, methods=["GET"]), Route("/api/chats", new_chat, methods=["POST"]),
     Route("/api/chats/{cid}", get_chat), Route("/api/chats/{cid}/messages", message, methods=["POST"]),
     Route("/api/chats/{cid}/decisions", decide, methods=["POST"]),
