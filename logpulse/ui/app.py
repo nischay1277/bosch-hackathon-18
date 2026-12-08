@@ -74,6 +74,12 @@ def _go(name: str) -> None:
     st.session_state["nav_page"] = name
 
 
+def _ask_alert(ds: str, aid: str, label: str) -> None:
+    """Incident page -> a new chat about this alert (the team chat runs all four specialists on it)."""
+    st.session_state["team_alert"] = (ds, aid, label)
+    st.session_state["nav_page"] = "Ask LogPulse"
+
+
 with st.container(key="topbar"):
     from logpulse.agents.llm import ollama_up
     h1, h2, h3 = st.columns([5.5, 4, 1.8], vertical_alignment="center")
@@ -819,7 +825,11 @@ elif page.startswith("6"):
                            keys, format_func=labels.get, index=keys.index(demo) if demo in keys else 0)
         use_llm = (st.checkbox("LLM agents", value=LLM != "none (rules path)", help=f"{LLM_R}. Off = every agent uses its rules path")
                    if TECH else LLM != "none (rules path)")
-        if st.button("Investigate this alert", type="primary"):
+        bcol = st.columns([1.2, 1.6, 3])
+        go = bcol[0].button("Investigate this alert", type="primary")
+        bcol[1].button("Ask about this alert in the chat", on_click=_ask_alert, args=(ds, aid, labels.get(aid, aid)),
+                       help="Opens a new chat about this alert: the supervisor sends all four specialists, then you can ask follow-ups")
+        if go:
             with st.status("The agents are working. Each step appears as it finishes (about a minute).", expanded=True) as box:
                 for kind, x in stream_incident(ds, aid, use_llm=use_llm):
                     if kind == "step":
@@ -1065,43 +1075,120 @@ elif page.startswith("6"):
                            "Honest limits: we also tested per-midplane prediction, single precursor event types and HDFS early "
                            "warning; none beat simple baselines on the test period (scripts in logpulse/eval/predict_framings).")
 
-# ---------------- 8. Ask LogPulse (Orchestrator agent, chat) ----------------
+# ---------------- 8. Ask LogPulse (team chat: supervisor + 4 specialists) ----------------
 elif page.startswith("8"):
     st.title("Ask LogPulse")
-    st.caption("Ask in plain English. An AI agent picks which checks to run and answers only from what they return.")
-    from logpulse.agents.chat import ask
-    if TECH:
-        st.caption(f"The Orchestrator agent ({LLM_R}) chooses which tools to call (up to 3) for your question, and can hand an anomaly to the incident team; the Critic "
-                   "refuses calls with unseen anomaly ids; every number in the answer must come from the tool results, "
-                   "otherwise the answer is rebuilt from them.")
-    ex = st.columns(3)
-    for k, q in enumerate(["Which system is most at risk right now?", "Someone keeps guessing passwords on our servers. How do we stop it?",
-                           "Investigate A-bd751967d5c3e51c"]):
-        if ex[k].button(q, key=f"ex{k}"):
-            st.session_state["chat_q"] = q
-    q = st.chat_input("Ask about the six systems") or st.session_state.pop("chat_q", None)
-    hist = st.session_state.setdefault("chat", [])
-    if q:
-        with st.spinner("Agent choosing tools..."):
-            hist.append(ask(q, use_llm=LLM != "none (rules path)"))
-    for r in reversed(hist[-5:]):
-        with st.chat_message("user"):
-            st.write(r["question"])
-        with st.chat_message("assistant"):
-            st.write(r["answer"])
-            if TECH:
-                st.caption(f"Evidence: {', '.join(r['evidence_ids']) or '-'} · tools chosen by {r['tools_chosen_by']} "
-                           f"({r.get('tools_via', 'in-process')}) · answer by {r['answer_by']} (gate: {r['gate']}) · {r['seconds']} s")
-            else:
-                st.caption(f"Answered from {len(r['calls'])} check(s) on the logs in {r['seconds']:.0f} s. "
-                           + ("Every number was checked against them." if r["gate"] == "passed" else "Written from the check results."))
-            with st.expander("Which checks it ran and what they returned"):
-                for c, o in zip(r["calls"], r["observations"]):
-                    st.markdown(f"**{c['tool']}**({c['dataset']}, {c['arg']!r}) chosen by {c['by']}")
-                    st.json(o["result"], expanded=False)
-                if r.get("critic_refused"):
-                    st.warning("Critic refused: " + "; ".join(r["critic_refused"]))
-                st.markdown(f"**From the tools (rules summary):** {r['facts_summary']}")
+    from logpulse.agents import team
+    use_llm = LLM != "none (rules path)"
+    if TECH and st.checkbox("Use the single chat agent (before v4)", value=False, key="classic_chat"):
+        st.caption("Ask in plain English. An AI agent picks which checks to run and answers only from what they return.")
+        from logpulse.agents.chat import ask
+        if TECH:
+            st.caption(f"The Orchestrator agent ({LLM_R}) chooses which tools to call (up to 3) for your question, and can hand an anomaly to the incident team; the Critic "
+                       "refuses calls with unseen anomaly ids; every number in the answer must come from the tool results, "
+                       "otherwise the answer is rebuilt from them.")
+        ex = st.columns(3)
+        for k, q in enumerate(["Which system is most at risk right now?", "Someone keeps guessing passwords on our servers. How do we stop it?",
+                               "Investigate A-bd751967d5c3e51c"]):
+            if ex[k].button(q, key=f"ex{k}"):
+                st.session_state["chat_q"] = q
+        q = st.chat_input("Ask about the six systems") or st.session_state.pop("chat_q", None)
+        hist = st.session_state.setdefault("chat", [])
+        if q:
+            with st.spinner("Agent choosing tools..."):
+                hist.append(ask(q, use_llm=LLM != "none (rules path)"))
+        for r in reversed(hist[-5:]):
+            with st.chat_message("user"):
+                st.write(r["question"])
+            with st.chat_message("assistant"):
+                st.write(r["answer"])
+                if TECH:
+                    st.caption(f"Evidence: {', '.join(r['evidence_ids']) or '-'} · tools chosen by {r['tools_chosen_by']} "
+                               f"({r.get('tools_via', 'in-process')}) · answer by {r['answer_by']} (gate: {r['gate']}) · {r['seconds']} s")
+                else:
+                    st.caption(f"Answered from {len(r['calls'])} check(s) on the logs in {r['seconds']:.0f} s. "
+                               + ("Every number was checked against them." if r["gate"] == "passed" else "Written from the check results."))
+                with st.expander("Which checks it ran and what they returned"):
+                    for c, o in zip(r["calls"], r["observations"]):
+                        st.markdown(f"**{c['tool']}**({c['dataset']}, {c['arg']!r}) chosen by {c['by']}")
+                        st.json(o["result"], expanded=False)
+                    if r.get("critic_refused"):
+                        st.warning("Critic refused: " + "; ".join(r["critic_refused"]))
+                    st.markdown(f"**From the tools (rules summary):** {r['facts_summary']}")
+    else:
+        alert = st.session_state.pop("team_alert", None)
+        if alert or "chat_id" not in st.session_state:
+            st.session_state["chat_id"] = team.new_chat_id()
+        cid = st.session_state["chat_id"]
+        st.caption("A supervisor sends your question to up to four specialists: what happened, what is connected, what is "
+                   "next and what to do. They read the logs of all 6 systems, and the answer uses only what they found. "
+                   "It remembers this chat, so you can ask follow-ups. Nothing is done until a person approves it.")
+        f = team.focus_of(cid)
+        top = st.columns([5, 1])
+        if f.get("dataset"):
+            nm = T.NAME[f["dataset"]]
+            top[0].markdown(f"Talking about: **{nm[0]} · {nm[1]}**" + (f", alert `{f['anomaly_id']}`" if TECH and f.get("anomaly_id") else ""))
+        else:
+            top[0].markdown("Talking about: **all 6 systems**")
+        if top[1].button("New chat"):
+            st.session_state["chat_id"] = team.new_chat_id()
+            st.rerun()
+        hist = team.history(cid)
+        if not hist and not alert:
+            ex = st.columns(3)
+            for k, q0 in enumerate(["Which system is most at risk right now?",
+                                    "Someone keeps guessing passwords on our servers. How do we stop it?",
+                                    "What is going on with the supercomputer, and will it get worse?"]):
+                if ex[k].button(q0, key=f"tex{k}"):
+                    st.session_state["team_q"] = q0
+        decided = st.session_state.setdefault("decided", {})
+        for i, m in enumerate(hist):
+            with st.chat_message(m["role"]):
+                st.write(m["text"])
+                if m["role"] != "assistant":
+                    continue
+                if m.get("evidence_ids"):
+                    st.caption("Evidence: " + " · ".join(f"`{e}`" for e in m["evidence_ids"]))
+                if TECH:
+                    st.caption(f"Specialists chosen by {m['route']}: {', '.join(m['plan']) or '-'} · answer by {m['written_by']} "
+                               f"({m['model']}) · gate: {m['gate']} · {m['seconds']} s")
+                elif m["plan"]:
+                    st.caption(f"{len(m['plan'])} specialist(s) checked the logs in {m['seconds']:.0f} s. "
+                               + ("Every number was checked against what they found." if m["gate"] == "passed"
+                                  else "Written from what they found."))
+                acts = [a for fd in m["findings"] for a in fd["actions"]]
+                for a in acts:
+                    key = (cid, i, a["action_id"])
+                    row = st.columns([6, 1, 1])
+                    row[0].markdown(f"**{a['action_id']}** {a['action']}  \n<span class='small'>Impact: {T.esc(a['impact'])} · "
+                                    f"risk: {T.esc(a['risk'])} · confidence {a['confidence']}</span>", unsafe_allow_html=True)
+                    if key in decided:
+                        row[1].markdown(f"**{decided[key].capitalize()}d**")
+                    else:
+                        for col, d in ((row[1], "approve"), (row[2], "reject")):
+                            if col.button(d.capitalize(), key=f"{cid}-{i}-{a['action_id']}-{d}"):
+                                team.decide(cid, a, d)
+                                decided[key] = d
+                                st.toast(f"{a['action_id']} {d}d. Nothing runs: it is logged, and the next advice takes it into account.")
+                                st.rerun()
+                with st.expander("How the team worked"):
+                    for fd in m["findings"]:
+                        st.markdown(f"**{fd['title']}** ({fd.get('seconds', 0)} s" + (f"; tools: {', '.join(fd['tools'])}" if TECH else "") + ")")
+                        st.markdown("\n".join(f"- {T.esc(x)}" for x in fd["lines"]))
+        q = st.chat_input("Ask about any of the 6 systems") or st.session_state.pop("team_q", None)
+        trig, foc = "user", None
+        if alert:
+            q, trig, foc = f"Investigate the alert {alert[2]}", "alert", {"dataset": alert[0], "anomaly_id": alert[1]}
+        if q:
+            with st.chat_message("user"):
+                st.write(q)
+            with st.chat_message("assistant"):
+                with st.status("The supervisor is reading your question...", expanded=True) as box:
+                    for kind, val in team.stream(cid, q, trig, foc, use_llm=use_llm):
+                        if kind == "step":
+                            box.write(val)
+                    box.update(label="Done", state="complete", expanded=False)
+            st.rerun()
 
 # ---------------- 7. On-call replay (autonomous) ----------------
 elif page.startswith("7"):

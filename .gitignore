@@ -16,3 +16,7 @@ models/
 data/processed/
 artifacts/
 runs/
+
+# React dashboard (web/)
+web/node_modules/
+web/dist/

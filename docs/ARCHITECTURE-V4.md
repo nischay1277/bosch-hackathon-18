@@ -1,6 +1,6 @@
 # LogPulse v4 – one system from both team repos (adopted, Tue 8 Dec)
 
-Status: **adopted Tue 8 Dec 10:30** (user decision); build steps in §6 not started. Base = our repo (`bosch-hackathon-18`). Ideas from the second repo
+Status: **adopted Tue 8 Dec 10:30** (user decision). **Built Tue 12:30: the team chat** (§9); other steps open. Base = our repo (`bosch-hackathon-18`). Ideas from the second repo
 (`pavithra2870/LogPulse`) are **re-implemented in our code**, not copied in as a second app.
 Legend: **have** = built and measured in our repo · **build** = still to do · origin = ours / theirs.
 
@@ -149,3 +149,32 @@ LLM stay on the laptop · Ruleset fallback for every agent.
 
 ## 8. See it run
 `docs/WALKTHROUGH.md` pushes real OpenSSH logs through today's system step by step (`python -m logpulse.eval.walkthrough`).
+
+## 9. Built: the team chat (Tue 12:30)
+`logpulse/agents/team.py`, page **Ask LogPulse**. The second build's chatbot design, rebuilt on our 6 system bundles,
+local Ollama and our UI:
+- **Supervisor**: qwen2.5:7b (same model as the writer, so Ollama does not swap models) picks the specialists a question needs; keywords if no LLM; an alert sends all four.
+  Code tracks what the chat is about (system + alert), so follow-ups like "and what should we do about it?" work.
+- **4 specialists run in parallel (LangGraph `Send`)**, code tools only: Log analysis (alert, top events vs expected,
+  components), Correlation (lagged links kept/rejected by the Critic, order of events, nearby and earlier alerts, past
+  decisions), Prediction (risk band per system, BGL tested on real incidents, what to watch next), Recommendation
+  (runbook actions with confidence, impact and risk; "no action" when nothing fits; actions rejected before are held back).
+- **Review** (code): a part of the question nobody covered gets one more specialist, once.
+- **Writer** (qwen2.5:7b), at most 3 sentences, then the **gate**: numbers must be in the findings and keep their label
+  (item 11: "1267 lines" may not become "1267 error lines"), no "caused"; otherwise the specialists' own sentences are shown.
+- **Memory**: each chat is a thread in `runs/chats.sqlite`. **Approve / Reject** buttons in the chat; nothing executes.
+- **"Ask about this alert in the chat"** on the incident page opens a chat with all four specialists on that alert.
+- The single chat agent (before v4) is still there behind a technical-view switch; MCP and `chat_eval` still use it.
+Tests: `tests/test_team_chat.py` (label check, alert + follow-up memory, all-systems question, rejected action held back).
+
+## 10. Two UIs on one backend (Tue 13:00, team picks one)
+- **Version A**: Streamlit, `logpulse/ui/app.py` (port 8501). Milestone 3 is on **Investigate an alert** ("What came first",
+  "What to expect next", "Check this forecast") and **Ask LogPulse**.
+- **Version B**: React, `web/` (look from the second team repo) on a small Starlette API `logpulse/api/web.py` (port 8010,
+  no new Python package). Sidebar **Milestone 3** has one heading each: 0 · 10 real log lines, 1 · Correlation,
+  2 · Prediction, 3 · Forecasting, 4 · Ask the chatbot. See `web/README.md`.
+- Chat streaming (B): server-sent events carry the supervisor's choice, each specialist's card as it finishes, then the
+  answer. The answer itself is not streamed token by token because the gate checks the whole text first.
+- "Which anomaly is causing this?" routes to Correlation (`caus*`, `correlat*`, `which anomal*`); the reply names links as
+  "precedes and predicts" and the closest earlier alert ("came first, not proof"); "causing" is blocked by the gate.
+Tests: `tests/test_web_api.py` (systems, alerts, Milestone 3 view on the OpenSSH demo alert).

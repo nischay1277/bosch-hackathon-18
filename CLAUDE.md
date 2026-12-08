@@ -134,7 +134,7 @@ Before starting: re-read PROJECT-CONTEXT §0, §9 and §10 (what actually works 
 - [ ] v4 step 2: HDFS early warning from the first 60 s of a block, used by `predict` (HDFS lead time)
 - [ ] v4 step 3: root-cause ranking in the event chain
 - [ ] v4 step 4: live agent progress in the UI (event bus)
-- [ ] v4 step 5: supervisor graph (`Send`, one review round), chat memory, "Ask about this alert" in the incident view, tools common factors / similar past / impact / search_logs
+- [x] v4 step 5 (chat): team chat `agents/team.py` – supervisor, 4 specialists in parallel (`Send`), code review round, chat memory, "Ask about this alert", approvals in chat, label check in the writer. Not built: `search_logs`, the incident page still uses the v3 incident graph. Second UI (React `web/` + `logpulse/api/web.py`) with a Milestone 3 page; team picks A or B (ARCHITECTURE-V4 §10)
 - [ ] v4 step 6: eval categories: trick questions, no-future, memory follow-ups, LLM-off parity
 **Done when:** "show the end-to-end working solution that correlates, predicts and recommends with clear evidence" can be answered live.
 
