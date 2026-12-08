@@ -17,3 +17,5 @@ langchain
 langchain-ollama
 pytest  # dev: python -m pytest -q
 statsmodels  # Granger tests (xai/causal.py)
+catboost  # live HDFS assistant (logpulse/livebot): early-warning model
+langchain-groq  # live HDFS assistant: used only with LIVEBOT_LLM=groq

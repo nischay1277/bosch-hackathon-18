@@ -20,3 +20,8 @@ runs/
 # React dashboard (web/)
 web/node_modules/
 web/dist/
+
+# live assistant (logpulse/livebot): large or local-only data
+data/external/
+data/processed/**/live.db
+data/processed/decisions.jsonl

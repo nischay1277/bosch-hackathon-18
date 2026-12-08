@@ -1,5 +1,6 @@
 import { Card, PageHead } from "../ui.jsx";
 import { Flow } from "../flow.jsx";
+import LiveBot from "./LiveBot.jsx";
 
 // Detailed chatbot workflow on one dataset (HDFS replayed live), from the team's one-dataset build.
 // The figure is an SVG from that build (checked: no scripts or links).
@@ -67,6 +68,7 @@ function ChatFlow() {
   );
 }
 
+// The live assistant first, then how it works.
 export default function TeamBuild() {
-  return <ChatFlow />;
+  return <div className="stack"><LiveBot /><ChatFlow /></div>;
 }

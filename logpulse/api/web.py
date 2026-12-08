@@ -504,6 +504,8 @@ async def decide(request: Request):
     return _json({"ok": True, "saved": row})
 
 
+from logpulse.api.livebot import routes as livebot_routes  # noqa: E402  (live HDFS assistant)
+
 app = Starlette(routes=[
     Route("/api/health", health), Route("/api/systems", systems), Route("/api/alerts/{ds}", alerts),
     Route("/api/systems/{ds}", system_detail), Route("/api/examples", examples),
@@ -514,6 +516,7 @@ app = Starlette(routes=[
     Route("/api/chats/{cid}/stream", stream, methods=["POST"]), Route("/api/m3/{ds}/{aid}", m3), Route("/api/graph/{ds}/{aid}", graph),
     Route("/api/explain/{ds}/{aid}", explain),
     *M1_ROUTES,                                   # Milestone 1 dashboard (OpenStack + HDFS), logpulse/api/m1.py
+    *livebot_routes,
 ])
 
 # The built React site (web/dist, made by `npm run build` or the Docker image) is served at / when present, so one

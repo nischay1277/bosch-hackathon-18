@@ -62,7 +62,7 @@ export default function App() {
           {health ? <>6 log systems · answers worded by <span className="mono">{health.llm}</span>, every number checked by code</> : "Connecting to the backend…"}
         </div>
       </aside>
-      <main className={`main ${route.page === "chat" ? "wide" : ""}`}><Page key={["m3", "team", "m1"].includes(route.page) ? `${route.page}-${route.arg}` : route.page} arg={route.arg} rest={route.rest} /></main>
+      <main className={`main ${["chat", "team"].includes(route.page) ? "wide" : ""}`}><Page key={["m3", "team", "m1"].includes(route.page) ? `${route.page}-${route.arg}` : route.page} arg={route.arg} rest={route.rest} /></main>
     </div>
   );
 }
