@@ -1,0 +1,597 @@
+{
+ "e34f953fe3e2cf3b80fa1e11fa9ec9361b3198a6": {
+  "summary": "VM 544fd51c took 34.6 seconds to start, exceeding the normal 13.1 seconds.",
+  "likely_cause": "The instance took 41.8 seconds to spawn on the hypervisor, significantly longer than the normal 19.7 seconds.",
+  "next_step": "Check hypervisor logs for resource contention or image download delays."
+ },
+ "8b9fbaa8870205407163a079c4fa943f27a70be3": {
+  "summary": "VM ae651dff took 22.4s to start, exceeding the normal 13.1s.",
+  "likely_cause": "The instance took 29.5s to spawn, which is higher than the normal 19.7s.",
+  "next_step": "Check hypervisor logs for ae651dff to identify the delay source."
+ },
+ "31de4ca0547f9c89d084a06a0aae62383df50f78": {
+  "summary": "VM d7d68893 took 19.8 seconds to start, which is slower than the normal 13.1 seconds.",
+  "likely_cause": "The instance took 27.61 seconds to build, exceeding the normal spawn time of 19.7 seconds.",
+  "next_step": "Check the compute host logs for d7d68893 to identify the build bottleneck."
+ },
+ "49a31954ba649920a485ed3898b8c7b12b4e1f50": {
+  "summary": "The identity service returned a 503 error, preventing login verification.",
+  "likely_cause": "The identity server likely experienced a temporary outage or overload.",
+  "next_step": "Check the identity service logs for startup errors or resource exhaustion."
+ },
+ "874daf72b4e0cfcfe9909f444b292bdd920b8bc0": {
+  "summary": "API requests became slow, with 95% taking up to 2.24 seconds instead of the normal 0.37 seconds.",
+  "likely_cause": "Possibly high latency from a specific IP address generating slow metadata requests.",
+  "next_step": "Check logs from IP 10.11.28.201 for slow metadata service responses."
+ },
+ "552361cfbc70838211f1b587dea23085f756700a": {
+  "summary": "API requests dropped from 67.6 to 0.2 per minute, indicating the cloud went quiet.",
+  "likely_cause": "Token validation failures may have caused the API to become unresponsive.",
+  "next_step": "Check the identity server logs for the 503 errors starting at 06:25:03."
+ },
+ "cd5eeafb873ff8c34561e8ccd791d97938988f08": {
+  "summary": "API requests became slow, with 95% taking up to 0.97s instead of the normal 0.37s.",
+  "likely_cause": "Possibly increased load or resource contention, as 2 requests per minute were observed during the slowdown.",
+  "next_step": "Check compute host metrics for high CPU or memory usage."
+ },
+ "ca302ff2330c9acace42bb2b17957b9fd79322e6": {
+  "summary": "The identity service returned a 503 error, preventing login verification.",
+  "likely_cause": "The identity service is likely down or experiencing high load.",
+  "next_step": "Check the identity service health and logs."
+ },
+ "8f66f3d201df72ee893afe3fcf76a025a9de50e5": {
+  "summary": "The image cache cleanup job has failed twice with the same error.",
+  "likely_cause": "The cleanup job likely encountered an issue when running the driver's manage_image_cache function.",
+  "next_step": "Review the logs from 16:30 and 17:41 to identify the specific exception details."
+ },
+ "079c1df75859e78dc46b28a084b32f4ab12e5a04": {
+  "summary": "The identity service returned a 503 error, preventing login verification.",
+  "likely_cause": "The identity service may be down or experiencing high load.",
+  "next_step": "Check the identity service status and logs."
+ },
+ "a4e124c9b5f9fc2624862c7307bd5eef39ea3422": {
+  "summary": "API requests became slow, with 95% of requests taking up to 2.24 seconds, while normal latency is 0.37 seconds.",
+  "likely_cause": "Possibly high latency on the meta data service, as requests from 10.11.28.201 to /openstack/2012-08-10/meta_data.json and /openstack/2013-10-17/vendor_data.json took 2.24 seconds.",
+  "next_step": "Check the compute service logs on cp-1.slowvm1 for resource bottlenecks."
+ },
+ "32f02e7145678cc7d2a3bcf2f05dce994e026e2c": {
+  "summary": "API traffic dropped from 67.6 to 0.2 requests per minute, causing the cloud to go quiet.",
+  "likely_cause": "Token validation failures may have caused services to become unresponsive.",
+  "next_step": "Check identity server connectivity and logs."
+ },
+ "e5b8b62a25af2705cfe130ed1949123e84ba3f71": {
+  "summary": "API requests became slow, with 95% taking up to 0.97 seconds, while normal is 0.37 seconds.",
+  "likely_cause": "possibly a slow virtual machine responding to list servers requests.",
+  "next_step": "check the performance of the compute host cp-1.slowvm1.tcloud-pg0.utah.cloudlab.us"
+ },
+ "4be32475de43e51dac2d291d950bd849c298f944": {
+  "summary": "VM ae651dff took 22.4s to start from image, exceeding the normal 13.1s.",
+  "likely_cause": "Possible slow image download or hypervisor provisioning delay.",
+  "next_step": "Review hypervisor logs for image fetch delays."
+ },
+ "6fb92f011f27a09a610d2d6a410a680d04104f98": {
+  "summary": "VM a445709b took 44.5 seconds to start from image, which is longer than the normal 13.1 seconds.",
+  "likely_cause": "The instance took 50.72 seconds to spawn on the hypervisor, exceeding the normal 19.7 seconds.",
+  "next_step": "Check hypervisor logs for a445709b-6ad0-40ec-8860-bec60b6ca0c2 during the spawn period."
+ },
+ "572b26a4711cf0430908641bf3bc4c062b93fe6e": {
+  "summary": "VM d7d68893 took 19.8 seconds to start from image, exceeding the normal 13.1 seconds.",
+  "likely_cause": "Possible delay during image creation or instance build phase.",
+  "next_step": "Review compute node resource usage during the spawn window."
+ },
+ "945ea5663ecd6999cfa4ebbe3b0d913dda031710": {
+  "summary": "VM 1643649d took 25.2 seconds to start from image, exceeding the normal 13.1 seconds.",
+  "likely_cause": "Possible hypervisor delay during instance spawn, as spawn took 31.3 seconds.",
+  "next_step": "Check hypervisor logs for spawn errors on the host."
+ },
+ "54b881cf3c7cc227f094ec6a8201cca63804479f": {
+  "summary": "VM 544fd51c took 41.81 seconds to spawn, far longer than the normal 19.7 seconds.",
+  "likely_cause": "The hypervisor spawn step appears to be delayed.",
+  "next_step": "Log into the compute node hosting the instance and examine the nova-compute and libvirt logs for resource contention or errors during the spawn period."
+ },
+ "f6c3b3d2841037d343cf7288d9b77d2be73a77ea": {
+  "summary": "VM ae651dff took longer than normal to start, with spawn reported as 29.46 seconds.",
+  "likely_cause": "Possibly the hypervisor spawn step was delayed.",
+  "next_step": "Check the hypervisor logs for resource contention or errors during the 21:09:04-21:09:11 window."
+ },
+ "03547b050ebb19e81a5b697bbccc6b7d9bc4b8c1": {
+  "summary": "VM a445709b took 44.5 s to start, far above the normal 13.1 s.",
+  "likely_cause": "The spawn/build step on the hypervisor was unusually slow.",
+  "next_step": "Inspect the compute node's nova-compute logs and resource metrics for the time window around 21:43 to identify bottlenecks."
+ },
+ "31ff1af515bdd964dece93a5dde20643955e2144": {
+  "summary": "VM d7d68893 took 26.69 seconds to spawn, which is longer than the normal 19.7 seconds.",
+  "likely_cause": "Possibly the image creation or scheduling step delayed the start.",
+  "next_step": "Check the nova-compute and glance logs for the time between image creation and VM start to identify any bottlenecks."
+ },
+ "d9ba1adee1c700f131ef185b6e474d3b6db7100a": {
+  "summary": "VM 1643649d took 25.2 seconds to start, which is longer than the normal 13.1 seconds.",
+  "likely_cause": "The delay likely occurred during the image creation or hypervisor spawn step.",
+  "next_step": "Check the nova-compute and glance logs on the compute node for any latency or errors during image creation and instance spawn."
+ },
+ "dc4719e0376868660d360f1e8a916f79a033337c": {
+  "summary": "The image cache cleanup job failed twice with an error in self.driver.manage_image_cache.",
+  "likely_cause": "The image cache driver\u2019s manage_image_cache step is likely raising an exception.",
+  "next_step": "Inspect the driver logs and configuration for manage_image_cache to identify the specific error."
+ },
+ "b0eebac562975cb8b07d866a65fdcb6baa27bbdd": {
+  "summary": "The API could not verify logins because token validation returned a 503 error.",
+  "likely_cause": "The identity service (Keystone) is returning a 503 response when the API tries to validate tokens.",
+  "next_step": "Check the Keystone service status and its logs for errors, and restart the Keystone service if needed."
+ },
+ "9974e5b47b2fbfabbbb98bce8ed6707208436b8e": {
+  "summary": "API requests are taking around 2.24 seconds, far above the normal 0.37 seconds.",
+  "likely_cause": "Possibly the API service or its backend component is experiencing latency.",
+  "next_step": "Check the API service logs and metrics for the past few minutes to identify any spikes or errors."
+ },
+ "eea086ed58ae030b063f9cb1e4ba5daf874d2a8f": {
+  "summary": "API traffic fell from 67.6 to 0.2 requests per minute.",
+  "likely_cause": "Token validation failures in the identity service.",
+  "next_step": "Check the identity service logs and health status for errors."
+ },
+ "7cc5114a13b95040915fa073ba447980127e2412": {
+  "summary": "API requests took up to 0.97 s, which is slower than the normal 0.37 s.",
+  "likely_cause": "Possibly the nova-api service is experiencing latency.",
+  "next_step": "Check the nova-api logs and its performance metrics for recent spikes."
+ },
+ "a20c2fdb3c1514b49451b0cafd5ab4a50a565fe6": {
+  "summary": "The API could not verify logins because token validation returned a 503 error.",
+  "likely_cause": "The identity service (Keystone) is responding with 503 during token validation.",
+  "next_step": "Check the keystone service status and its logs for errors, and restart the keystone service if needed."
+ },
+ "fbc1a1d0c6f254d9f22d1ea64fdfb21993845f92": {
+  "summary": "VM 544fd51c took 34.6s to start, which is longer than normal.",
+  "likely_cause": "The delay likely occurred during the image creation or loading phase before the VM started.",
+  "next_step": "Check the Glance image service logs for the 544fd51c image to see if there were any slowdowns or errors."
+ },
+ "26f21ab6f2b1b4b0f633928bf2e98b398832f3ae": {
+  "summary": "VM ae651dff took 22.4s to start; normal is 13.1s.",
+  "likely_cause": "Possibly the hypervisor spawn step was delayed.",
+  "next_step": "Check the compute node logs and resource usage for the time around 21:09 to identify any scheduling or I/O bottlenecks."
+ },
+ "3fae7e7125d09c5498404c32605145e0aade1fad": {
+  "summary": "VM a445709b took 44.5s to start; normal is 13.1s.",
+  "likely_cause": "The spawn/build step on the hypervisor was unusually slow.",
+  "next_step": "Check the hypervisor's resource usage and the image size in Glance for this instance."
+ },
+ "c463905c68708ccc59002f0e46be41648be79031": {
+  "summary": "VM 1643649d took 25.2s to start; normal is 13.1s.",
+  "likely_cause": "Possibly a delay in the hypervisor during the spawn step.",
+  "next_step": "Check the compute node's scheduler and hypervisor logs for resource contention or errors around the spawn time."
+ },
+ "74eb46b5ef18d3537d81fca17c0816ac25187069": {
+  "summary": "The image cache cleanup failed again at 2017-05-16 16:30 with the same error.",
+  "likely_cause": "Possibly the driver.manage_image_cache step in the image cache manager is raising an exception.",
+  "next_step": "Check the driver logs and configuration for errors related to manage_image_cache and verify the image cache directory permissions."
+ },
+ "50210bfd01dcc61c530247d391c61070e99ade57": {
+  "summary": "The API could not verify logins.",
+  "likely_cause": "Possibly the identity service token validation step is failing, returning 503.",
+  "next_step": "Run a curl request to the Keystone endpoint used by nova-api to see if it returns a healthy response."
+ },
+ "abcc31f7144732ca48becca2c2d9e5bcb3a72b59": {
+  "summary": "API requests took up to 2.24s, which is slower than the normal 0.37s.",
+  "likely_cause": "The metadata service (openstack meta_data.json / vendor_data.json) appears to be responding slowly.",
+  "next_step": "Check the metadata service logs on the affected host and restart the metadata service if needed."
+ },
+ "bdf0e48034cd9b3487840c1fca8442f4db5b9d42": {
+  "summary": "API traffic fell from 67.6 to 0.2 a minute.",
+  "likely_cause": "Possibly the identity service is failing token validation.",
+  "next_step": "Check the identity service (Keystone) logs and health status for errors."
+ },
+ "58c0a502d8b5422cc149d96d010f93f91bd654bb": {
+  "summary": "API requests became slow, with 95% of requests taking up to 0.97s instead of the normal 0.37s.",
+  "likely_cause": "Possibly the compute API service or its database queries are delayed.",
+  "next_step": "Check the compute API service logs and database query performance metrics for the past minutes."
+ },
+ "7b5e34bad394b93efde5b61beff91eac0d2c03e2": {
+  "summary": "The API could not verify logins at 06:25:02.",
+  "likely_cause": "Possibly the identity service token validation step failed, returning 503.",
+  "next_step": "Check the health and logs of the identity service (Keystone) and verify its endpoint is reachable."
+ },
+ "1eb34dc4ea5feb61294e7c0f42052ee28d5d5228": {
+  "summary": "VM d7d68893 took 19.8s to start, which is longer than normal.",
+  "likely_cause": "Possibly the image creation or loading step delayed the start.",
+  "next_step": "Check the compute node logs for image fetch and load times for this instance."
+ },
+ "74b15da573b83578413d3a0ca4ecc3ef348b55db": {
+  "summary": "207 blocks created between 07:43 and 08:13 were flagged by the early model as likely to fail.",
+  "likely_cause": "The prediction model likely detected anomalies during block allocation or replication on many servers.",
+  "next_step": "Run a block report check on the affected DataNodes and review their health metrics."
+ },
+ "8f698d8b5b1f61987f0998d9883f59cb02c7955d": {
+  "summary": "86 blocks raised an exception while being written between 07:42 and 08:12.",
+  "likely_cause": "The writeBlock step likely failed to read from the data stream on one or more DataNodes.",
+  "next_step": "Check the DataNode logs for I/O errors during the 07:42-08:12 window and verify network connectivity and disk health."
+ },
+ "a5cdc9022fc031a7d6a09cfef4b89fdcfccabbaa": {
+  "summary": "Writes stalled; 160 blocks still had no 3 copies 210s after being created between 07:46 and 08:15.",
+  "likely_cause": "Possible block write failures on DataNodes, indicated by IOException during block receipt.",
+  "next_step": "Inspect the DataNode logs for the servers that reported the IOException and restart the affected DataNode services."
+ },
+ "4d10fc6913d425115080dec7542d5ffcda1227bf": {
+  "summary": "Between 07:44 and 08:14, 25 blocks were reported as duplicate or orphan copies.",
+  "likely_cause": "Redundant addStoredBlock requests from DataNodes (e.g., 10.251.91.159, 10.251.125.174, 10.251.107.242) caused the unexpected copy reports.",
+  "next_step": "Inspect the DataNode logs on the listed servers for duplicate addStoredBlock events and verify their replication queues."
+ },
+ "bd7ca57382c935e9d30b06ddaa5845120230a0df": {
+  "summary": "Between 07:42 and 07:54, 11 blocks received empty packets.",
+  "likely_cause": "Possibly the DataNode write pipeline is getting empty packets from the client or network during block allocation.",
+  "next_step": "Check the DataNode logs for the listed block IDs (blk_7057985677710269394, blk_-6261833220433936064, blk_-3953750349537868389) to see if there are related errors or network timeouts."
+ },
+ "e78bfcde1099f30b363a9de0395ff3d7a1b0f277": {
+  "summary": "Between 07:56 and 08:01, 12 blocks could not be deleted because the server reported BlockInfo not found in volumeMap, with 25% of those blocks on server 10.251.122.38.",
+  "likely_cause": "The NameNode's block deletion process could not locate the block metadata on the DataNode, possibly due to a stale volumeMap on server 10.251.122.38.",
+  "next_step": "Run a dfsadmin -report on server 10.251.122.38 and then restart the DataNode service to refresh its volumeMap."
+ },
+ "9d18a43ca2546653085a1b13e56d1278d35d31c4": {
+  "summary": "Between 08:07 and 08:36, 30 blocks received empty packets.",
+  "likely_cause": "Possibly the DataNode write pipeline is getting empty packets from the client or network during block allocation.",
+  "next_step": "Check the DataNode logs for the listed block IDs and inspect network interfaces for packet loss, then restart the affected DataNode if needed."
+ },
+ "742418118e1c1a17f8cab648f52fefaa46e63c20": {
+  "summary": "Between 08:12 and 08:42, 82 blocks raised an IOException while being written.",
+  "likely_cause": "The writeBlock step on DataNodes is failing, possibly due to a read-stream problem.",
+  "next_step": "Inspect the DataNode logs for the reported block IDs and restart any DataNode showing repeated read errors."
+ },
+ "5e25af42b293a68bdd9952e1a09ea9f4739fd51d": {
+  "summary": "203 blocks created between 08:13 and 08:43 were flagged by the early model as likely to fail within 60 seconds of creation.",
+  "likely_cause": "The IOException while receiving blocks suggests a problem in the block write path on the DataNode.",
+  "next_step": "Inspect the DataNode logs for the reported block IDs and restart any DataNode showing repeated read/write errors."
+ },
+ "491de75beb1693e136457a035c266dd9bddfbc23": {
+  "summary": "Between 08:15 and 08:43, 28 blocks were reported as duplicate or orphan copies on many servers.",
+  "likely_cause": "Redundant addStoredBlock requests from DataNodes caused the NameNode to see duplicate block reports.",
+  "next_step": "Inspect the DataNode logs for the listed IPs (10.251.199.225, 10.251.199.150, 10.251.195.33) around the warning times and restart any DataNode showing repeated redundant reports."
+ },
+ "b6bee6d96a8e4fcac8bdd73777ab6231f2ccd642": {
+  "summary": "From 08:16 to 08:45, 140 blocks were created but did not reach three copies, causing writes to stall.",
+  "likely_cause": "Possible replication failures on DataNodes, as indicated by the \"Could not read from stream\" error during block receipt.",
+  "next_step": "Check the DataNode logs on the affected servers for replication errors and network I/O issues."
+ },
+ "8430f4ac3bf032c820c754d7374fe01d0aa00615": {
+  "summary": "Between 08:40 and 08:57, 20 blocks received empty packets.",
+  "likely_cause": "Possibly the DataNode network interface or client write path sent zero-length packets during block allocation.",
+  "next_step": "Check the DataNode logs for the listed block IDs and inspect network interface statistics for errors during that interval."
+ },
+ "45656eed89a69a78a76c1d58dc305ab771d24158": {
+  "summary": "205 blocks created between 08:43 and 09:13 were flagged by the early model 60 seconds after allocation.",
+  "likely_cause": "Possibly the block allocation and replication process on many DataNodes is encountering issues.",
+  "next_step": "Run a DataNode health check and inspect the block reports for the flagged blocks."
+ },
+ "a594ce7db8e1fff9f6c9c04bfcf1c7f3e6fbaf51": {
+  "summary": "Between 08:44 and 09:13, 74 blocks raised an exception while being written.",
+  "likely_cause": "The writeBlock step on DataNodes reported IOException \"Could not read from stream\".",
+  "next_step": "Inspect the DataNode logs and disk health on the affected servers for I/O errors."
+ },
+ "b265a7a78d821acb4d3a73fc05ff9a2e4f5662c0": {
+  "summary": "From 08:46 to 09:16, 140 blocks were still missing a third replica after being created.",
+  "likely_cause": "Replication to the third DataNode may be failing or delayed, possibly due to a DataNode or network issue.",
+  "next_step": "Check the replication queues and DataNode logs for the affected nodes to identify errors or timeouts."
+ },
+ "ae184191e7b8cacf7657b585247c8b88a34c6319": {
+  "summary": "Between 08:47 and 09:16 the NameNode logged 26 redundant addStoredBlock warnings for blocks that already had three copies.",
+  "likely_cause": "The DataNode at 10.251.71.193:50010 (and 10.251.203.4:50010) sent duplicate block reports, causing the NameNode to see extra copies.",
+  "next_step": "Inspect the DataNode logs on 10.251.71.193 and 10.251.203.4 for repeat block report errors and restart those DataNode services if needed."
+ },
+ "6f856224a0f5f7fe1a5a33a77be889bc31c07425": {
+  "summary": "Between 08:58 and 09:03 the system tried to delete 166 blocks but the server reported BlockInfo not found in volumeMap.",
+  "likely_cause": "The NameNode's delete operation could not locate the block metadata on the DataNode, possibly due to stale or corrupted volumeMap entries.",
+  "next_step": "Run `hdfs dfsadmin -fsck /` to identify missing blocks and then restart the affected DataNode(s) to refresh their volume maps."
+ },
+ "b4c4801c5bc65d62e55ee288ad1914f99f46d68c": {
+  "summary": "Between 09:10 and 09:12, 9 blocks received empty packets, with 22% involving server 10.251.214.130.",
+  "likely_cause": "Possibly the DataNode on server 10.251.214.130 is sending or receiving malformed packets during block transfer.",
+  "next_step": "SSH into 10.251.214.130 and examine the DataNode logs for errors or warnings around 09:10 to identify packet handling issues."
+ },
+ "6ca35897208d367bc53c5a70703ff4e4a736363d": {
+  "summary": "The early model flagged 162 blocks as likely to fail within 60 seconds of being created between 09:14 and 09:44.",
+  "likely_cause": "Possible write-path issues on DataNodes, as indicated by an IOException while receiving a block.",
+  "next_step": "Run `hdfs fsck / -blocks -locations` to locate the flagged blocks and inspect the corresponding DataNode logs for errors."
+ },
+ "9c940453f0d371c057f54b20de532eb08659018a": {
+  "summary": "Between 09:15 and 09:44, 69 blocks raised an IOException while being written.",
+  "likely_cause": "The writeBlock operation could not read from the input stream, possibly a DataNode or network issue.",
+  "next_step": "Inspect the DataNode logs for the affected nodes and verify network connectivity and disk health."
+ },
+ "5fe86cc6de84f91b8a9ddf299f276a90fbc4a243": {
+  "summary": "At 09:16, 20 blocks could not be deleted because the server did not have them, and 85% involve server 10.251.39.160.",
+  "likely_cause": "Possibly the volumeMap on server 10.251.39.160 is out of sync or the DataNode storage is missing the block files.",
+  "next_step": "Log into 10.251.39.160, inspect the DataNode logs for volumeMap errors, and restart the DataNode service to refresh its block metadata."
+ },
+ "13bdd65f38398175eb80b0a719a5424f91b3a9f7": {
+  "summary": "Writes stalled; 118 blocks still had no 3 copies 210s after being created between 09:16 and 09:46.",
+  "likely_cause": "Possible block write failures on DataNodes, indicated by IOException during block reception.",
+  "next_step": "Inspect the DataNode logs for errors around 09:13-09:15 and restart any DataNode showing repeated write exceptions."
+ },
+ "827c1dac31acc130ab5b8397e1df8713ba1bdb91": {
+  "summary": "Between 09:22 and 09:46, 20 blocks received empty packets on many servers.",
+  "likely_cause": "Possibly the DataNode packet receiver is getting zero-length packets from the client or network layer.",
+  "next_step": "Check the DataNode logs for the listed block IDs during that window and verify network interface counters for dropped or malformed packets."
+ },
+ "ccfd7854dfaeb2db26bc25520c2b2886856eb50f": {
+  "summary": "Between 09:19 and 09:48, 17 blocks were reported as duplicate or orphan copies.",
+  "likely_cause": "Redundant addStoredBlock requests from DataNodes (e.g., 10.251.202.181, 10.251.43.147, 10.251.126.5) caused the unexpected copy reports.",
+  "next_step": "Inspect the DataNode logs for the listed IPs during that window and restart any DataNode showing repeated redundant block reports."
+ },
+ "ab734e8f8ed2b7f504f8e0a8ee9ab9b63cc2ea88": {
+  "summary": "194 blocks were flagged by the early model within 60 seconds of creation between 09:44 and 10:14.",
+  "likely_cause": "A write failure during block reception, as shown by the IOException at block reception, possibly indicates a problem with the DataNode or network.",
+  "next_step": "Inspect the DataNode logs on the servers that handled those blocks for I/O errors and restart the affected DataNode services."
+ },
+ "9cd4eeba186f7926be077e201420a923bc7b1476": {
+  "summary": "Between 09:45 and 10:15, 77 blocks raised an exception while being written.",
+  "likely_cause": "The writeBlock step likely failed to read from the data stream on one or more DataNodes.",
+  "next_step": "Check the DataNode logs for I/O errors and verify disk health on the affected servers."
+ },
+ "6a2658ae28203f69293d3d64cc433f635e2a46af": {
+  "summary": "Writes stalled: 133 blocks still had no 3 copies 210s after being created between 09:46 and 10:16.",
+  "likely_cause": "A writeBlock operation threw an IOException while reading from the stream, preventing replication.",
+  "next_step": "Inspect the DataNode logs on the nodes that handled the failing blocks for the IOException details and verify network connectivity."
+ },
+ "0731e5f5e0e01f6134f7b706ff17cb880dd05d18": {
+  "summary": "Between 09:49 and 10:16, 19 blocks were reported as duplicate or orphan copies on many servers.",
+  "likely_cause": "Redundant addStoredBlock requests from DataNodes caused the NameNode to see duplicate block reports.",
+  "next_step": "Inspect the DataNode logs for the IPs 10.251.66.3, 10.251.111.130, and 10.251.126.83 and restart those DataNodes if duplicate reports persist."
+ },
+ "0b420254d4343a0c8b4f4f738ca2f4e487ecabdb": {
+  "summary": "Between 09:53 and 09:58, 15 blocks received empty packets.",
+  "likely_cause": "Possibly the DataNode write pipeline encountered missing data from the client during block allocation.",
+  "next_step": "Inspect the DataNode logs for the listed block IDs and check network interfaces for packet loss during that interval."
+ },
+ "793136fdd360ea37d11cd0508e2f0c2b5d251691": {
+  "summary": "Between 10:01 and 10:02 the system tried to delete several blocks but could not find their BlockInfo in the volumeMap.",
+  "likely_cause": "The volumeMap on one or more DataNodes is missing entries for those blocks, indicating a metadata inconsistency.",
+  "next_step": "Run an HDFS fsck (e.g., `hdfs dfsadmin -fsck / -blocks -locations`) on the affected directories and restart the DataNode(s) that reported the warnings."
+ },
+ "52f2f1eec365debfaa1b5a7bc9fded266c9cb2c9": {
+  "summary": "Between 10:11 and 10:37, 30 blocks received empty packets on many servers.",
+  "likely_cause": "Possibly the DataNode network or client write path sent empty packets during block allocation.",
+  "next_step": "Check the DataNode logs for the listed block IDs to see if there are network errors or write retries."
+ },
+ "41a9be2943a4afb789bebcec424f0e7b9d4d1ad6": {
+  "summary": "310 blocks created between 10:14 and 10:44 were flagged by the early model as likely to fail.",
+  "likely_cause": "The block allocation step may be exposing underlying storage or network issues on many servers.",
+  "next_step": "Run a block report query on the DataNodes to verify the health of the flagged block IDs."
+ },
+ "3b44759b74ca372d3821672f36558ad496521537": {
+  "summary": "Between 10:15 and 10:45, 142 blocks raised an exception while being written.",
+  "likely_cause": "The writeBlock operation received IOException \"Could not read from stream\", possibly indicating a DataNode read failure.",
+  "next_step": "Check the DataNode logs for the affected nodes during that window for I/O or network errors."
+ },
+ "7b9377d9eecad0c5d351ce3438aa878965ba3de8": {
+  "summary": "Between 10:16 and 10:46, 258 blocks were still missing a third replica after 210 seconds.",
+  "likely_cause": "Possibly the block replication pipeline or DataNode communication is failing, preventing the third copy from being written.",
+  "next_step": "Check the DataNode logs and the replication queues on the NameNode for errors related to these under-replicated blocks."
+ },
+ "fb4a8eea039b5dae0e24c3e84be73040c896dccf": {
+  "summary": "Between 10:23 and 10:52 the NameNode logged 44 redundant addStoredBlock warnings, indicating duplicate or orphan block copies.",
+  "likely_cause": "The DataNode at 10.251.199.159 (and others) sent duplicate block reports to the NameNode.",
+  "next_step": "Inspect the DataNode logs for 10.251.199.159 and related hosts around 10:23-10:52 and restart the affected DataNode(s) if duplicate reports persist."
+ },
+ "72aef27eb337d3e9215cbcafc6b8d2c5505035af": {
+  "summary": "171 blocks were flagged as likely to fail within the 60-second window from 10:44 to 11:03.",
+  "likely_cause": "The writeBlock step reported IOException \"Could not read from stream\" on several DataNodes, suggesting a possible network or DataNode read issue.",
+  "next_step": "Inspect the DataNode logs for the servers 10.251.126.255, 10.251.25.237, and 10.251.30.6 for errors around 10:43-10:44."
+ },
+ "bb6ff4db851b9f29213be0507d2be7429c792146": {
+  "summary": "41 blocks hit an exception while being written between 10:45 and 10:59.",
+  "likely_cause": "The writeBlock step received IOException \"Could not read from stream\", possibly indicating a DataNode read problem.",
+  "next_step": "Check the DataNode logs for the affected nodes during 10:45-10:59 and verify disk and network health."
+ },
+ "25bf0c7c6cdadeaa753c36d4498de10c76b5e0e6": {
+  "summary": "124 blocks still had no 3 copies 210s after being created between 10:46 and 11:03.",
+  "likely_cause": "WriteBlock operations reported \"Could not read from stream\" errors, possibly indicating DataNode read failures.",
+  "next_step": "Check the DataNode logs on the servers that reported the writeBlock exceptions and restart the affected DataNode services."
+ },
+ "fbb6898f7bfff56e5db14259644617aa34c53fd8": {
+  "summary": "Between 10:45 and 11:02, 17 blocks received empty packets on many servers.",
+  "likely_cause": "Possibly the DataNode packet receiver is encountering malformed or missing data during block transfer.",
+  "next_step": "Check the DataNode logs for the listed block IDs (blk_-34987998371822151, blk_6581521916630120356, blk_7288554907313660642) around the timestamps to identify any errors or network issues."
+ },
+ "459534f77d32d503c50fe195154e987a7aa3fe4f": {
+  "summary": "Between 10:55 and 11:04 the system reported 18 blocks with duplicate or orphan copies.",
+  "likely_cause": "Redundant addStoredBlock requests from the DataNode at 10.250.15.240 suggest a possible block-reporting glitch.",
+  "next_step": "Inspect the block report logs on 10.250.15.240 and restart its DataNode service if the reports are duplicated."
+ },
+ "74fd0524ed16b39213340ba7196cbb1a4f2cd970": {
+  "summary": "Between 11:04 and 11:06 the system tried to delete 21 blocks but got warnings that BlockInfo was not found in volumeMap.",
+  "likely_cause": "The NameNode attempted to delete blocks that were already missing from the DataNode's volumeMap, possibly due to stale metadata.",
+  "next_step": "Run `hdfs dfsadmin -fsck /` to identify missing blocks and then restart the affected DataNode(s) to refresh their block maps."
+ },
+ "154d88a582802ef114c79b3852322072bce0441f": {
+  "summary": "Between 07:43 and 08:53 the early model flagged 480 newly created blocks as likely to fail.",
+  "likely_cause": "The prediction model likely detected anomalies during block allocation or replication on many servers.",
+  "next_step": "Open the monitoring dashboard, locate the flagged block IDs, and check the health and logs of the DataNodes that host their replicas."
+ },
+ "2e18f365edb32365eab050ddd8bd618739fca01b": {
+  "summary": "Between 07:42 and 08:52, 198 blocks raised an exception while being written.",
+  "likely_cause": "The writeBlock step received IOException \"Could not read from stream\", possibly indicating a DataNode read problem.",
+  "next_step": "Inspect the DataNode logs for the affected blocks to identify any I/O or network errors."
+ },
+ "a55ba5e6851ef346db4690f2ee5c23fbc62e39dd": {
+  "summary": "Between 07:46 and 08:55, 356 blocks were still missing a third replica, indicating writes stalled.",
+  "likely_cause": "The writeBlock step reported an IOException, suggesting a problem reading or writing the block data on a DataNode.",
+  "next_step": "Inspect the DataNode logs for the nodes that reported the IOException and restart the affected DataNode services."
+ },
+ "bf8c8d0648a2e0f21c54a0b65ecd98496284c1fb": {
+  "summary": "58 blocks reported a duplicate or orphan copy between 07:44 and 08:51.",
+  "likely_cause": "Possibly the NameNode received redundant addStoredBlock requests from DataNodes.",
+  "next_step": "Review the block reports for the listed blocks on the affected DataNodes to verify replication state."
+ },
+ "c81d18857ba98f1d5fb7afcf9785bebe5962116b": {
+  "summary": "Between 07:42 and 08:52, 55 blocks received empty packets.",
+  "likely_cause": "Possibly the DataNode or network layer dropped data while writing those blocks.",
+  "next_step": "Check the DataNode logs for the listed block IDs and look for network or disk errors during that period."
+ },
+ "ded4674deb98a4492df0cb5cbf7583eb46de1b5c": {
+  "summary": "Between 07:56 and 08:01, 12 blocks could not be deleted and a quarter of them involved server 10.251.122.38.",
+  "likely_cause": "The DataNode on server 10.251.122.38 likely has inconsistent volumeMap entries, causing BlockInfo not found errors.",
+  "next_step": "Inspect the DataNode logs on 10.251.122.38 for volumeMap warnings and run an HDFS fsck to identify and repair missing block metadata."
+ },
+ "ce05d5ef774bad04fde4ecf2b51652c0de3a248d": {
+  "summary": "Between 08:53 and 10:03 the system flagged 413 blocks as likely to fail, with 84% of them confirmed by the full model.",
+  "likely_cause": "Possible write or replication errors on the DataNode side, as seen by an IOException while receiving a block.",
+  "next_step": "Inspect the DataNode logs for the nodes that reported the IOException to identify the root cause."
+ },
+ "73755faf4cdef40754a6692e297ce574f2cd9a29": {
+  "summary": "Writes stalled, 269 blocks still had no 3 copies 210s after being created between 08:56 and 10:06.",
+  "likely_cause": "Possible read-stream failures in the writeBlock step on several DataNodes.",
+  "next_step": "Inspect the DataNode logs and network connectivity for the nodes that reported \"Could not read from stream\" errors."
+ },
+ "2ef1e69737ae6edbe4bb570973f1306614e62835": {
+  "summary": "Between 08:55 and 10:01 the system reported 50 blocks with duplicate or orphan copies.",
+  "likely_cause": "Redundant addStoredBlock requests from DataNodes caused the NameNode to see extra copies.",
+  "next_step": "Inspect the DataNode logs on the servers that sent the redundant requests (e.g., 10.251.30.101, 10.251.125.193, 10.251.74.79) to find why they reported the same block twice."
+ },
+ "6e0200118305f3706bb72595ae49e80f4c82f4f3": {
+  "summary": "Between 08:53 and 10:02, 149 blocks raised an exception while being written.",
+  "likely_cause": "The writeBlock step on many DataNodes received IOException \"Could not read from stream\".",
+  "next_step": "Inspect the DataNode logs and disk health on the servers that reported the writeBlock exceptions."
+ },
+ "ea5803f81561627b743a751743801a6e9dafe1ef": {
+  "summary": "Between 08:58 and 09:16 the system tried to delete 186 blocks but could not find their BlockInfo in the volumeMap.",
+  "likely_cause": "The deletion step on the DataNode could not locate the block metadata, indicating a possible metadata inconsistency.",
+  "next_step": "Inspect the DataNode logs for the affected blocks and run an HDFS fsck to identify and repair missing block information."
+ },
+ "31545fa638f0c3775aa56cc5c36d438fef126dd7": {
+  "summary": "Between 08:53 and 09:58, 50 blocks received empty packets.",
+  "likely_cause": "Possibly the DataNode or network layer dropped data while receiving block writes.",
+  "next_step": "Check the DataNode logs for the listed block IDs to see if there are errors or timeouts during the same period."
+ },
+ "32ee12a9c792fb273229abbacac45c457bae7663": {
+  "summary": "Between 10:01 and 10:02 the system tried to delete three blocks but could not find their BlockInfo in the volume map.",
+  "likely_cause": "The NameNode's block deletion step could not locate the block metadata, possibly because the blocks were already removed or the volume map is out of sync.",
+  "next_step": "Inspect the DataNode logs for those block IDs and run an HDFS fsck to verify block health and metadata consistency."
+ },
+ "3d5617452178f222396537cd136fc44d80931866": {
+  "summary": "559 blocks were flagged as likely to fail within the hour from 10:03 to 11:03.",
+  "likely_cause": "The writeBlock step reported IOExceptions while reading from the stream, indicating possible data transfer issues.",
+  "next_step": "Inspect the DataNode logs and network connectivity for the servers that reported the writeBlock exceptions."
+ },
+ "11cf0f13db9791771ac2c276dbfa4bb860b72d23": {
+  "summary": "Between 10:03 and 10:59, 224 blocks raised an exception while being written.",
+  "likely_cause": "The writeBlock step received IOException \"Could not read from stream\", possibly indicating a DataNode read problem.",
+  "next_step": "Inspect the DataNode logs for the affected nodes and verify disk and network health."
+ },
+ "41a4bf5daf8d1b9e813b8ea4fb64d686f8e065b3": {
+  "summary": "448 blocks still had no 3 copies 210s after being created between 10:06 and 11:03.",
+  "likely_cause": "writeBlock operations reported IOException could not read from stream, so replication to other DataNodes likely failed.",
+  "next_step": "Inspect the DataNode logs and network connectivity for the nodes that reported the writeBlock exceptions to identify why the streams could not be read."
+ },
+ "18c091f7547838439423c972192213e694e57750": {
+  "summary": "Between 10:11 and 11:02 the system received empty packets for 47 blocks on many servers.",
+  "likely_cause": "Possibly the DataNode network or client write path is sending empty packets during block allocation.",
+  "next_step": "Check the DataNode logs for the listed block IDs to see why empty packets were generated."
+ },
+ "3ce1d493ca0b771b8852e921dbf949680c255186": {
+  "summary": "Between 10:07 and 11:04 the system reported 69 blocks with duplicate or orphan copies.",
+  "likely_cause": "Redundant addStoredBlock requests from DataNodes caused the NameNode to see extra copies.",
+  "next_step": "Inspect the DataNode logs for the listed hosts to find why they sent duplicate block reports."
+ },
+ "015d4f94290e40482caf8b672cf7abc904f349ce": {
+  "summary": "Between 11:04 and 11:06 the system tried to delete 21 blocks but could not find their BlockInfo in the volumeMap.",
+  "likely_cause": "The deletion step on the DataNode could not locate the block metadata, possibly because the blocks were already removed or the volumeMap is out of sync.",
+  "next_step": "Inspect the DataNode logs for the affected blocks and run an HDFS fsck to verify block health and replication."
+ },
+ "92b44342bbb2b720dde44700c541d1758df072f9": {
+  "summary": "5 VMs took 19.8 to 44.5 s to start, which is slower than the normal 13.1 s.",
+  "likely_cause": "Possibly the image creation step is delaying VM boot.",
+  "next_step": "Check the image service and compute node logs for any latency or errors during the image creation phase."
+ },
+ "0fcab76ee44c5c3d196ee1f2491c9b9a47455c62": {
+  "summary": "From 07:43 to 08:53, 480 new file blocks were marked unhealthy within a minute of creation.",
+  "likely_cause": "Possibly the block receiving/replication step on many DataNodes is failing.",
+  "next_step": "Inspect the health and logs of the DataNodes that reported block receives during that period."
+ },
+ "25c7b167997992155f8a3312094b3a2b89fee15b": {
+  "summary": "From 07:42 to 08:52, 198 file pieces failed to save due to write errors.",
+  "likely_cause": "The writeBlock step on the DataNodes is encountering IOException when reading the stream.",
+  "next_step": "Inspect the DataNode logs and hardware health for the nodes handling those blocks."
+ },
+ "12ec4c1b715ba53ca7bded9fc3cea445b31f6e66": {
+  "summary": "Between 07:46 and 08:55, 356 file pieces still lacked all three copies.",
+  "likely_cause": "A writeBlock exception prevented some replicas from being written, possibly on the DataNode handling blk_1304146096147655717.",
+  "next_step": "Inspect the DataNode logs for the reported exception and verify network connectivity to the source host."
+ },
+ "1759dde5c797b7ae305e0958e353f2adbfd010ac": {
+  "summary": "From 07:44 to 08:51, 58 file pieces appeared as duplicate or leftover copies.",
+  "likely_cause": "Redundant addStoredBlock requests from several DataNodes caused extra replica records.",
+  "next_step": "Inspect the logs of the DataNodes at 10.251.91.159, 10.251.125.174, and 10.251.107.242 for replica handling errors."
+ },
+ "76ac2991a2383d2a380555046204adc8a0dfda12": {
+  "summary": "From 07:42 to 08:52 the system received empty data for 55 file pieces while trying to save them.",
+  "likely_cause": "The DataNode write path is getting empty packets, possibly due to a network glitch or mis-configured client.",
+  "next_step": "Inspect the DataNode and network logs for the time window to see why packets were empty and restart the affected DataNode if needed."
+ },
+ "99085ef58e13be9765f80a6a4787a35157553aef": {
+  "summary": "From 07:56 to 08:01 the server reported that 12 block deletions failed because the blocks were not found.",
+  "likely_cause": "The NameNode attempted to delete blocks that are missing from the server's volumeMap, indicating a possible metadata inconsistency.",
+  "next_step": "Inspect the volumeMap on server 10.251.122.38 and run a filesystem consistency check to reconcile missing block entries."
+ },
+ "11ff5dd492605a04236ff151e6ea6333aa5d4032": {
+  "summary": "Between 08:53 and 10:03, 413 new file blocks were marked unhealthy shortly after creation.",
+  "likely_cause": "Possible replication failures during the writeBlock step on several DataNodes.",
+  "next_step": "Inspect the DataNode logs for the reported writeBlock exceptions and restart any nodes showing repeated I/O errors."
+ },
+ "991e6a1700984c2f829725428c5ab0525c78bf5d": {
+  "summary": "From 08:56 to 10:06, 269 file pieces still did not have all three copies.",
+  "likely_cause": "WriteBlock operations reported \"Could not read from stream\" errors, indicating possible data transfer failures on the datanodes.",
+  "next_step": "Inspect the datanode logs and network connectivity for the nodes that reported the writeBlock exceptions."
+ },
+ "c4644778c093a78a2bc397a0e1f55939ad6df9d7": {
+  "summary": "From 08:55 to 10:01 the NameNode received redundant addStoredBlock requests for 50 blocks, creating extra copies.",
+  "likely_cause": "The block allocation step sent duplicate addStoredBlock calls, possibly due to a race condition in the DataNode replication handler.",
+  "next_step": "Inspect the DataNode logs on the listed servers (10.251.30.101, 10.251.125.193, 10.251.74.79) for duplicate replication messages and verify the replication queue state."
+ },
+ "c718a00f94d91d65421599d96406fb629e0020af": {
+  "summary": "From 08:53 to 10:02, 149 file pieces failed to save due to write errors.",
+  "likely_cause": "The writeBlock step reported IOException \"Could not read from stream\" on multiple blocks, indicating a possible DataNode read issue.",
+  "next_step": "Inspect the DataNode logs for the affected blocks to identify any I/O or network problems."
+ },
+ "cfff8e09ba8ce5ef0f1e5810793333e331b54710": {
+  "summary": "From 08:58 to 09:16 the system tried to delete 186 file pieces but could not find their block info on many servers.",
+  "likely_cause": "The delete operation hit missing BlockInfo entries in the volumeMap, indicating a metadata inconsistency in the block manager.",
+  "next_step": "Inspect the NameNode and DataNode logs for block metadata errors and run an HDFS fsck to locate and reconcile the missing blocks."
+ },
+ "3711433a9e1fbce5346084b87ffa9a477435cf32": {
+  "summary": "From 08:53 to 09:58 the system received empty data for 50 file pieces while trying to save them.",
+  "likely_cause": "The DataNode or network layer is sending empty packets during block allocation, causing the write to receive no data.",
+  "next_step": "Inspect the DataNode logs for the listed block IDs to see why empty packets were generated."
+ },
+ "924062d43e2b7e547224065081de0d608ca83c21": {
+  "summary": "From 10:01 to 10:02 the system tried to delete 28 file pieces but three blocks were not found in the volume map.",
+  "likely_cause": "The delete operation could not locate BlockInfo entries, possibly due to a metadata inconsistency in the volume map.",
+  "next_step": "Inspect the DataNode logs for those block IDs and run an HDFS fsck to identify missing or corrupt replicas."
+ },
+ "e70c14ac31738be7664f57be2c3624ce4534f42b": {
+  "summary": "From 10:03 to 11:03, 559 new file pieces were marked unhealthy soon after creation.",
+  "likely_cause": "The writeBlock step reported IOException \"Could not read from stream\", suggesting a problem in the DataNode write pipeline.",
+  "next_step": "Inspect the DataNode logs and network connections for the nodes that reported the writeBlock exceptions."
+ },
+ "4dcf90a69040fd373d94a21d582362b16ea229c2": {
+  "summary": "From 10:03 to 10:59, 224 file pieces failed to save due to write errors.",
+  "likely_cause": "The writeBlock step is throwing IOException, possibly a DataNode read-stream problem.",
+  "next_step": "Inspect the DataNode logs for the reported block IDs to find the underlying I/O issue."
+ },
+ "240fff577d2b05acb3e3a946b0bc457b4dd03b2e": {
+  "summary": "From 10:06 to 11:03, 448 file pieces still lacked all three copies.",
+  "likely_cause": "The writeBlock steps reported \"Could not read from stream\" errors, possibly preventing replication.",
+  "next_step": "Inspect the DataNode logs and network connectivity for the blocks that failed to write and restart the replication process for those blocks."
+ },
+ "e130f66eaa9392a1c91cff4b73d862f79babf889": {
+  "summary": "From 10:11 to 11:02, 47 file pieces were received as empty data while being saved.",
+  "likely_cause": "Possibly the DataNode packet handling step is failing to deliver block data.",
+  "next_step": "Check the DataNode logs for errors around the empty packet messages and verify network connectivity between the affected nodes."
+ },
+ "22cfe5cb4e3f56ed43360c82dc481516339e9a9f": {
+  "summary": "From 10:07 to 11:04, 69 file pieces appeared as duplicate or leftover copies.",
+  "likely_cause": "Redundant addStoredBlock requests from DataNodes caused extra block registrations.",
+  "next_step": "Inspect the DataNode block report logs for the listed servers and reconcile duplicate block entries in the NameNode."
+ },
+ "f57538a26383a96cee1880281760218494a1257d": {
+  "summary": "From 11:04 to 11:06 the system tried to delete 21 file pieces but the server could not find the block info.",
+  "likely_cause": "The delete operation hit a missing BlockInfo in the volumeMap, indicating a metadata inconsistency on the DataNode.",
+  "next_step": "Inspect the DataNode logs for the affected blocks and run an HDFS fsck to locate and repair any missing or corrupt block metadata."
+ }
+}

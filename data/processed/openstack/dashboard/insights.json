@@ -1,0 +1,52 @@
+{
+ "insights": [
+  {
+   "title": "Failures slow down one step: disk image to VM start",
+   "metric": "3.4x slower",
+   "link": "lifecycle",
+   "detail": "The 4 failed VMs took 22.4 to 44.5 seconds. Normal VMs take 13.1, and the slowest of all took 15.3. Every other step was normal."
+  },
+  {
+   "title": "A timing rule catches every real failure",
+   "metric": "4 of 4",
+   "link": "anomalies",
+   "detail": "It raised 5 alarms and 4 were labelled failures. The other VM was also slower than every normal VM and started between two labelled failures."
+  },
+  {
+   "title": "The cloud went silent and nothing reported it",
+   "metric": "5.6 hours",
+   "link": "anomalies",
+   "detail": "Right after a login-service failure on 17 May, API requests fell from 68 to 0.2 per minute and no new VMs were created. The test workload ending would look the same."
+  },
+  {
+   "title": "The login service fails at the same minute each day",
+   "metric": "06:25",
+   "link": "anomalies",
+   "detail": "Both days, the API could not verify logins and returned HTTP 503. On 17 May, p95 response time rose to 2.24s against a normal 0.37s. The repeat time suggests a scheduled job."
+  },
+  {
+   "title": "The failure run contains no errors at all",
+   "metric": "0 errors",
+   "link": "explore",
+   "detail": "It has 275 warnings, at the same rate as normal runs (1.5% of lines). Error counting would miss every failure."
+  },
+  {
+   "title": "Most 'abnormal' VMs are healthy",
+   "metric": "4 of 198",
+   "link": "quality",
+   "detail": "Only 4 VMs in the failure run are confirmed failures. Treating all 198 as failures lets a model that detects nothing score 90.4% accuracy."
+  },
+  {
+   "title": "A background cleanup job keeps crashing",
+   "metric": "8 times",
+   "link": "anomalies",
+   "detail": "The image cache cleanup could not open a VM's disk file. These crashes produce 192 of the 196 error lines, all during normal operation."
+  },
+  {
+   "title": "Almost all warnings are one harmless message",
+   "metric": "98%",
+   "link": "explore",
+   "detail": "'Unknown base file' appears 3,059 times, at the same rate in normal and failure runs. Filtering it leaves 59 warnings to read."
+  }
+ ]
+}

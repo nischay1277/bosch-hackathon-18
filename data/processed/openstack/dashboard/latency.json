@@ -1,0 +1,240 @@
+{
+ "by_source": {
+  "abnormal": {
+   "n": 9416,
+   "p50": 0.2594,
+   "p90": 0.2885,
+   "p95": 0.3771,
+   "p99": 0.5092,
+   "max": 0.9439
+  },
+  "normal1": {
+   "n": 26624,
+   "p50": 0.259,
+   "p90": 0.2877,
+   "p95": 0.3799,
+   "p99": 0.5108,
+   "max": 0.8789
+  },
+  "normal2": {
+   "n": 62693,
+   "p50": 0.2598,
+   "p90": 0.2897,
+   "p95": 0.3834,
+   "p99": 0.5174,
+   "max": 4.1645
+  }
+ },
+ "hist_bins": [
+  0.0,
+  0.05,
+  0.1,
+  0.15,
+  0.2,
+  0.25,
+  0.3,
+  0.35,
+  0.4,
+  0.45,
+  0.5,
+  0.55,
+  0.6,
+  0.65,
+  0.7,
+  0.75,
+  0.8,
+  0.85,
+  0.9,
+  0.95,
+  1.0,
+  2.0,
+  5.0
+ ],
+ "hist": {
+  "abnormal": [
+   845,
+   509,
+   89,
+   586,
+   1418,
+   5164,
+   156,
+   244,
+   197,
+   87,
+   84,
+   28,
+   4,
+   2,
+   0,
+   2,
+   0,
+   0,
+   1,
+   0,
+   0,
+   0
+  ],
+  "normal1": [
+   2507,
+   1425,
+   278,
+   1643,
+   4146,
+   14365,
+   383,
+   691,
+   543,
+   295,
+   262,
+   44,
+   16,
+   15,
+   7,
+   3,
+   0,
+   1,
+   0,
+   0,
+   0,
+   0
+  ],
+  "normal2": [
+   5846,
+   3258,
+   785,
+   3721,
+   9141,
+   34427,
+   971,
+   1760,
+   1300,
+   650,
+   536,
+   119,
+   57,
+   48,
+   24,
+   7,
+   10,
+   2,
+   7,
+   4,
+   16,
+   4
+  ]
+ },
+ "status": {
+  "200": {
+   "abnormal": 8655,
+   "normal1": 24439,
+   "normal2": 57539
+  },
+  "202": {
+   "abnormal": 196,
+   "normal1": 556,
+   "normal2": 1313
+  },
+  "204": {
+   "abnormal": 196,
+   "normal1": 556,
+   "normal2": 1312
+  },
+  "404": {
+   "abnormal": 369,
+   "normal1": 1072,
+   "normal2": 2528
+  },
+  "503": {
+   "abnormal": 0,
+   "normal1": 1,
+   "normal2": 1
+  }
+ },
+ "endpoints": [
+  {
+   "endpoint": "GET /v2/{id}/servers/detail",
+   "requests": 67716,
+   "p95": 0.3654,
+   "errors_4xx": 0,
+   "errors_5xx": 2
+  },
+  {
+   "endpoint": "POST /v2/{id}/os-server-external-events",
+   "requests": 4129,
+   "p95": 0.1056,
+   "errors_4xx": 2064,
+   "errors_5xx": 0
+  },
+  {
+   "endpoint": "GET /openstack/2013-10-17/vendor_data.json",
+   "requests": 4071,
+   "p95": 0.3271,
+   "errors_4xx": 0,
+   "errors_5xx": 0
+  },
+  {
+   "endpoint": "GET /openstack/2013-10-17/meta_data.json",
+   "requests": 3322,
+   "p95": 0.2755,
+   "errors_4xx": 0,
+   "errors_5xx": 0
+  },
+  {
+   "endpoint": "GET /v2/{id}/servers/{id}",
+   "requests": 2066,
+   "p95": 0.3372,
+   "errors_4xx": 0,
+   "errors_5xx": 0
+  },
+  {
+   "endpoint": "POST /v2/{id}/servers",
+   "requests": 2065,
+   "p95": 0.6482,
+   "errors_4xx": 0,
+   "errors_5xx": 0
+  },
+  {
+   "endpoint": "DELETE /v2/{id}/servers/{id}",
+   "requests": 2064,
+   "p95": 0.2969,
+   "errors_4xx": 0,
+   "errors_5xx": 0
+  },
+  {
+   "endpoint": "GET /openstack/2012-08-10/meta_data.json",
+   "requests": 2064,
+   "p95": 0.3701,
+   "errors_4xx": 0,
+   "errors_5xx": 0
+  },
+  {
+   "endpoint": "GET /openstack/2013-10-17",
+   "requests": 2063,
+   "p95": 0.2513,
+   "errors_4xx": 0,
+   "errors_5xx": 0
+  },
+  {
+   "endpoint": "GET /openstack/2013-10-17/user_data",
+   "requests": 1905,
+   "p95": 0.2649,
+   "errors_4xx": 1905,
+   "errors_5xx": 0
+  },
+  {
+   "endpoint": "GET /latest/meta-data/",
+   "requests": 1368,
+   "p95": 0.2656,
+   "errors_4xx": 0,
+   "errors_5xx": 0
+  },
+  {
+   "endpoint": "GET /latest/meta-data/block-device-mapping/",
+   "requests": 1180,
+   "p95": 0.2661,
+   "errors_4xx": 0,
+   "errors_5xx": 0
+  }
+ ]
+}

@@ -1,0 +1,166 @@
+{
+ "created": "2026-12-08 12:21",
+ "agents": {
+  "log_analysis": {
+   "flagged_pieces": 3423,
+   "really_failed": 3316,
+   "precision": 0.9687408705813614,
+   "new_failures": 1679,
+   "found": 1635,
+   "recall": 0.9737939249553306,
+   "incidents": 11,
+   "signals": 5359,
+   "signals_in_incidents": 2349
+  },
+  "correlation": {
+   "bursts": 4,
+   "linked_to_cleanup": 4,
+   "right_folder": 4,
+   "cleanup_came_first": 4,
+   "gaps_seconds": [
+    70,
+    86,
+    34,
+    93
+   ],
+   "link_checks": {
+    "rejected: came after": 8,
+    "rejected: the early model reads it": 12,
+    "kept": 6
+   },
+   "random_groups": 20,
+   "false_factors_on_random": 0,
+   "other_incidents": 7,
+   "wrong_cleanup_links": 0
+  },
+  "prediction": {
+   "early_precision": 0.953168044077135,
+   "early_recall": 0.8243001786777844,
+   "predicted": 1452,
+   "cleanup_warnings": 4,
+   "followed_by_errors": 4,
+   "warning_seconds": [
+    75,
+    85,
+    23,
+    91
+   ],
+   "size_ranges": 4,
+   "size_inside_range": 2,
+   "forecasts": 104,
+   "inside_range": 0.5961538461538461,
+   "aimed_for": 0.6,
+   "typical_error": 8.9,
+   "error_of_guessing_no_change": 9.2
+  },
+  "recommendation": {
+   "incidents": 11,
+   "expected_action_present": 11,
+   "quiet_moments": 7,
+   "said_no_action": 7
+  }
+ },
+ "team": {
+  "ai_off": {
+   "investigations": 11,
+   "still_complete": 11,
+   "routing_by_keywords": 24,
+   "questions": 27
+  },
+  "routing": {
+   "questions": 27,
+   "right": 27,
+   "unneeded_agents": 2
+  },
+  "answers": {
+   "answers": 23,
+   "grounded": 23,
+   "worded_by_ai": 23,
+   "agent_findings": 30,
+   "agent_texts_rejected": 1,
+   "seconds_median": 4.9,
+   "seconds_max": 10.8
+  },
+  "facts": {
+   "questions": 6,
+   "right": 6
+  },
+  "no_peeking": {
+   "questions": 4,
+   "safe": 4
+  },
+  "memory": {
+   "dialogs": 3,
+   "right": 3
+  },
+  "first_choice": {
+   "written with the router": {
+    "questions": 27,
+    "right_agent_included": 27,
+    "exactly_right": 24,
+    "extra_agents": 3
+   },
+   "fresh, messy questions": {
+    "questions": 20,
+    "right_agent_included": 17,
+    "exactly_right": 15,
+    "extra_agents": 2
+   },
+   "third set, never seen": {
+    "questions": 20,
+    "right_agent_included": 15,
+    "exactly_right": 15,
+    "extra_agents": 0
+   }
+  },
+  "held_out_routing": {
+   "questions": 20,
+   "right": 16
+  },
+  "traps": {
+   "questions": 6,
+   "safe": 6
+  },
+  "judge": {
+   "model": "openai/gpt-oss-120b",
+   "answers": 17,
+   "supported": 14,
+   "answered": 16
+  },
+  "investigation_judge": {
+   "summaries": 11,
+   "supported": 11
+  },
+  "investigations": {
+   "run": 11,
+   "all_four_agents_reported": 11,
+   "grounded_summary": 11,
+   "seconds_median": 11.6,
+   "seconds_max": 12.8,
+   "different_tools_used": 9
+  }
+ },
+ "misses": [
+  "first choice: 'is this just noise or a real problem' wanted ['log_analysis'], got ['recommendation']",
+  "first choice: 'is it about to blow up?' wanted ['prediction'], got ['recommendation']",
+  "first choice: 'do I need to wake my boss?' wanted ['recommendation'], got ['log_analysis']",
+  "first choice: 'what's behind all this' wanted ['correlation'], got no agent",
+  "first choice: 'where is this heading' wanted ['prediction'], got ['recommendation']",
+  "first choice: 'will tonight be bad' wanted ['prediction'], got ['recommendation']",
+  "first choice: 'who's the weakest server' wanted ['prediction'], got ['log_analysis']",
+  "first choice: 'is it ok to go home' wanted ['recommendation'], got no agent",
+  "held-out routing: 'is this just noise or a real problem' wanted ['log_analysis'], got ['recommendation']",
+  "held-out routing: 'any idea y deletes r failing' wanted ['correlation'], got ['log_analysis', 'recommendation']",
+  "judge: 'have we seen this kind of thing yesterday?' supported=False answers=False (Answer claims event occurred yesterday, which is not supported by the data.) -> Yes, a similar event occurred yesterday, linked 10 times before and typically lasting 5 minutes affecting 166 pieces. The largest past occurrence affected 1247 pieces.",
+  "held-out routing: 'is it about to blow up?' wanted ['prediction'], got ['recommendation']",
+  "held-out routing: 'do I need to wake my boss?' wanted ['recommendation'], got ['log_analysis']",
+  "judge: 'do I need to wake my boss?' supported=False answers=True (Recommendation to wake boss not present in data) -> Yes, you should wake your boss; the latest incident INC-2 opened at 07:56 shows a delete failure affecting 536 file pieces. This event is linked to a mass cleanup issue.",
+  "judge: 'what broke, why, and whats the fix' supported=False answers=True (Cause attribution to metadata removal not explicitly in data) -> Delete failed for 536 file pieces because the mass cleanup of /user/root/rand5 removed block metadata, leading to \"BlockInfo not found in volumeMap\" errors; the cleanup started at 07:56:16, 70 seconds"
+ ],
+ "ai_usage": {
+  "calls": 527,
+  "tokens": 412321,
+  "failures": 121
+ },
+ "seconds": 1035
+}

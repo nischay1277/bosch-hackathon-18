@@ -1,0 +1,144 @@
+{
+ "checks": [
+  {
+   "check": "Total log lines",
+   "expected": "207,820",
+   "actual": "207,820",
+   "status": "pass",
+   "why": "Matches the line count loghub publishes for OpenStack, so nothing was lost on load."
+  },
+  {
+   "check": "Lines in openstack_normal1.log",
+   "expected": "52,312",
+   "actual": "52,312",
+   "status": "pass",
+   "why": "Each raw file was read completely."
+  },
+  {
+   "check": "Lines in openstack_normal2.log",
+   "expected": "137,074",
+   "actual": "137,074",
+   "status": "pass",
+   "why": "Each raw file was read completely."
+  },
+  {
+   "check": "Lines in openstack_abnormal.log",
+   "expected": "18,434",
+   "actual": "18,434",
+   "status": "pass",
+   "why": "Each raw file was read completely."
+  },
+  {
+   "check": "Lines that failed to parse",
+   "expected": "0",
+   "actual": "0",
+   "status": "pass",
+   "why": "Every line was split into time / level / service / message."
+  },
+  {
+   "check": "Empty values in 'timestamp'",
+   "expected": "0",
+   "actual": "0",
+   "status": "pass",
+   "why": "Key columns must always be filled."
+  },
+  {
+   "check": "Empty values in 'level'",
+   "expected": "0",
+   "actual": "0",
+   "status": "pass",
+   "why": "Key columns must always be filled."
+  },
+  {
+   "check": "Empty values in 'service'",
+   "expected": "0",
+   "actual": "0",
+   "status": "pass",
+   "why": "Key columns must always be filled."
+  },
+  {
+   "check": "Empty values in 'component'",
+   "expected": "0",
+   "actual": "0",
+   "status": "pass",
+   "why": "Key columns must always be filled."
+  },
+  {
+   "check": "Empty values in 'template_id'",
+   "expected": "0",
+   "actual": "0",
+   "status": "pass",
+   "why": "Key columns must always be filled."
+  },
+  {
+   "check": "Lines matched to loghub's 43 expert templates",
+   "expected": "> 99%",
+   "actual": "99.897%",
+   "status": "pass",
+   "why": "Almost every line maps to a known, human-checked event type."
+  },
+  {
+   "check": "Lines needing an automatic template",
+   "expected": "small",
+   "actual": "30 lines, 7 templates",
+   "status": "pass",
+   "why": "Rare messages loghub's sample never saw (mostly errors) - kept, not dropped."
+  },
+  {
+   "check": "Template IDs agree with loghub's parsed 2k sample",
+   "expected": "100%",
+   "actual": "100.00% (time alignment 100%)",
+   "status": "pass",
+   "why": "Our parser gives the same event IDs as loghub's reference file."
+  },
+  {
+   "check": "Time order in normal1",
+   "expected": "lines in time order",
+   "actual": "0 lines step back (max -0.0s)",
+   "status": "pass",
+   "why": "Raw files interleave nova-api and nova-compute; small steps back are expected. We always sort by time."
+  },
+  {
+   "check": "Time order in normal2",
+   "expected": "lines in time order",
+   "actual": "0 lines step back (max -0.0s)",
+   "status": "pass",
+   "why": "Raw files interleave nova-api and nova-compute; small steps back are expected. We always sort by time."
+  },
+  {
+   "check": "Time order in abnormal",
+   "expected": "lines in time order",
+   "actual": "0 lines step back (max -0.0s)",
+   "status": "pass",
+   "why": "Raw files interleave nova-api and nova-compute; small steps back are expected. We always sort by time."
+  },
+  {
+   "check": "Exact duplicate lines",
+   "expected": "0",
+   "actual": "0",
+   "status": "pass",
+   "why": "Duplicates would inflate counts."
+  },
+  {
+   "check": "VM instances (normal runs / abnormal run)",
+   "expected": "1,871 / 198 (AIT benchmark split)",
+   "actual": "1,871 / 198",
+   "status": "pass",
+   "why": "Same VM counts as the published AIT train/test files."
+  },
+  {
+   "check": "Labelled faulty VMs found in abnormal run",
+   "expected": "4",
+   "actual": "4",
+   "status": "pass",
+   "why": "All ground-truth failures are present in the data."
+  },
+  {
+   "check": "VMs with a full lifecycle (built and destroyed)",
+   "expected": "> 95%",
+   "actual": "99.8%",
+   "status": "pass",
+   "why": "Incomplete VMs are cut off at file edges; they are kept but flagged."
+  }
+ ]
+}

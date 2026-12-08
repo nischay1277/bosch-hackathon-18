@@ -1,0 +1,203 @@
+{
+ "services": [
+  {
+   "service": "nova-api",
+   "lines": 102868,
+   "share": 0.495,
+   "levels": {
+    "INFO": 102862,
+    "ERROR": 2,
+    "WARNING": 2,
+    "CRITICAL": 2
+   },
+   "components": {
+    "nova.osapi_compute.wsgi.server": 78330,
+    "nova.metadata.wsgi.server": 20403,
+    "nova.api.openstack.compute.server_external_events": 2065,
+    "nova.api.openstack.wsgi": 2064,
+    "keystonemiddleware.auth_token": 6
+   },
+   "top_templates": [
+    {
+     "template_id": "E25",
+     "template": "<*> \"GET <*>\" status: <*> len: <*> time: <*>.<*>",
+     "count": 90475
+    },
+    {
+     "template_id": "E26",
+     "template": "<*> \"POST <*>\" status: <*> len: <*> time: <*>.<*>",
+     "count": 6194
+    },
+    {
+     "template_id": "E31",
+     "template": "Creating event network-vif-plugged:<*>-<*>-<*>-<*>-<*> for instance <*>",
+     "count": 2065
+    },
+    {
+     "template_id": "E24",
+     "template": "<*> \"DELETE <*>\" status: <*> len: <*> time: <*>.<*>",
+     "count": 2064
+    },
+    {
+     "template_id": "E33",
+     "template": "HTTP exception thrown: No instances found for any event",
+     "count": 2064
+    }
+   ]
+  },
+  {
+   "service": "nova-compute",
+   "lines": 104086,
+   "share": 0.5008,
+   "levels": {
+    "INFO": 100778,
+    "WARNING": 3116,
+    "ERROR": 192
+   },
+   "components": {
+    "nova.virt.libvirt.imagecache": 45298,
+    "nova.compute.manager": 24784,
+    "nova.compute.claims": 16520,
+    "nova.virt.libvirt.driver": 10336,
+    "nova.compute.resource_tracker": 6956,
+    "oslo_service.periodic_task": 192
+   },
+   "top_templates": [
+    {
+     "template_id": "E34",
+     "template": "image <*> at (<*>): checking",
+     "count": 12043
+    },
+    {
+     "template_id": "E35",
+     "template": "image <*> at (<*>): in use: on this node <*> local, <*> on other nodes sharing this instance storage",
+     "count": 12043
+    },
+    {
+     "template_id": "E27",
+     "template": "Active base files: <*>",
+     "count": 12035
+    },
+    {
+     "template_id": "E21",
+     "template": "[instance: <*>] VM Resumed (Lifecycle Event)",
+     "count": 4132
+    },
+    {
+     "template_id": "E7",
+     "template": "[instance: <*>] During sync_power_state the instance has a pending task (spawning). Skip.",
+     "count": 4049
+    }
+   ]
+  },
+  {
+   "service": "nova-scheduler",
+   "lines": 866,
+   "share": 0.0042,
+   "levels": {
+    "INFO": 866
+   },
+   "components": {
+    "nova.scheduler.host_manager": 866
+   },
+   "top_templates": [
+    {
+     "template_id": "E39",
+     "template": "Successfully synced instances from host '<*>'.",
+     "count": 502
+    },
+    {
+     "template_id": "E40",
+     "template": "The instance sync for host '<*>' did not match. Re-created its InstanceList.",
+     "count": 364
+    }
+   ]
+  }
+ ],
+ "components": [
+  {
+   "service": "nova-api",
+   "component": "nova.osapi_compute.wsgi.server",
+   "lines": 78330,
+   "warnings": 0,
+   "errors": 0
+  },
+  {
+   "service": "nova-compute",
+   "component": "nova.virt.libvirt.imagecache",
+   "lines": 45298,
+   "warnings": 3059,
+   "errors": 0
+  },
+  {
+   "service": "nova-compute",
+   "component": "nova.compute.manager",
+   "lines": 24784,
+   "warnings": 45,
+   "errors": 0
+  },
+  {
+   "service": "nova-api",
+   "component": "nova.metadata.wsgi.server",
+   "lines": 20403,
+   "warnings": 0,
+   "errors": 0
+  },
+  {
+   "service": "nova-compute",
+   "component": "nova.compute.claims",
+   "lines": 16520,
+   "warnings": 0,
+   "errors": 0
+  },
+  {
+   "service": "nova-compute",
+   "component": "nova.virt.libvirt.driver",
+   "lines": 10336,
+   "warnings": 12,
+   "errors": 0
+  },
+  {
+   "service": "nova-compute",
+   "component": "nova.compute.resource_tracker",
+   "lines": 6956,
+   "warnings": 0,
+   "errors": 0
+  },
+  {
+   "service": "nova-api",
+   "component": "nova.api.openstack.compute.server_external_events",
+   "lines": 2065,
+   "warnings": 0,
+   "errors": 0
+  },
+  {
+   "service": "nova-api",
+   "component": "nova.api.openstack.wsgi",
+   "lines": 2064,
+   "warnings": 0,
+   "errors": 0
+  },
+  {
+   "service": "nova-scheduler",
+   "component": "nova.scheduler.host_manager",
+   "lines": 866,
+   "warnings": 0,
+   "errors": 0
+  },
+  {
+   "service": "nova-compute",
+   "component": "oslo_service.periodic_task",
+   "lines": 192,
+   "warnings": 0,
+   "errors": 192
+  },
+  {
+   "service": "nova-api",
+   "component": "keystonemiddleware.auth_token",
+   "lines": 6,
+   "warnings": 2,
+   "errors": 4
+  }
+ ]
+}

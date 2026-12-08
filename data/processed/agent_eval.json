@@ -1,0 +1,213 @@
+{
+ "created": "2026-12-07 17:13",
+ "openstack": {
+  "runs": {
+   "abnormal": {
+    "name": "Failure-injection run",
+    "lines": 18434,
+    "vms": 198,
+    "alerts": 1,
+    "alert_titles": [
+     "VMs slow to start"
+    ],
+    "vms_flagged": 5,
+    "set_aside": 3,
+    "seconds_without_ai": 4.2,
+    "same_answer_twice": true,
+    "evidence_verified": 1
+   },
+   "normal2": {
+    "name": "Normal run 2",
+    "lines": 137074,
+    "vms": 1314,
+    "alerts": 5,
+    "alert_titles": [
+     "A cleanup job keeps crashing",
+     "Login service failed",
+     "API requests became slow",
+     "The cloud went quiet",
+     "API requests became slow"
+    ],
+    "vms_flagged": 0,
+    "set_aside": 14,
+    "seconds_without_ai": 4.8,
+    "same_answer_twice": true,
+    "evidence_verified": 5
+   },
+   "normal1": {
+    "name": "Normal run 1",
+    "lines": 52312,
+    "vms": 557,
+    "alerts": 1,
+    "alert_titles": [
+     "Login service failed"
+    ],
+    "vms_flagged": 0,
+    "set_aside": 5,
+    "seconds_without_ai": 2.7,
+    "same_answer_twice": true,
+    "evidence_verified": 1
+   }
+  },
+  "detection": {
+   "tp": 4,
+   "fp": 1,
+   "fn": 0,
+   "precision": 0.8,
+   "recall": 1.0,
+   "f1": 0.888888888888889
+  },
+  "warning_seconds_before_vm_ready": {
+   "n": 5,
+   "min": 10.4,
+   "median": 15.0,
+   "max": 34.4
+  },
+  "held_out_normal": {
+   "vms": 1314,
+   "false_alarms": 0
+  }
+ },
+ "hdfs": {
+  "period": [
+   "2008-11-11 07:42:33",
+   "2008-11-11 11:17:00"
+  ],
+  "lines": 2163436,
+  "blocks": 115013,
+  "failed_blocks": 1679,
+  "alerts": 19,
+  "detection": {
+   "tp": 1632,
+   "fp": 107,
+   "fn": 47,
+   "precision": 0.9384703852788959,
+   "recall": 0.9720071471113758,
+   "f1": 0.9549444119368052
+  },
+  "by_type": [
+   {
+    "title": "New data likely to fail",
+    "alerts": 3,
+    "blocks": 1452,
+    "failed": 1384,
+    "precision": 0.953168044077135
+   },
+   {
+    "title": "Backup copies missing",
+    "alerts": 3,
+    "blocks": 1073,
+    "failed": 1034,
+    "precision": 0.9636533084808947
+   },
+   {
+    "title": "Errors while saving data",
+    "alerts": 3,
+    "blocks": 571,
+    "failed": 571,
+    "precision": 1.0
+   },
+   {
+    "title": "Delete failed, data not found",
+    "alerts": 4,
+    "blocks": 247,
+    "failed": 247,
+    "precision": 1.0
+   },
+   {
+    "title": "Extra copies nobody expected",
+    "alerts": 3,
+    "blocks": 177,
+    "failed": 177,
+    "precision": 1.0
+   },
+   {
+    "title": "Empty data received",
+    "alerts": 3,
+    "blocks": 152,
+    "failed": 152,
+    "precision": 1.0
+   }
+  ],
+  "early": {
+   "seconds_after_creation": 60,
+   "failed_blocks_flagged": 1384,
+   "warned_before_any_rule": 492,
+   "never_seen_by_rules": 29,
+   "seconds_ahead_of_rules": {
+    "n": 492,
+    "min": 150.0,
+    "median": 150.0,
+    "max": 3141.0
+   }
+  },
+  "models": {
+   "early": {
+    "tp": 1384,
+    "fp": 68,
+    "fn": 295,
+    "tn": 113266,
+    "precision": 0.953168044077135,
+    "recall": 0.8243001786777844,
+    "f1": 0.884062599808368,
+    "accuracy": 0.9968438350447341
+   },
+   "catboost": {
+    "tp": 1609,
+    "fp": 2,
+    "fn": 70,
+    "tn": 113332,
+    "precision": 0.9987585350713842,
+    "recall": 0.9583085169743896,
+    "f1": 0.9781155015197569,
+    "accuracy": 0.9993739838105258
+   },
+   "isolation_forest": {
+    "tp": 1046,
+    "fp": 355,
+    "fn": 633,
+    "tn": 112979,
+    "precision": 0.7466095645967167,
+    "recall": 0.6229898749255509,
+    "f1": 0.6792207792207793,
+    "accuracy": 0.9914096667333258
+   }
+  },
+  "same_answer_twice": true,
+  "seconds_without_ai": 5.9,
+  "evidence_verified": 19
+ },
+ "explanations": {
+  "writer_model": "openai/gpt-oss-120b",
+  "written": 26,
+  "by_ai": 26,
+  "rejected_by_number_check": 0,
+  "failed_calls_fell_back": 0,
+  "seconds_total": 8.4
+ },
+ "judge": {
+  "model": "qwen/qwen3.8-27b",
+  "scored": 26,
+  "of": 26,
+  "grounded": 4.58,
+  "grounded_4_or_more": 25,
+  "useful": 4.23,
+  "useful_4_or_more": 23,
+  "clear": 4.96,
+  "clear_4_or_more": 26,
+  "weakest": [
+   {
+    "alert": "New data likely to fail",
+    "problem": "Claims IOException errors exist, but no such errors appear in the provided log lines."
+   },
+   {
+    "alert": "API requests became slow",
+    "problem": "Next step targets a specific host not confirmed as the bottleneck."
+   },
+   {
+    "alert": "API requests became slow",
+    "problem": "Next step is generic; ignores low request count (2/min) in data."
+   }
+  ]
+ }
+}

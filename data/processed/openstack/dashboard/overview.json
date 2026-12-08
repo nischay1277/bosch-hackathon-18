@@ -1,0 +1,78 @@
+{
+ "dataset": "OpenStack (loghub) - nova cloud compute logs",
+ "total_lines": 207820,
+ "total_vms": 2069,
+ "n_templates": 51,
+ "n_services": 3,
+ "n_components": 12,
+ "n_requests": 90406,
+ "n_incidents": 12,
+ "lines_with_instance": 0.2481,
+ "levels": {
+  "INFO": 204506,
+  "WARNING": 3118,
+  "ERROR": 194,
+  "CRITICAL": 2
+ },
+ "runs": [
+  {
+   "source": "normal1",
+   "file": "openstack_normal1.log",
+   "kind": "normal operation",
+   "start": "2017-05-16T00:00:00.008000",
+   "end": "2017-05-16T06:25:02.870000",
+   "hours": 6.4175,
+   "lines": 52312,
+   "vms": 557,
+   "levels": {
+    "INFO": 51431,
+    "WARNING": 855,
+    "ERROR": 25,
+    "CRITICAL": 1
+   },
+   "lines_per_min": 135.8585
+  },
+  {
+   "source": "normal2",
+   "file": "openstack_normal2.log",
+   "kind": "normal operation",
+   "start": "2017-05-16T15:15:54.960000",
+   "end": "2017-05-17T12:02:35.320000",
+   "hours": 20.7779,
+   "lines": 137074,
+   "vms": 1314,
+   "levels": {
+    "INFO": 134916,
+    "WARNING": 1988,
+    "ERROR": 169,
+    "CRITICAL": 1
+   },
+   "lines_per_min": 109.9519
+  },
+  {
+   "source": "abnormal",
+   "file": "openstack_abnormal.log",
+   "kind": "failure-injection run",
+   "start": "2017-05-14T19:39:01.445000",
+   "end": "2017-05-14T21:56:25.531000",
+   "hours": 2.29,
+   "lines": 18434,
+   "vms": 198,
+   "levels": {
+    "INFO": 18159,
+    "WARNING": 275
+   },
+   "lines_per_min": 134.1616
+  }
+ ],
+ "labels": {
+  "strict": [
+   "1643649d-2f42-4303-bfcd-7798baec19f9",
+   "544fd51c-4edc-4780-baae-ba1d80a0acfc",
+   "a445709b-6ad0-40ec-8860-bec60b6ca0c2",
+   "ae651dff-c7ad-43d6-ac96-bbcd820ccca8"
+  ],
+  "n_strict": 4,
+  "n_loose": 198
+ }
+}

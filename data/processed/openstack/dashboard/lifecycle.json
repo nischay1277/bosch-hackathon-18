@@ -1,0 +1,267 @@
+{
+ "canonical_sequence": [
+  {
+   "template_id": "E1",
+   "template": "[instance: <*>] Attempting claim: memory <*> MB, disk <*> GB, vcpus <*> CPU"
+  },
+  {
+   "template_id": "E17",
+   "template": "[instance: <*>] Total memory: <*> MB, used: <*>.<*> MB"
+  },
+  {
+   "template_id": "E10",
+   "template": "[instance: <*>] memory limit: <*>.<*> MB, free: <*>.<*> MB"
+  },
+  {
+   "template_id": "E16",
+   "template": "[instance: <*>] Total disk: <*> GB, used: <*>.<*> GB"
+  },
+  {
+   "template_id": "E6",
+   "template": "[instance: <*>] disk limit not specified, defaulting to unlimited"
+  },
+  {
+   "template_id": "E18",
+   "template": "[instance: <*>] Total vcpu: <*> VCPU, used: <*>.<*> VCPU"
+  },
+  {
+   "template_id": "E19",
+   "template": "[instance: <*>] vcpu limit not specified, defaulting to unlimited"
+  },
+  {
+   "template_id": "E2",
+   "template": "[instance: <*>] Claim successful"
+  },
+  {
+   "template_id": "E3",
+   "template": "[instance: <*>] Creating image"
+  },
+  {
+   "template_id": "E22",
+   "template": "[instance: <*>] VM Started (Lifecycle Event)"
+  },
+  {
+   "template_id": "E20",
+   "template": "[instance: <*>] VM Paused (Lifecycle Event)"
+  },
+  {
+   "template_id": "E7",
+   "template": "[instance: <*>] During sync_power_state the instance has a pending task (spawning). Skip."
+  },
+  {
+   "template_id": "E21",
+   "template": "[instance: <*>] VM Resumed (Lifecycle Event)"
+  },
+  {
+   "template_id": "E9",
+   "template": "[instance: <*>] Instance spawned successfully."
+  },
+  {
+   "template_id": "E15",
+   "template": "[instance: <*>] Took <*>.<*> seconds to spawn the instance on the hypervisor."
+  },
+  {
+   "template_id": "E7",
+   "template": "[instance: <*>] During sync_power_state the instance has a pending task (spawning). Skip."
+  },
+  {
+   "template_id": "E21",
+   "template": "[instance: <*>] VM Resumed (Lifecycle Event)"
+  },
+  {
+   "template_id": "E12",
+   "template": "[instance: <*>] Took <*>.<*> seconds to build instance."
+  },
+  {
+   "template_id": "E11",
+   "template": "[instance: <*>] Terminating instance"
+  },
+  {
+   "template_id": "E8",
+   "template": "[instance: <*>] Instance destroyed successfully."
+  },
+  {
+   "template_id": "E4",
+   "template": "[instance: <*>] Deleting instance files <*>"
+  },
+  {
+   "template_id": "E5",
+   "template": "[instance: <*>] Deletion of <*> complete"
+  },
+  {
+   "template_id": "E14",
+   "template": "[instance: <*>] Took <*>.<*> seconds to destroy the instance on the hypervisor."
+  },
+  {
+   "template_id": "E13",
+   "template": "[instance: <*>] Took <*>.<*> seconds to deallocate network for instance."
+  },
+  {
+   "template_id": "E23",
+   "template": "[instance: <*>] VM Stopped (Lifecycle Event)"
+  }
+ ],
+ "phases": [
+  {
+   "phase": "claim",
+   "from": "E1",
+   "to": "E2",
+   "label": "Resource claim (memory/disk/cpu)",
+   "normal": {
+    "median": 0.037,
+    "scale": 0.5,
+    "p95": 0.043,
+    "p99": 0.051,
+    "max": 0.166,
+    "n": 1869
+   },
+   "faulty": {
+    "544fd51c-4edc-4780-baae-ba1d80a0acfc": 0.036,
+    "ae651dff-c7ad-43d6-ac96-bbcd820ccca8": 0.043,
+    "a445709b-6ad0-40ec-8860-bec60b6ca0c2": 0.041,
+    "d7d68893-c44f-4e7c-8d4b-0e7801d62776": 0.037,
+    "1643649d-2f42-4303-bfcd-7798baec19f9": 0.037
+   }
+  },
+  {
+   "phase": "claim_to_image",
+   "from": "E2",
+   "to": "E3",
+   "label": "Claim done -> start creating disk image",
+   "normal": {
+    "median": 0.588,
+    "scale": 0.5,
+    "p95": 0.709,
+    "p99": 0.8156,
+    "max": 1.033,
+    "n": 1869
+   },
+   "faulty": {
+    "544fd51c-4edc-4780-baae-ba1d80a0acfc": 0.786,
+    "ae651dff-c7ad-43d6-ac96-bbcd820ccca8": 0.672,
+    "a445709b-6ad0-40ec-8860-bec60b6ca0c2": 0.684,
+    "d7d68893-c44f-4e7c-8d4b-0e7801d62776": 0.741,
+    "1643649d-2f42-4303-bfcd-7798baec19f9": 0.669
+   }
+  },
+  {
+   "phase": "image_to_boot",
+   "from": "E3",
+   "to": "E22",
+   "label": "Create disk image -> VM started on hypervisor",
+   "normal": {
+    "median": 13.08,
+    "scale": 0.5,
+    "p95": 13.6147,
+    "p99": 14.5478,
+    "max": 15.298,
+    "n": 1868
+   },
+   "faulty": {
+    "544fd51c-4edc-4780-baae-ba1d80a0acfc": 34.647,
+    "ae651dff-c7ad-43d6-ac96-bbcd820ccca8": 22.444,
+    "a445709b-6ad0-40ec-8860-bec60b6ca0c2": 44.454,
+    "d7d68893-c44f-4e7c-8d4b-0e7801d62776": 19.808,
+    "1643649d-2f42-4303-bfcd-7798baec19f9": 25.217
+   }
+  },
+  {
+   "phase": "boot_to_ready",
+   "from": "E22",
+   "to": "E9",
+   "label": "VM started -> spawned successfully (network plugged)",
+   "normal": {
+    "median": 6.644,
+    "scale": 0.6079,
+    "p95": 7.5926,
+    "p99": 7.7383,
+    "max": 8.164,
+    "n": 1869
+   },
+   "faulty": {
+    "544fd51c-4edc-4780-baae-ba1d80a0acfc": 7.164,
+    "ae651dff-c7ad-43d6-ac96-bbcd820ccca8": 7.014,
+    "a445709b-6ad0-40ec-8860-bec60b6ca0c2": 6.263,
+    "d7d68893-c44f-4e7c-8d4b-0e7801d62776": 6.881,
+    "1643649d-2f42-4303-bfcd-7798baec19f9": 6.047
+   }
+  },
+  {
+   "phase": "alive",
+   "from": "E9",
+   "to": "E11",
+   "label": "Running -> terminate requested",
+   "normal": {
+    "median": 7.699,
+    "scale": 0.6093,
+    "p95": 8.396,
+    "p99": 8.5507,
+    "max": 9.067,
+    "n": 1868
+   },
+   "faulty": {
+    "544fd51c-4edc-4780-baae-ba1d80a0acfc": 7.561,
+    "ae651dff-c7ad-43d6-ac96-bbcd820ccca8": 7.286,
+    "a445709b-6ad0-40ec-8860-bec60b6ca0c2": 7.792,
+    "d7d68893-c44f-4e7c-8d4b-0e7801d62776": 7.011,
+    "1643649d-2f42-4303-bfcd-7798baec19f9": 7.221
+   }
+  },
+  {
+   "phase": "teardown",
+   "from": "E11",
+   "to": "E8",
+   "label": "Terminate -> instance destroyed",
+   "normal": {
+    "median": 0.216,
+    "scale": 0.5,
+    "p95": 0.219,
+    "p99": 0.2363,
+    "max": 0.616,
+    "n": 1868
+   },
+   "faulty": {
+    "544fd51c-4edc-4780-baae-ba1d80a0acfc": 0.215,
+    "ae651dff-c7ad-43d6-ac96-bbcd820ccca8": 0.215,
+    "a445709b-6ad0-40ec-8860-bec60b6ca0c2": 0.218,
+    "d7d68893-c44f-4e7c-8d4b-0e7801d62776": 0.215,
+    "1643649d-2f42-4303-bfcd-7798baec19f9": 0.217
+   }
+  }
+ ],
+ "steps": {
+  "build": {
+   "median": 20.54,
+   "scale": 0.6227,
+   "p95": 21.8,
+   "p99": 22.3156,
+   "max": 23.34,
+   "n": 1869
+  },
+  "spawn": {
+   "median": 19.74,
+   "scale": 0.6227,
+   "p95": 20.98,
+   "p99": 21.4932,
+   "max": 22.56,
+   "n": 1869
+  },
+  "destroy": {
+   "median": 1.02,
+   "scale": 0.5,
+   "p95": 1.08,
+   "p99": 1.14,
+   "max": 1.52,
+   "n": 1868
+  },
+  "deallocate_network": {
+   "median": 0.47,
+   "scale": 0.5,
+   "p95": 0.59,
+   "p99": 0.66,
+   "max": 2.19,
+   "n": 1869
+  }
+ },
+ "canonical_share_normal": 0.8402
+}

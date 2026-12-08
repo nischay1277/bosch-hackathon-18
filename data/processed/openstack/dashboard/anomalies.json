@@ -1,0 +1,1176 @@
+{
+ "instances": [
+  {
+   "type": "slow_vm_lifecycle",
+   "instance_id": "a445709b-6ad0-40ec-8860-bec60b6ca0c2",
+   "source": "abnormal",
+   "time": "2017-05-14T21:42:42.319000",
+   "score": 62.748,
+   "worst_step": "image_to_boot",
+   "reason": "Disk image to VM start took 44.5s. Normal VMs take 13.1s, and the slowest took 15.3s.",
+   "label_strict": 1,
+   "severity": "high",
+   "evidence": [
+    {
+     "timestamp": "2017-05-14 21:42:42.319",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E1",
+     "message": "[instance: a445709b-6ad0-40ec-8860-bec60b6ca0c2] Attempting claim: memory 2048 MB, disk 20 GB, vcpus 1 CPU"
+    },
+    {
+     "timestamp": "2017-05-14 21:42:42.320",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E17",
+     "message": "[instance: a445709b-6ad0-40ec-8860-bec60b6ca0c2] Total memory: 64172 MB, used: 512.00 MB"
+    },
+    {
+     "timestamp": "2017-05-14 21:42:42.321",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E10",
+     "message": "[instance: a445709b-6ad0-40ec-8860-bec60b6ca0c2] memory limit: 96258.00 MB, free: 95746.00 MB"
+    },
+    {
+     "timestamp": "2017-05-14 21:42:42.322",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E16",
+     "message": "[instance: a445709b-6ad0-40ec-8860-bec60b6ca0c2] Total disk: 15 GB, used: 0.00 GB"
+    },
+    {
+     "timestamp": "2017-05-14 21:42:42.324",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E6",
+     "message": "[instance: a445709b-6ad0-40ec-8860-bec60b6ca0c2] disk limit not specified, defaulting to unlimited"
+    },
+    {
+     "timestamp": "2017-05-14 21:42:42.324",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E18",
+     "message": "[instance: a445709b-6ad0-40ec-8860-bec60b6ca0c2] Total vcpu: 16 VCPU, used: 0.00 VCPU"
+    },
+    {
+     "timestamp": "2017-05-14 21:42:42.325",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E19",
+     "message": "[instance: a445709b-6ad0-40ec-8860-bec60b6ca0c2] vcpu limit not specified, defaulting to unlimited"
+    },
+    {
+     "timestamp": "2017-05-14 21:42:42.360",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E2",
+     "message": "[instance: a445709b-6ad0-40ec-8860-bec60b6ca0c2] Claim successful"
+    },
+    {
+     "timestamp": "2017-05-14 21:42:43.044",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E3",
+     "message": "[instance: a445709b-6ad0-40ec-8860-bec60b6ca0c2] Creating image"
+    },
+    {
+     "timestamp": "2017-05-14 21:43:27.498",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E22",
+     "message": "[instance: a445709b-6ad0-40ec-8860-bec60b6ca0c2] VM Started (Lifecycle Event)"
+    },
+    {
+     "timestamp": "2017-05-14 21:43:27.561",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E20",
+     "message": "[instance: a445709b-6ad0-40ec-8860-bec60b6ca0c2] VM Paused (Lifecycle Event)"
+    },
+    {
+     "timestamp": "2017-05-14 21:43:27.679",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E7",
+     "message": "[instance: a445709b-6ad0-40ec-8860-bec60b6ca0c2] During sync_power_state the instance has a pending task (spawning). Skip."
+    },
+    {
+     "timestamp": "2017-05-14 21:43:33.752",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E21",
+     "message": "[instance: a445709b-6ad0-40ec-8860-bec60b6ca0c2] VM Resumed (Lifecycle Event)"
+    },
+    {
+     "timestamp": "2017-05-14 21:43:33.761",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E9",
+     "message": "[instance: a445709b-6ad0-40ec-8860-bec60b6ca0c2] Instance spawned successfully."
+    },
+    {
+     "timestamp": "2017-05-14 21:43:33.762",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E15",
+     "message": "[instance: a445709b-6ad0-40ec-8860-bec60b6ca0c2] Took 50.72 seconds to spawn the instance on the hypervisor."
+    },
+    {
+     "timestamp": "2017-05-14 21:43:33.869",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E7",
+     "message": "[instance: a445709b-6ad0-40ec-8860-bec60b6ca0c2] During sync_power_state the instance has a pending task (spawning). Skip."
+    },
+    {
+     "timestamp": "2017-05-14 21:43:33.870",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E21",
+     "message": "[instance: a445709b-6ad0-40ec-8860-bec60b6ca0c2] VM Resumed (Lifecycle Event)"
+    },
+    {
+     "timestamp": "2017-05-14 21:43:33.901",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E12",
+     "message": "[instance: a445709b-6ad0-40ec-8860-bec60b6ca0c2] Took 51.59 seconds to build instance."
+    },
+    {
+     "timestamp": "2017-05-14 21:43:41.553",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E11",
+     "message": "[instance: a445709b-6ad0-40ec-8860-bec60b6ca0c2] Terminating instance"
+    },
+    {
+     "timestamp": "2017-05-14 21:43:41.771",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E8",
+     "message": "[instance: a445709b-6ad0-40ec-8860-bec60b6ca0c2] Instance destroyed successfully."
+    },
+    {
+     "timestamp": "2017-05-14 21:43:42.454",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E4",
+     "message": "[instance: a445709b-6ad0-40ec-8860-bec60b6ca0c2] Deleting instance files /var/lib/nova/instances/a445709b-6ad0-40ec-8860-bec60b6ca0c2_del"
+    },
+    {
+     "timestamp": "2017-05-14 21:43:42.456",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E5",
+     "message": "[instance: a445709b-6ad0-40ec-8860-bec60b6ca0c2] Deletion of /var/lib/nova/instances/a445709b-6ad0-40ec-8860-bec60b6ca0c2_del complete"
+    },
+    {
+     "timestamp": "2017-05-14 21:43:42.575",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E14",
+     "message": "[instance: a445709b-6ad0-40ec-8860-bec60b6ca0c2] Took 1.02 seconds to destroy the instance on the hypervisor."
+    },
+    {
+     "timestamp": "2017-05-14 21:43:43.198",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E13",
+     "message": "[instance: a445709b-6ad0-40ec-8860-bec60b6ca0c2] Took 0.62 seconds to deallocate network for instance."
+    },
+    {
+     "timestamp": "2017-05-14 21:43:56.880",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E23",
+     "message": "[instance: a445709b-6ad0-40ec-8860-bec60b6ca0c2] VM Stopped (Lifecycle Event)"
+    }
+   ]
+  },
+  {
+   "type": "slow_vm_lifecycle",
+   "instance_id": "544fd51c-4edc-4780-baae-ba1d80a0acfc",
+   "source": "abnormal",
+   "time": "2017-05-14T21:07:37.102000",
+   "score": 43.134,
+   "worst_step": "image_to_boot",
+   "reason": "Disk image to VM start took 34.6s. Normal VMs take 13.1s, and the slowest took 15.3s.",
+   "label_strict": 1,
+   "severity": "high",
+   "evidence": [
+    {
+     "timestamp": "2017-05-14 21:07:37.102",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E1",
+     "message": "[instance: 544fd51c-4edc-4780-baae-ba1d80a0acfc] Attempting claim: memory 2048 MB, disk 20 GB, vcpus 1 CPU"
+    },
+    {
+     "timestamp": "2017-05-14 21:07:37.103",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E17",
+     "message": "[instance: 544fd51c-4edc-4780-baae-ba1d80a0acfc] Total memory: 64172 MB, used: 512.00 MB"
+    },
+    {
+     "timestamp": "2017-05-14 21:07:37.103",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E10",
+     "message": "[instance: 544fd51c-4edc-4780-baae-ba1d80a0acfc] memory limit: 96258.00 MB, free: 95746.00 MB"
+    },
+    {
+     "timestamp": "2017-05-14 21:07:37.104",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E16",
+     "message": "[instance: 544fd51c-4edc-4780-baae-ba1d80a0acfc] Total disk: 15 GB, used: 0.00 GB"
+    },
+    {
+     "timestamp": "2017-05-14 21:07:37.105",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E6",
+     "message": "[instance: 544fd51c-4edc-4780-baae-ba1d80a0acfc] disk limit not specified, defaulting to unlimited"
+    },
+    {
+     "timestamp": "2017-05-14 21:07:37.105",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E18",
+     "message": "[instance: 544fd51c-4edc-4780-baae-ba1d80a0acfc] Total vcpu: 16 VCPU, used: 0.00 VCPU"
+    },
+    {
+     "timestamp": "2017-05-14 21:07:37.106",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E19",
+     "message": "[instance: 544fd51c-4edc-4780-baae-ba1d80a0acfc] vcpu limit not specified, defaulting to unlimited"
+    },
+    {
+     "timestamp": "2017-05-14 21:07:37.138",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E2",
+     "message": "[instance: 544fd51c-4edc-4780-baae-ba1d80a0acfc] Claim successful"
+    },
+    {
+     "timestamp": "2017-05-14 21:07:37.924",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E3",
+     "message": "[instance: 544fd51c-4edc-4780-baae-ba1d80a0acfc] Creating image"
+    },
+    {
+     "timestamp": "2017-05-14 21:08:12.571",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E22",
+     "message": "[instance: 544fd51c-4edc-4780-baae-ba1d80a0acfc] VM Started (Lifecycle Event)"
+    },
+    {
+     "timestamp": "2017-05-14 21:08:12.636",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E20",
+     "message": "[instance: 544fd51c-4edc-4780-baae-ba1d80a0acfc] VM Paused (Lifecycle Event)"
+    },
+    {
+     "timestamp": "2017-05-14 21:08:12.757",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E7",
+     "message": "[instance: 544fd51c-4edc-4780-baae-ba1d80a0acfc] During sync_power_state the instance has a pending task (spawning). Skip."
+    },
+    {
+     "timestamp": "2017-05-14 21:08:19.729",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E21",
+     "message": "[instance: 544fd51c-4edc-4780-baae-ba1d80a0acfc] VM Resumed (Lifecycle Event)"
+    },
+    {
+     "timestamp": "2017-05-14 21:08:19.735",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E9",
+     "message": "[instance: 544fd51c-4edc-4780-baae-ba1d80a0acfc] Instance spawned successfully."
+    },
+    {
+     "timestamp": "2017-05-14 21:08:19.736",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E15",
+     "message": "[instance: 544fd51c-4edc-4780-baae-ba1d80a0acfc] Took 41.81 seconds to spawn the instance on the hypervisor."
+    },
+    {
+     "timestamp": "2017-05-14 21:08:19.873",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E7",
+     "message": "[instance: 544fd51c-4edc-4780-baae-ba1d80a0acfc] During sync_power_state the instance has a pending task (spawning). Skip."
+    },
+    {
+     "timestamp": "2017-05-14 21:08:19.874",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E21",
+     "message": "[instance: 544fd51c-4edc-4780-baae-ba1d80a0acfc] VM Resumed (Lifecycle Event)"
+    },
+    {
+     "timestamp": "2017-05-14 21:08:19.900",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E12",
+     "message": "[instance: 544fd51c-4edc-4780-baae-ba1d80a0acfc] Took 42.81 seconds to build instance."
+    },
+    {
+     "timestamp": "2017-05-14 21:08:27.296",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E11",
+     "message": "[instance: 544fd51c-4edc-4780-baae-ba1d80a0acfc] Terminating instance"
+    },
+    {
+     "timestamp": "2017-05-14 21:08:27.511",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E8",
+     "message": "[instance: 544fd51c-4edc-4780-baae-ba1d80a0acfc] Instance destroyed successfully."
+    },
+    {
+     "timestamp": "2017-05-14 21:08:28.178",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E4",
+     "message": "[instance: 544fd51c-4edc-4780-baae-ba1d80a0acfc] Deleting instance files /var/lib/nova/instances/544fd51c-4edc-4780-baae-ba1d80a0acfc_del"
+    },
+    {
+     "timestamp": "2017-05-14 21:08:28.179",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E5",
+     "message": "[instance: 544fd51c-4edc-4780-baae-ba1d80a0acfc] Deletion of /var/lib/nova/instances/544fd51c-4edc-4780-baae-ba1d80a0acfc_del complete"
+    },
+    {
+     "timestamp": "2017-05-14 21:08:28.299",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E14",
+     "message": "[instance: 544fd51c-4edc-4780-baae-ba1d80a0acfc] Took 1.00 seconds to destroy the instance on the hypervisor."
+    },
+    {
+     "timestamp": "2017-05-14 21:08:28.836",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E13",
+     "message": "[instance: 544fd51c-4edc-4780-baae-ba1d80a0acfc] Took 0.54 seconds to deallocate network for instance."
+    },
+    {
+     "timestamp": "2017-05-14 21:08:42.508",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E23",
+     "message": "[instance: 544fd51c-4edc-4780-baae-ba1d80a0acfc] VM Stopped (Lifecycle Event)"
+    }
+   ]
+  },
+  {
+   "type": "slow_vm_lifecycle",
+   "instance_id": "1643649d-2f42-4303-bfcd-7798baec19f9",
+   "source": "abnormal",
+   "time": "2017-05-14T21:46:48.622000",
+   "score": 24.274,
+   "worst_step": "image_to_boot",
+   "reason": "Disk image to VM start took 25.2s. Normal VMs take 13.1s, and the slowest took 15.3s.",
+   "label_strict": 1,
+   "severity": "high",
+   "evidence": [
+    {
+     "timestamp": "2017-05-14 21:46:48.622",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E1",
+     "message": "[instance: 1643649d-2f42-4303-bfcd-7798baec19f9] Attempting claim: memory 2048 MB, disk 20 GB, vcpus 1 CPU"
+    },
+    {
+     "timestamp": "2017-05-14 21:46:48.624",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E17",
+     "message": "[instance: 1643649d-2f42-4303-bfcd-7798baec19f9] Total memory: 64172 MB, used: 512.00 MB"
+    },
+    {
+     "timestamp": "2017-05-14 21:46:48.624",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E10",
+     "message": "[instance: 1643649d-2f42-4303-bfcd-7798baec19f9] memory limit: 96258.00 MB, free: 95746.00 MB"
+    },
+    {
+     "timestamp": "2017-05-14 21:46:48.625",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E16",
+     "message": "[instance: 1643649d-2f42-4303-bfcd-7798baec19f9] Total disk: 15 GB, used: 0.00 GB"
+    },
+    {
+     "timestamp": "2017-05-14 21:46:48.625",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E6",
+     "message": "[instance: 1643649d-2f42-4303-bfcd-7798baec19f9] disk limit not specified, defaulting to unlimited"
+    },
+    {
+     "timestamp": "2017-05-14 21:46:48.626",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E18",
+     "message": "[instance: 1643649d-2f42-4303-bfcd-7798baec19f9] Total vcpu: 16 VCPU, used: 0.00 VCPU"
+    },
+    {
+     "timestamp": "2017-05-14 21:46:48.626",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E19",
+     "message": "[instance: 1643649d-2f42-4303-bfcd-7798baec19f9] vcpu limit not specified, defaulting to unlimited"
+    },
+    {
+     "timestamp": "2017-05-14 21:46:48.659",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E2",
+     "message": "[instance: 1643649d-2f42-4303-bfcd-7798baec19f9] Claim successful"
+    },
+    {
+     "timestamp": "2017-05-14 21:46:49.328",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E3",
+     "message": "[instance: 1643649d-2f42-4303-bfcd-7798baec19f9] Creating image"
+    },
+    {
+     "timestamp": "2017-05-14 21:47:14.545",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E22",
+     "message": "[instance: 1643649d-2f42-4303-bfcd-7798baec19f9] VM Started (Lifecycle Event)"
+    },
+    {
+     "timestamp": "2017-05-14 21:47:14.603",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E20",
+     "message": "[instance: 1643649d-2f42-4303-bfcd-7798baec19f9] VM Paused (Lifecycle Event)"
+    },
+    {
+     "timestamp": "2017-05-14 21:47:14.721",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E7",
+     "message": "[instance: 1643649d-2f42-4303-bfcd-7798baec19f9] During sync_power_state the instance has a pending task (spawning). Skip."
+    },
+    {
+     "timestamp": "2017-05-14 21:47:20.583",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E21",
+     "message": "[instance: 1643649d-2f42-4303-bfcd-7798baec19f9] VM Resumed (Lifecycle Event)"
+    },
+    {
+     "timestamp": "2017-05-14 21:47:20.592",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E9",
+     "message": "[instance: 1643649d-2f42-4303-bfcd-7798baec19f9] Instance spawned successfully."
+    },
+    {
+     "timestamp": "2017-05-14 21:47:20.593",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E15",
+     "message": "[instance: 1643649d-2f42-4303-bfcd-7798baec19f9] Took 31.27 seconds to spawn the instance on the hypervisor."
+    },
+    {
+     "timestamp": "2017-05-14 21:47:20.705",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E7",
+     "message": "[instance: 1643649d-2f42-4303-bfcd-7798baec19f9] During sync_power_state the instance has a pending task (spawning). Skip."
+    },
+    {
+     "timestamp": "2017-05-14 21:47:20.706",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E21",
+     "message": "[instance: 1643649d-2f42-4303-bfcd-7798baec19f9] VM Resumed (Lifecycle Event)"
+    },
+    {
+     "timestamp": "2017-05-14 21:47:20.726",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E12",
+     "message": "[instance: 1643649d-2f42-4303-bfcd-7798baec19f9] Took 32.12 seconds to build instance."
+    },
+    {
+     "timestamp": "2017-05-14 21:47:27.813",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E11",
+     "message": "[instance: 1643649d-2f42-4303-bfcd-7798baec19f9] Terminating instance"
+    },
+    {
+     "timestamp": "2017-05-14 21:47:28.030",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E8",
+     "message": "[instance: 1643649d-2f42-4303-bfcd-7798baec19f9] Instance destroyed successfully."
+    },
+    {
+     "timestamp": "2017-05-14 21:47:28.714",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E4",
+     "message": "[instance: 1643649d-2f42-4303-bfcd-7798baec19f9] Deleting instance files /var/lib/nova/instances/1643649d-2f42-4303-bfcd-7798baec19f9_del"
+    },
+    {
+     "timestamp": "2017-05-14 21:47:28.717",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E5",
+     "message": "[instance: 1643649d-2f42-4303-bfcd-7798baec19f9] Deletion of /var/lib/nova/instances/1643649d-2f42-4303-bfcd-7798baec19f9_del complete"
+    },
+    {
+     "timestamp": "2017-05-14 21:47:28.841",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E14",
+     "message": "[instance: 1643649d-2f42-4303-bfcd-7798baec19f9] Took 1.02 seconds to destroy the instance on the hypervisor."
+    },
+    {
+     "timestamp": "2017-05-14 21:47:29.282",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E13",
+     "message": "[instance: 1643649d-2f42-4303-bfcd-7798baec19f9] Took 0.44 seconds to deallocate network for instance."
+    },
+    {
+     "timestamp": "2017-05-14 21:47:43.028",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E23",
+     "message": "[instance: 1643649d-2f42-4303-bfcd-7798baec19f9] VM Stopped (Lifecycle Event)"
+    }
+   ]
+  },
+  {
+   "type": "slow_vm_lifecycle",
+   "instance_id": "ae651dff-c7ad-43d6-ac96-bbcd820ccca8",
+   "source": "abnormal",
+   "time": "2017-05-14T21:08:40.907000",
+   "score": 18.728,
+   "worst_step": "image_to_boot",
+   "reason": "Disk image to VM start took 22.4s. Normal VMs take 13.1s, and the slowest took 15.3s.",
+   "label_strict": 1,
+   "severity": "high",
+   "evidence": [
+    {
+     "timestamp": "2017-05-14 21:08:40.907",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E1",
+     "message": "[instance: ae651dff-c7ad-43d6-ac96-bbcd820ccca8] Attempting claim: memory 2048 MB, disk 20 GB, vcpus 1 CPU"
+    },
+    {
+     "timestamp": "2017-05-14 21:08:40.908",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E17",
+     "message": "[instance: ae651dff-c7ad-43d6-ac96-bbcd820ccca8] Total memory: 64172 MB, used: 512.00 MB"
+    },
+    {
+     "timestamp": "2017-05-14 21:08:40.908",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E10",
+     "message": "[instance: ae651dff-c7ad-43d6-ac96-bbcd820ccca8] memory limit: 96258.00 MB, free: 95746.00 MB"
+    },
+    {
+     "timestamp": "2017-05-14 21:08:40.909",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E16",
+     "message": "[instance: ae651dff-c7ad-43d6-ac96-bbcd820ccca8] Total disk: 15 GB, used: 0.00 GB"
+    },
+    {
+     "timestamp": "2017-05-14 21:08:40.909",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E6",
+     "message": "[instance: ae651dff-c7ad-43d6-ac96-bbcd820ccca8] disk limit not specified, defaulting to unlimited"
+    },
+    {
+     "timestamp": "2017-05-14 21:08:40.910",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E18",
+     "message": "[instance: ae651dff-c7ad-43d6-ac96-bbcd820ccca8] Total vcpu: 16 VCPU, used: 0.00 VCPU"
+    },
+    {
+     "timestamp": "2017-05-14 21:08:40.910",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E19",
+     "message": "[instance: ae651dff-c7ad-43d6-ac96-bbcd820ccca8] vcpu limit not specified, defaulting to unlimited"
+    },
+    {
+     "timestamp": "2017-05-14 21:08:40.950",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E2",
+     "message": "[instance: ae651dff-c7ad-43d6-ac96-bbcd820ccca8] Claim successful"
+    },
+    {
+     "timestamp": "2017-05-14 21:08:41.622",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E3",
+     "message": "[instance: ae651dff-c7ad-43d6-ac96-bbcd820ccca8] Creating image"
+    },
+    {
+     "timestamp": "2017-05-14 21:09:04.066",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E22",
+     "message": "[instance: ae651dff-c7ad-43d6-ac96-bbcd820ccca8] VM Started (Lifecycle Event)"
+    },
+    {
+     "timestamp": "2017-05-14 21:09:04.145",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E20",
+     "message": "[instance: ae651dff-c7ad-43d6-ac96-bbcd820ccca8] VM Paused (Lifecycle Event)"
+    },
+    {
+     "timestamp": "2017-05-14 21:09:04.268",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E7",
+     "message": "[instance: ae651dff-c7ad-43d6-ac96-bbcd820ccca8] During sync_power_state the instance has a pending task (spawning). Skip."
+    },
+    {
+     "timestamp": "2017-05-14 21:09:11.073",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E21",
+     "message": "[instance: ae651dff-c7ad-43d6-ac96-bbcd820ccca8] VM Resumed (Lifecycle Event)"
+    },
+    {
+     "timestamp": "2017-05-14 21:09:11.080",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E9",
+     "message": "[instance: ae651dff-c7ad-43d6-ac96-bbcd820ccca8] Instance spawned successfully."
+    },
+    {
+     "timestamp": "2017-05-14 21:09:11.081",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E15",
+     "message": "[instance: ae651dff-c7ad-43d6-ac96-bbcd820ccca8] Took 29.46 seconds to spawn the instance on the hypervisor."
+    },
+    {
+     "timestamp": "2017-05-14 21:09:11.189",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E7",
+     "message": "[instance: ae651dff-c7ad-43d6-ac96-bbcd820ccca8] During sync_power_state the instance has a pending task (spawning). Skip."
+    },
+    {
+     "timestamp": "2017-05-14 21:09:11.189",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E21",
+     "message": "[instance: ae651dff-c7ad-43d6-ac96-bbcd820ccca8] VM Resumed (Lifecycle Event)"
+    },
+    {
+     "timestamp": "2017-05-14 21:09:11.213",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E12",
+     "message": "[instance: ae651dff-c7ad-43d6-ac96-bbcd820ccca8] Took 30.32 seconds to build instance."
+    },
+    {
+     "timestamp": "2017-05-14 21:09:18.366",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E11",
+     "message": "[instance: ae651dff-c7ad-43d6-ac96-bbcd820ccca8] Terminating instance"
+    },
+    {
+     "timestamp": "2017-05-14 21:09:18.581",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E8",
+     "message": "[instance: ae651dff-c7ad-43d6-ac96-bbcd820ccca8] Instance destroyed successfully."
+    },
+    {
+     "timestamp": "2017-05-14 21:09:19.282",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E4",
+     "message": "[instance: ae651dff-c7ad-43d6-ac96-bbcd820ccca8] Deleting instance files /var/lib/nova/instances/ae651dff-c7ad-43d6-ac96-bbcd820ccca8_del"
+    },
+    {
+     "timestamp": "2017-05-14 21:09:19.285",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E5",
+     "message": "[instance: ae651dff-c7ad-43d6-ac96-bbcd820ccca8] Deletion of /var/lib/nova/instances/ae651dff-c7ad-43d6-ac96-bbcd820ccca8_del complete"
+    },
+    {
+     "timestamp": "2017-05-14 21:09:19.401",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E14",
+     "message": "[instance: ae651dff-c7ad-43d6-ac96-bbcd820ccca8] Took 1.03 seconds to destroy the instance on the hypervisor."
+    },
+    {
+     "timestamp": "2017-05-14 21:09:19.846",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E13",
+     "message": "[instance: ae651dff-c7ad-43d6-ac96-bbcd820ccca8] Took 0.44 seconds to deallocate network for instance."
+    },
+    {
+     "timestamp": "2017-05-14 21:09:33.816",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E23",
+     "message": "[instance: ae651dff-c7ad-43d6-ac96-bbcd820ccca8] VM Stopped (Lifecycle Event)"
+    }
+   ]
+  },
+  {
+   "type": "slow_vm_lifecycle",
+   "instance_id": "d7d68893-c44f-4e7c-8d4b-0e7801d62776",
+   "source": "abnormal",
+   "time": "2017-05-14T21:44:37.040000",
+   "score": 13.456,
+   "worst_step": "image_to_boot",
+   "reason": "Disk image to VM start took 19.8s. Normal VMs take 13.1s, and the slowest took 15.3s.",
+   "label_strict": 0,
+   "severity": "medium",
+   "evidence": [
+    {
+     "timestamp": "2017-05-14 21:44:37.040",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E1",
+     "message": "[instance: d7d68893-c44f-4e7c-8d4b-0e7801d62776] Attempting claim: memory 2048 MB, disk 20 GB, vcpus 1 CPU"
+    },
+    {
+     "timestamp": "2017-05-14 21:44:37.041",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E17",
+     "message": "[instance: d7d68893-c44f-4e7c-8d4b-0e7801d62776] Total memory: 64172 MB, used: 512.00 MB"
+    },
+    {
+     "timestamp": "2017-05-14 21:44:37.042",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E10",
+     "message": "[instance: d7d68893-c44f-4e7c-8d4b-0e7801d62776] memory limit: 96258.00 MB, free: 95746.00 MB"
+    },
+    {
+     "timestamp": "2017-05-14 21:44:37.043",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E16",
+     "message": "[instance: d7d68893-c44f-4e7c-8d4b-0e7801d62776] Total disk: 15 GB, used: 0.00 GB"
+    },
+    {
+     "timestamp": "2017-05-14 21:44:37.044",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E6",
+     "message": "[instance: d7d68893-c44f-4e7c-8d4b-0e7801d62776] disk limit not specified, defaulting to unlimited"
+    },
+    {
+     "timestamp": "2017-05-14 21:44:37.044",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E18",
+     "message": "[instance: d7d68893-c44f-4e7c-8d4b-0e7801d62776] Total vcpu: 16 VCPU, used: 0.00 VCPU"
+    },
+    {
+     "timestamp": "2017-05-14 21:44:37.045",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E19",
+     "message": "[instance: d7d68893-c44f-4e7c-8d4b-0e7801d62776] vcpu limit not specified, defaulting to unlimited"
+    },
+    {
+     "timestamp": "2017-05-14 21:44:37.077",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E2",
+     "message": "[instance: d7d68893-c44f-4e7c-8d4b-0e7801d62776] Claim successful"
+    },
+    {
+     "timestamp": "2017-05-14 21:44:37.818",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E3",
+     "message": "[instance: d7d68893-c44f-4e7c-8d4b-0e7801d62776] Creating image"
+    },
+    {
+     "timestamp": "2017-05-14 21:44:57.626",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E22",
+     "message": "[instance: d7d68893-c44f-4e7c-8d4b-0e7801d62776] VM Started (Lifecycle Event)"
+    },
+    {
+     "timestamp": "2017-05-14 21:44:57.698",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E20",
+     "message": "[instance: d7d68893-c44f-4e7c-8d4b-0e7801d62776] VM Paused (Lifecycle Event)"
+    },
+    {
+     "timestamp": "2017-05-14 21:44:57.819",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E7",
+     "message": "[instance: d7d68893-c44f-4e7c-8d4b-0e7801d62776] During sync_power_state the instance has a pending task (spawning). Skip."
+    },
+    {
+     "timestamp": "2017-05-14 21:45:04.497",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E21",
+     "message": "[instance: d7d68893-c44f-4e7c-8d4b-0e7801d62776] VM Resumed (Lifecycle Event)"
+    },
+    {
+     "timestamp": "2017-05-14 21:45:04.507",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E9",
+     "message": "[instance: d7d68893-c44f-4e7c-8d4b-0e7801d62776] Instance spawned successfully."
+    },
+    {
+     "timestamp": "2017-05-14 21:45:04.509",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E15",
+     "message": "[instance: d7d68893-c44f-4e7c-8d4b-0e7801d62776] Took 26.69 seconds to spawn the instance on the hypervisor."
+    },
+    {
+     "timestamp": "2017-05-14 21:45:04.617",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E7",
+     "message": "[instance: d7d68893-c44f-4e7c-8d4b-0e7801d62776] During sync_power_state the instance has a pending task (spawning). Skip."
+    },
+    {
+     "timestamp": "2017-05-14 21:45:04.618",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E21",
+     "message": "[instance: d7d68893-c44f-4e7c-8d4b-0e7801d62776] VM Resumed (Lifecycle Event)"
+    },
+    {
+     "timestamp": "2017-05-14 21:45:04.641",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E12",
+     "message": "[instance: d7d68893-c44f-4e7c-8d4b-0e7801d62776] Took 27.61 seconds to build instance."
+    },
+    {
+     "timestamp": "2017-05-14 21:45:11.518",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E11",
+     "message": "[instance: d7d68893-c44f-4e7c-8d4b-0e7801d62776] Terminating instance"
+    },
+    {
+     "timestamp": "2017-05-14 21:45:11.733",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E8",
+     "message": "[instance: d7d68893-c44f-4e7c-8d4b-0e7801d62776] Instance destroyed successfully."
+    },
+    {
+     "timestamp": "2017-05-14 21:45:12.432",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E4",
+     "message": "[instance: d7d68893-c44f-4e7c-8d4b-0e7801d62776] Deleting instance files /var/lib/nova/instances/d7d68893-c44f-4e7c-8d4b-0e7801d62776_del"
+    },
+    {
+     "timestamp": "2017-05-14 21:45:12.434",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E5",
+     "message": "[instance: d7d68893-c44f-4e7c-8d4b-0e7801d62776] Deletion of /var/lib/nova/instances/d7d68893-c44f-4e7c-8d4b-0e7801d62776_del complete"
+    },
+    {
+     "timestamp": "2017-05-14 21:45:12.544",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E14",
+     "message": "[instance: d7d68893-c44f-4e7c-8d4b-0e7801d62776] Took 1.02 seconds to destroy the instance on the hypervisor."
+    },
+    {
+     "timestamp": "2017-05-14 21:45:13.002",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E13",
+     "message": "[instance: d7d68893-c44f-4e7c-8d4b-0e7801d62776] Took 0.46 seconds to deallocate network for instance."
+    },
+    {
+     "timestamp": "2017-05-14 21:45:26.729",
+     "service": "nova-compute",
+     "level": "INFO",
+     "template_id": "E23",
+     "message": "[instance: d7d68893-c44f-4e7c-8d4b-0e7801d62776] VM Stopped (Lifecycle Event)"
+    }
+   ]
+  }
+ ],
+ "episodes": [
+  {
+   "id": "EP-1",
+   "source": "normal1",
+   "start": "2017-05-16T06:25:00",
+   "end": "2017-05-16T06:26:00",
+   "minutes": 1,
+   "peak_score": 2.0,
+   "driver": "http_5xx",
+   "services": [
+    "nova-api"
+   ],
+   "top_templates": [
+    {
+     "template": "Bad response code while validating token: <*>",
+     "count": 1
+    },
+    {
+     "template": "Identity response: <!DOCTYPE HTML PUBLIC \"-/<*> HTML <*>/<*>\">",
+     "count": 1
+    },
+    {
+     "template": "Unable to validate token: Failed to fetch token data from identity server",
+     "count": 1
+    }
+   ],
+   "evidence": [
+    {
+     "timestamp": "2017-05-16 06:25:02.867",
+     "service": "nova-api",
+     "level": "ERROR",
+     "message": "Bad response code while validating token: 503"
+    },
+    {
+     "timestamp": "2017-05-16 06:25:02.868",
+     "service": "nova-api",
+     "level": "WARNING",
+     "message": "Identity response: <!DOCTYPE HTML PUBLIC \"-//IETF//DTD HTML 2.0//EN\">"
+    },
+    {
+     "timestamp": "2017-05-16 06:25:02.869",
+     "service": "nova-api",
+     "level": "CRITICAL",
+     "message": "Unable to validate token: Failed to fetch token data from identity server"
+    },
+    {
+     "timestamp": "2017-05-16 06:25:02.870",
+     "service": "nova-api",
+     "level": "INFO",
+     "message": "10.11.10.1 \"GET /v2/54fadb412c4e40cdbaed9335e4c35a9e/servers/detail HTTP/1.1\" status: 503 len: 323 time: 0.0080531"
+    }
+   ]
+  },
+  {
+   "id": "EP-2",
+   "source": "normal2",
+   "start": "2017-05-17T03:31:00",
+   "end": "2017-05-17T03:32:00",
+   "minutes": 1,
+   "peak_score": 6.0,
+   "driver": "api_p95",
+   "services": [
+    "nova-compute"
+   ],
+   "top_templates": [
+    {
+     "template": "Unknown base file: <*>",
+     "count": 2
+    }
+   ],
+   "evidence": [
+    {
+     "timestamp": "2017-05-17 03:31:20.122",
+     "service": "nova-compute",
+     "level": "WARNING",
+     "message": "Unknown base file: /var/lib/nova/instances/_base/a489c868f0c37da93b76227c91bb03908ac0e742"
+    },
+    {
+     "timestamp": "2017-05-17 03:31:25.150",
+     "service": "nova-compute",
+     "level": "WARNING",
+     "message": "Unknown base file: /var/lib/nova/instances/_base/a489c868f0c37da93b76227c91bb03908ac0e742"
+    }
+   ]
+  },
+  {
+   "id": "EP-3",
+   "source": "normal2",
+   "start": "2017-05-17T06:25:00",
+   "end": "2017-05-17T06:26:00",
+   "minutes": 1,
+   "peak_score": 37.4,
+   "driver": "api_p95",
+   "services": [
+    "nova-api"
+   ],
+   "top_templates": [
+    {
+     "template": "Bad response code while validating token: <*>",
+     "count": 1
+    },
+    {
+     "template": "Identity response: <!DOCTYPE HTML PUBLIC \"-/<*> HTML <*>/<*>\">",
+     "count": 1
+    },
+    {
+     "template": "Unable to validate token: Failed to fetch token data from identity server",
+     "count": 1
+    }
+   ],
+   "evidence": [
+    {
+     "timestamp": "2017-05-17 06:25:03.044",
+     "service": "nova-api",
+     "level": "ERROR",
+     "message": "Bad response code while validating token: 503"
+    },
+    {
+     "timestamp": "2017-05-17 06:25:03.045",
+     "service": "nova-api",
+     "level": "WARNING",
+     "message": "Identity response: <!DOCTYPE HTML PUBLIC \"-//IETF//DTD HTML 2.0//EN\">"
+    },
+    {
+     "timestamp": "2017-05-17 06:25:03.046",
+     "service": "nova-api",
+     "level": "CRITICAL",
+     "message": "Unable to validate token: Failed to fetch token data from identity server"
+    },
+    {
+     "timestamp": "2017-05-17 06:25:03.049",
+     "service": "nova-api",
+     "level": "INFO",
+     "message": "10.11.10.1 \"GET /v2/54fadb412c4e40cdbaed9335e4c35a9e/servers/detail HTTP/1.1\" status: 503 len: 323 time: 0.0101860"
+    }
+   ]
+  },
+  {
+   "source": "normal2",
+   "start": "2017-05-17T06:26:00",
+   "end": "2017-05-17T12:03:00",
+   "minutes": 337,
+   "driver": "traffic_drop",
+   "peak_score": 0.0,
+   "api_per_min_before": 67.5667,
+   "api_per_min_during": 0.1958,
+   "vm_builds_before": 1.4167,
+   "vm_builds_during": 0.0,
+   "services": [
+    "nova-api"
+   ],
+   "top_templates": [
+    {
+     "template": "Bad response code while validating token: <*>",
+     "count": 1
+    },
+    {
+     "template": "Identity response: <!DOCTYPE HTML PUBLIC \"-/<*> HTML <*>/<*>\">",
+     "count": 1
+    },
+    {
+     "template": "Unable to validate token: Failed to fetch token data from identity server",
+     "count": 1
+    }
+   ],
+   "evidence": [
+    {
+     "timestamp": "2017-05-17 06:25:03.044",
+     "service": "nova-api",
+     "level": "ERROR",
+     "message": "Bad response code while validating token: 503"
+    },
+    {
+     "timestamp": "2017-05-17 06:25:03.045",
+     "service": "nova-api",
+     "level": "WARNING",
+     "message": "Identity response: <!DOCTYPE HTML PUBLIC \"-//IETF//DTD HTML 2.0//EN\">"
+    },
+    {
+     "timestamp": "2017-05-17 06:25:03.046",
+     "service": "nova-api",
+     "level": "CRITICAL",
+     "message": "Unable to validate token: Failed to fetch token data from identity server"
+    },
+    {
+     "timestamp": "2017-05-17 06:25:03.049",
+     "service": "nova-api",
+     "level": "INFO",
+     "message": "10.11.10.1 \"GET /v2/54fadb412c4e40cdbaed9335e4c35a9e/servers/detail HTTP/1.1\" status: 503 len: 323 time: 0.0101860"
+    }
+   ],
+   "id": "EP-4"
+  },
+  {
+   "id": "EP-5",
+   "source": "normal2",
+   "start": "2017-05-17T11:55:00",
+   "end": "2017-05-17T11:56:00",
+   "minutes": 1,
+   "peak_score": 11.9,
+   "driver": "api_p95",
+   "services": [],
+   "top_templates": [],
+   "evidence": []
+  }
+ ],
+ "detectors": [
+  {
+   "id": "slow_vm_lifecycle",
+   "name": "Slow VM lifecycle step",
+   "level": "VM",
+   "how": "Time each VM step; flag if > 5 robust std-devs above normal VMs."
+  },
+  {
+   "id": "unusual_sequence",
+   "name": "Unusual event sequence",
+   "level": "VM",
+   "how": "Compare the VM's events with the normal boot path; flag missing or extra steps."
+  },
+  {
+   "id": "minute_spike",
+   "name": "Per-minute spike",
+   "level": "System",
+   "how": "Per-minute errors, warnings, HTTP 4xx/5xx, API p95 latency; flag > 4 robust std-devs above normal minutes, or any HTTP 5xx / CRITICAL."
+  },
+  {
+   "id": "traffic_drop",
+   "name": "Traffic stopped",
+   "level": "System",
+   "how": "API requests fall below 5% of the normal rate for 10+ minutes in a row - a silent failure spikes can't see."
+  }
+ ]
+}

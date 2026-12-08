@@ -1,0 +1,90 @@
+{
+ "label_strict": {
+  "positives": 4,
+  "total": 2069,
+  "baseline_all_normal": {
+   "tp": 0,
+   "fp": 0,
+   "fn": 4,
+   "tn": 2065,
+   "precision": 0.0,
+   "recall": 0.0,
+   "f1": 0.0,
+   "accuracy": 0.9981
+  },
+  "slow_lifecycle": {
+   "tp": 4,
+   "fp": 1,
+   "fn": 0,
+   "tn": 2064,
+   "precision": 0.8,
+   "recall": 1.0,
+   "f1": 0.8889,
+   "accuracy": 0.9995
+  },
+  "unusual_sequence": {
+   "tp": 0,
+   "fp": 11,
+   "fn": 4,
+   "tn": 2054,
+   "precision": 0.0,
+   "recall": 0.0,
+   "f1": 0.0,
+   "accuracy": 0.9928
+  },
+  "either": {
+   "tp": 4,
+   "fp": 12,
+   "fn": 0,
+   "tn": 2053,
+   "precision": 0.25,
+   "recall": 1.0,
+   "f1": 0.4,
+   "accuracy": 0.9942
+  }
+ },
+ "label_loose": {
+  "positives": 198,
+  "total": 2069,
+  "baseline_all_normal": {
+   "tp": 0,
+   "fp": 0,
+   "fn": 198,
+   "tn": 1871,
+   "precision": 0.0,
+   "recall": 0.0,
+   "f1": 0.0,
+   "accuracy": 0.9043
+  },
+  "slow_lifecycle": {
+   "tp": 5,
+   "fp": 0,
+   "fn": 193,
+   "tn": 1871,
+   "precision": 1.0,
+   "recall": 0.0253,
+   "f1": 0.0493,
+   "accuracy": 0.9067
+  },
+  "unusual_sequence": {
+   "tp": 3,
+   "fp": 8,
+   "fn": 195,
+   "tn": 1863,
+   "precision": 0.2727,
+   "recall": 0.0152,
+   "f1": 0.0287,
+   "accuracy": 0.9019
+  },
+  "either": {
+   "tp": 8,
+   "fp": 8,
+   "fn": 190,
+   "tn": 1863,
+   "precision": 0.5,
+   "recall": 0.0404,
+   "f1": 0.0748,
+   "accuracy": 0.9043
+  }
+ }
+}
