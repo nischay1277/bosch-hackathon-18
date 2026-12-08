@@ -430,6 +430,7 @@ _GRAPH = None
 def graph():
     global _GRAPH
     if _GRAPH is None:
+        config.RUNS_DIR.mkdir(parents=True, exist_ok=True)
         conn = sqlite3.connect(config.RUNS_DIR / "incidents.sqlite", check_same_thread=False)
         _GRAPH = build_incident_graph(SqliteSaver(conn))
     return _GRAPH

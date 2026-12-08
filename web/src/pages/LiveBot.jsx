@@ -154,7 +154,14 @@ export default function LiveBot() {
     es.onerror = () => setOnline(false);
     es.onmessage = (m) => {
       const e = JSON.parse(m.data);
-      if (e.type === "state") { setS((p) => ({ ...p, ...e })); if (e.chats) setChats([...e.chats].reverse()); }
+      if (e.type === "state") {
+        setS((p) => ({ ...p, ...e }));
+        if (e.chats) {
+          setChats([...e.chats].reverse());
+          // the backend keeps chats in memory: after its restart, drop the old chat id ("no such chat")
+          if (ref.current.current && !e.chats.some((c) => c.id === ref.current.current)) { setCurrent(null); setTurns({}); setUnread({}); }
+        }
+      }
       if (e.type === "reset") { setChats([]); setTurns({}); setCurrent(null); setUnread({}); setS((p) => ({ ...p, status: "idle", incidents: [], levels: [], rate: [], recent: [], clock: null, lines: 0 })); }
       if (e.type === "incident") setS((p) => ({ ...p, incidents: p.incidents.some((x) => x.id === e.incident.id) ? p.incidents.map((x) => (x.id === e.incident.id ? e.incident : x)) : [...p.incidents, e.incident] }));
       if (e.type === "chat") {

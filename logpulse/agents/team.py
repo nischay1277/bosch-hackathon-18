@@ -495,6 +495,7 @@ _GRAPH = None
 def graph():
     global _GRAPH
     if _GRAPH is None:
+        config.RUNS_DIR.mkdir(parents=True, exist_ok=True)
         conn = sqlite3.connect(config.RUNS_DIR / "chats.sqlite", check_same_thread=False)
         _GRAPH = build(SqliteSaver(conn))
     return _GRAPH
