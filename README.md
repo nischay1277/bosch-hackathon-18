@@ -184,6 +184,30 @@ failures were flagged (1,635 of 1,679); 11 incidents raised.
 | Works with AI switched off | 11 of 11 |
 | Right agent picked | 27 of 27 written questions; 16 and 17 of 20 fresh casual ones |
 
+### Log analysis agent (OpenStack and HDFS, from the team's earlier build)
+
+This agent is in [pavithra2870/LogPulse](https://github.com/pavithra2870/LogPulse), not in this repo. Its HDFS scores
+differ from the live detector above because the detector's alerting compares problems with their usual level.
+
+| | OpenStack (VMs) | HDFS (blocks) |
+|---|---|---|
+| Precision / recall / F1 | 80% / 100% / 0.89 | 93.8% / 97.2% / 0.955 |
+| Alerts | 1 incident (4 of 4 failures, 5 VMs) | 19 |
+| Early warning | 10 to 34 s before the VM was ready | early model, above |
+| False VM alarms on unseen normal data | 0 of 1,314 | - |
+
+| HDFS alert type | Blocks | Really failed | Precision |
+|---|---|---|---|
+| New data likely to fail (early model) | 1,452 | 1,384 | 95.3% |
+| Backup copies missing | 1,073 | 1,034 | 96.4% |
+| Errors while saving data | 571 | 571 | 100% |
+| Delete failed, data not found | 247 | 247 | 100% |
+| Extra copies nobody expected | 177 | 177 | 100% |
+| Empty data received | 152 | 152 | 100% |
+
+AI explanations (26): all passed the number check. A second AI model graded them out of 5: grounded 4.58, useful 4.23,
+clear 4.96. OpenStack has only 4 real failures.
+
 ### Prediction, root cause and agents (six-system pipeline)
 
 | What | Result |
