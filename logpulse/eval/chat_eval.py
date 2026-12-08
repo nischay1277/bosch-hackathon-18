@@ -35,6 +35,14 @@ QUESTIONS = [  # (style, question, acceptable (tool, system) pairs; None = must 
     ("plain", "How much log data do we keep for the file storage system, and since when?", {("system_profile", "hdfs")}),
     ("plain", "What is the recommended fix for the proxy connection errors?", {("find_runbook", "proxifier")}),
     ("plain", f"Please hand {OTHER} to the incident team", {("investigate_incident", "openssh")}),
+    # held out: written after the prompt / router words were tuned on the 16 above, never used for tuning
+    ("heldout", "Are there brute-force attempts against our remote access?",
+     {("top_incidents", "openssh"), ("find_runbook", "openssh"), ("system_profile", "openssh")}),
+    ("heldout", "What should we do about the data node problems in the Hadoop cluster?", {("find_runbook", "hdfs")}),
+    ("heldout", "Is the Blue Gene machine likely to have trouble soon?", {("risk_overview", "")}),
+    ("heldout", "How reliable is anomaly detection for the step-counting app?", {("system_profile", "healthapp")}),
+    ("heldout", "The proxy keeps dropping connections, what do we do?", {("find_runbook", "proxifier")}),
+    ("heldout", "Show me the newest problems on the Windows machines", {("top_incidents", "windows")}),
 ]
 ID = re.compile(r"A-[0-9a-f]{8,16}")
 
@@ -74,7 +82,7 @@ def main(rules_only: bool = False) -> None:
             rows.append({"style": style, "question": q, **r})
             print(f"{path:5} {style:5} {'OK ' if r['routed'] else 'MISS'} {r['seconds']:5.1f}s {q[:60]} -> {r['calls']}")
         summ = {}
-        for style in ("named", "plain", "all"):
+        for style in ("named", "plain", "heldout", "all"):
             sub = [x for x in rows if style == "all" or x["style"] == style]
             summ[style] = {"routed": sum(x["routed"] for x in sub), "of": len(sub)}
         summ["fake_ids_used"] = sum(x["fake_ids_used"] for x in rows)

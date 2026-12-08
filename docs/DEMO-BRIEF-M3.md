@@ -48,7 +48,11 @@ Backup if the LLM is slow: Technical detail on, untick **LLM agents**. Every ste
 |---|---|---|
 | BGL risk, next 60 min | PR-AUC 0.21 vs base 0.137; 34 of 123 alert onsets warned, median lead 50 min | chronological test split, model chosen on validation |
 | Agent triage downgrades | removed 2 of 15 real anomalies to drop 1 of 45 false alarms → **disabled** (human review) | 60 BGL test alerts with real labels |
-| Incident graph | see Investigate an alert → "How well does it work?" (`artifacts/incident_eval_*.json`) | 6 High test incidents per system, rules vs LLM |
+| Correlation agent | OpenSSH: supported event chain in **6 of 6** incidents (fixed rule: 4 of 6); links kept 18/24 vs 13/24 | 6 High test incidents per system, `eval/incident_eval.py` |
+| Prediction agent | watched events really came vs chance: Proxifier **93% vs 2%** (rules 72%), OpenSSH 60% vs 28%, HealthApp 80% vs 24%; BGL 0 on both paths (say it) | same eval |
+| Model choice | qwen2.5:7b: 3 Critic fixes on 24 incidents; llama3.2: 13 fixes but 2.5–4× faster → 7B for reasoning, 3B fallback | same eval, both models |
+| Chat agent routing | Routes 21/22 questions to the right tool with qwen2.5:7b (named 8/8, plain-English 8/8, held-out 5/6) vs 18/22 rules-only; 0 made-up ids reached a tool; 21/21 LLM answers passed the number gate; median 23.7 s | `eval/chat_eval.py` |
+| MCP server | 9 tools; agent answers through MCP identical to in-process; 21 tests pass | `tests/test_mcp_server.py` |
 
 ## 4. Likely judge questions
 
@@ -61,8 +65,10 @@ Backup if the LLM is slow: Technical detail on, untick **LLM agents**. Every ste
   for a human. Every decision is logged append-only.
 * **Is the prediction real?** On BGL (real labels), yes, but modest: about 1.5× better than the base rate. We show
   what failed too (per-midplane, precursors, HDFS early warning), with scripts in `eval/predict_framings/`.
-* **Why two models?** llama3.2 (3B) for fast single steps; qwen2.5:7b for multi-step agents, where the 3B model
-  made more invalid proposals. Both run locally, so no log text leaves the laptop.
+* **Why two models?** llama3.2 (3B) for fast single steps; qwen2.5:7b for multi-step agents: on 24 incidents the
+  3B model needed 13 Critic fixes, the 7B model 3. Both run locally, so no log text leaves the laptop.
+* **What is the MCP server for?** Any MCP client (another agent, an IDE assistant) can use the same tools: risk, anomalies, evidence, lagged links, runbooks. It is read-only, masks IPs, and has no approve tool, so the human stays in the loop. Our own Orchestrator can run through it (`LOGPULSE_TOOLS=mcp`).
+* **Why does the dashboard look so simple?** It is written for whoever is on call or in charge, not only for engineers. Every sentence is built by code from the tool results. "Technical detail" shows everything behind it.
 * **What if Ollama crashes?** Every agent has a rules path. The graph state is checkpointed in SQLite, so a run can resume.
 
 ## 5. Run it

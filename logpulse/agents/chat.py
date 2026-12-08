@@ -23,6 +23,12 @@ from logpulse.detect.predict import risk_now
 from logpulse.xai.timeline import incident_timeline
 
 SYSTEMS = ["hdfs", "bgl", "openssh", "proxifier", "healthapp", "windows"]
+SYSTEM_NOTES = {"openssh": "SSH login server: logins, passwords, authentication, brute-force attacks",
+                "hdfs": "Hadoop storage cluster: file storage, data blocks, data nodes",
+                "bgl": "Blue Gene/L supercomputer: compute nodes, hardware, kernel",
+                "proxifier": "network proxy: proxy connections",
+                "healthapp": "mobile health app backend: step counting, app sync",
+                "windows": "Windows servers: updates, CBS component servicing"}
 MAX_CALLS = 3
 
 
@@ -112,7 +118,8 @@ def investigate_incident(dataset: str, arg: str) -> dict:
 TOOLS = {"risk_overview": (risk_overview, "risk band per system now + recent High anomalies (no dataset needed)"),
          "top_incidents": (top_incidents, "latest High anomalies of one system with evidence ids"),
          "explain_anomaly": (explain_anomaly, "what happened in one anomaly (arg = an anomaly id copied from the question or from earlier results)"),
-         "find_runbook": (find_runbook, "recommended actions for a problem (arg = short description)"),
+         "find_runbook": (find_runbook, "recommended actions from the runbooks; use it for 'what should I do', "
+                                        "'how do we stop / fix' questions (arg = short description of the problem)"),
          "system_profile": (system_profile, "size, time range and detection quality of one system"),
          "investigate_incident": (investigate_incident, "hand one anomaly to the incident team (correlation, prediction, "
                                   "recommended actions); arg = an anomaly id copied from the question or earlier results")}
@@ -131,9 +138,11 @@ class Answer(BaseModel):
 
 def _system_in(q: str) -> str:
     ql = q.lower()
-    for d, words in {"openssh": ["ssh", "openssh", "login"], "bgl": ["bgl", "blue gene", "bluegene", "supercomputer"],
-                     "hdfs": ["hdfs", "hadoop", "block"], "proxifier": ["proxifier", "proxy"],
-                     "healthapp": ["healthapp", "health"], "windows": ["windows", "cbs", "update"]}.items():
+    for d, words in {"openssh": ["ssh", "openssh", "login", "password", "authentication", "brute"],
+                     "bgl": ["bgl", "blue gene", "bluegene", "supercomputer", "compute node"],
+                     "hdfs": ["hdfs", "hadoop", "block", "storage"], "proxifier": ["proxifier", "proxy"],
+                     "healthapp": ["healthapp", "health", "mobile app", "app backend"],
+                     "windows": ["windows", "cbs", "update"]}.items():
         if any(w in ql for w in words):
             return d
     return ""
@@ -149,7 +158,7 @@ def _rule_plan(q: str) -> list[tuple[str, str, str]]:
         if any(w in ql for w in ("investigate", "handle", "work on", "respond")):
             return [("investigate_incident", d, aid.group(0))]
         return [("explain_anomaly", d, aid.group(0))] + ([("find_runbook", d, "")] if "do" in ql else [])
-    if "risk" in ql or "worst" in ql or "most" in ql:
+    if "risk" in ql or (not d and ("worst" in ql or "most" in ql)):     # "most recently on BGL" is about BGL
         return [("risk_overview", "", "")]
     if any(w in ql for w in ("do", "fix", "action", "recommend")) and d:
         return [("top_incidents", d, ""), ("find_runbook", d, q)]
@@ -243,7 +252,9 @@ def ask(question: str, use_llm: bool = True) -> dict:
             seen = json.dumps([{"tool": o["tool"], "dataset": o["dataset"], "result": o["result"]} for o in obs], default=str)[:3500]
             try:
                 n = llm.with_structured_output(Next).invoke(mask_for_llm(
-                    f"You answer questions about six log systems ({', '.join(SYSTEMS)}) using read-only tools.\n"
+                    "You answer questions about six log systems using read-only tools. The systems:\n"
+                    + "".join(f"- {k}: {v}\n" for k, v in SYSTEM_NOTES.items())
+                    + "A question asking what to do needs find_runbook on the right system before you answer.\n"
                     f"Tools:\n{menu}\nQuestion: {question}\nResults so far: {seen}\n"
                     + (f"Critic refused: {rejected}\n" if rejected else "")
                     + "Reply with the next tool to call (tool = its name, plus dataset and arg), or tool = 'answer' if the results are enough."))

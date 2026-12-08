@@ -66,8 +66,30 @@ choice (the LLM is used only if asked). **Model routing:** `LLM_MODEL` (llama3.2
 
 ## How well the incident graph works (measured)
 
-Filled from `artifacts/incident_eval.json` (6 High test-period incidents per system, rules path vs LLM agents).
-See the dashboard, page 6, tab "How well does it work?".
+6 High test-period incidents per system; the agents never see logs after the incident. "Watch margin" = share of
+watched events that really appeared in the window after the incident, minus how often they appear in any window
+that long (chance). `python -m logpulse.eval.incident_eval --n 6` → `artifacts/incident_eval_<model>.json`.
+
+| System | Links kept by the Critic: rules · qwen2.5:7b · llama3.2 | Incidents with a chain: rules · qwen · llama | Watch margin: rules · qwen · llama | Median time: rules · qwen · llama |
+|---|---|---|---|---|
+| OpenSSH | 13/24 · **18/24** · 18/24 | 4 · **6** · 6 of 6 | +0.25 · **+0.32** · +0.27 | 2 s · 69 s · 18 s |
+| Proxifier | 22/24 · **24/24** · 23/24 | 6 · 6 · 6 | +0.71 · **+0.91** · +0.91 | 2 s · 62 s · 45 s |
+| HealthApp | 12/24 · 12/32 · 12/28 | 4 · 4 · 4 | +0.52 · **+0.56** · +0.54 | 2 s · 73 s · 23 s |
+| BGL | 13/24 · 17/34 · 15/28 | 5 · 5 · **6** | −0.04 · −0.02 · −0.03 | 2 s · 74 s · 28 s |
+| Windows | 0/14 · 0/35 (qwen only) | 0 · 0 | +0.67 · **+1.00** | 1 s · 66 s |
+| HDFS | 12/12 · 12/12 (qwen only) | 3 · 3 | no watch list (sessions) | 1 s · 49 s |
+
+What this says:
+* The LLM Correlation agent finds more supported links than the fixed "consecutive events" rule on OpenSSH,
+  Proxifier and BGL, and a chain in every OpenSSH incident (rules: 4 of 6). It also proposes more pairs that the
+  Critic rejects (HealthApp, Windows): the statistical test, not the LLM, decides what is kept.
+* The Prediction agent's watch lists beat chance by more than the rules path on every system that has them,
+  except BGL, where nothing either path watched appeared (an honest failure: BGL alerts are bursts of new event types).
+* Model choice: llama3.2 is 2.5–4× faster, but its outputs needed **13 Critic fixes** on these 24 incidents vs **3**
+  for qwen2.5:7b. We keep qwen2.5:7b for the reasoning agents and llama3.2 for single fast steps
+  (`LLM_MODEL_REASONING=ollama:llama3.2` is the fallback if the demo laptop is slow).
+* Rules path ~2 s, LLM path about a minute on the RTX 3050 (qwen runs partly on CPU).
+* Chat agent (`eval/chat_eval.py`, 22 questions): routes 21/22 questions to the right tool with qwen2.5:7b (named 8/8, plain-English 8/8, held-out 5/6) vs 18/22 rules-only; 0 made-up ids reached a tool; 21/21 LLM answers passed the number gate; median 23.7 s. The prompt and router were tuned on the first 16; the 6 held-out questions were written afterwards and not tuned on. The one miss: "Is the Blue Gene machine likely to have trouble soon?" went to the risk overview instead of the forecast.
 
 ## MCP server (Phase 4)
 

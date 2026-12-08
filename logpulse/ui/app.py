@@ -587,7 +587,7 @@ elif page.startswith("4"):
 # ---------------- 5. Agent trace ----------------
 elif page.startswith("5"):
     st.title("Agent trace: how the agents moved through the graph")
-    runs = sorted((p for p in config.RUNS_DIR.glob("*.jsonl") if p.name not in ("decisions.jsonl", "incidents.jsonl", "incident_threads.jsonl")),
+    runs = sorted((p for p in config.RUNS_DIR.glob("*.jsonl") if p.name not in ("decisions.jsonl", "incidents.jsonl", "incident_threads.jsonl", "eval_threads.jsonl")),
                   key=lambda p: p.stat().st_mtime, reverse=True)
     if not runs:
         st.info("Run: python -m logpulse.cli run --dataset all")
