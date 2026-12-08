@@ -65,8 +65,7 @@ Demo script: [docs/DEMO-BRIEF-M3.md](docs/DEMO-BRIEF-M3.md).
 cd web; npm run dev
 ```
 Pages: Overview · Milestone 3 (Try 10 log lines, Correlation, Prediction, Forecasting, Evidence graph, chatbot) · Systems at risk ·
-Serious alerts · Raw line → alert · How the agents work · Team HDFS build (Pavithra's Milestone 1 findings and chatbot
-workflow, credited, numbers from that build). Details: [web/README.md](web/README.md).
+Serious alerts · Raw line → alert · How the agents work · Detailed chatbot workflow (one dataset). Details: [web/README.md](web/README.md).
 
 MCP server (the same read tools for any MCP client; stdio, no extra package):
 ```powershell

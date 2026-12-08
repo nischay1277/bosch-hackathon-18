@@ -197,7 +197,7 @@ export default function Chat({ arg }) {
           <div className="small muted">A supervisor sends your question to four specialists (log analysis, correlation, prediction, recommendation). Code tools find the facts; the AI only words them, and code checks every number.</div>
         </div>
         <div className="row">
-          <label className="row" style={{ gap: 6 }}><input type="checkbox" checked={useLlm} onChange={(e) => setUseLlm(e.target.checked)} />AI wording (off = code only)</label>
+          <label className="row" style={{ gap: 6 }}><input type="checkbox" checked={useLlm} onChange={(e) => setUseLlm(e.target.checked)} />AI on (off = fallback: keyword routing + code-written answers)</label>
           <button className="btn" onClick={() => act(newChat)}>+ New chat</button>
         </div>
       </div>

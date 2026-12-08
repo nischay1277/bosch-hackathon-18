@@ -25,7 +25,7 @@ Needs Node 18+. Ollama is optional: with `LLM_MODEL` unset every answer is worde
 | 4 · Evidence graph | one alert's event types joined by the links the Critic kept; root-cause candidate ranked by links it starts × earliness; click a box for its evidence (count vs expected, first raw line) | `GET /api/graph/{system}/{alert}` (`?lines=1` adds the raw lines) |
 | 5 · Ask the chatbot | team chat; streams the supervisor's choice, each specialist's card, then the checked answer; Approve / Reject. Paste log lines (Shift+Enter for new lines) to get a **Log lookup** card: system, event type, how common, verdict and the alert they fall in; follow-ups stay on that alert. "AI wording" off = code-only answers | `POST /api/chats/{id}/stream` |
 | Raw line → alert | one line step by step (header split, masking, Drain3 event type) and the log analysis verdict with the detectors that fired | `POST /api/run10` with `upto: "log_analysis"` |
-| Team HDFS build: Milestone 1 findings, Chatbot workflow | Pavithra's HDFS + OpenStack build, shown as-is and credited: findings, funnels, her chatbot flow and a two-builds comparison; figures copied from her repo into `public/team/` (checked: no scripts) | none (static) |
+| 6 · Detailed chatbot workflow (one dataset) | the full chatbot workflow on one dataset (HDFS replayed live): flow, agent team figure, who the supervisor sends, each agent's loop, one incident end to end, 6 systems vs one dataset | none (static) |
 | Systems at risk, Serious alerts, How the agents work | whole-log view per system, alert list, architecture flowcharts | `GET /api/systems/{system}`, `GET /api/alerts/{system}` |
 
 ## AI models

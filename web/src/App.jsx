@@ -45,13 +45,10 @@ export default function App() {
         ))}
         <button className={`nav-item ${route.page === "graph" ? "active" : ""}`} onClick={() => navigate("/graph")}>4 · Evidence graph</button>
         <button className={`nav-item ${route.page === "chat" ? "active" : ""}`} onClick={() => navigate("/chat")}>5 · Ask the chatbot</button>
+        <button className={`nav-item ${route.page === "team" && route.arg === "chat" ? "active" : ""}`} onClick={() => navigate("/team/chat")}>6 · Detailed chatbot workflow (one dataset)</button>
         <div className="nav-label">Dashboard</div>
         {NAV.map(([id, label, path]) => (
           <button key={id} className={`nav-item ${route.page === id ? "active" : ""}`} onClick={() => navigate(path)}>{label}</button>
-        ))}
-        <div className="nav-label">Team HDFS build</div>
-        {[["m1", "Milestone 1 findings"], ["chat", "Chatbot workflow"]].map(([id, label]) => (
-          <button key={id} className={`nav-item ${route.page === "team" && (route.arg || "m1") === id ? "active" : ""}`} onClick={() => navigate(`/team/${id}`)}>{label}</button>
         ))}
         <div className="nav-label">Running on</div>
         <div className="small muted" style={{ padding: "0 10px" }}>
