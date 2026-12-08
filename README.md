@@ -19,6 +19,7 @@ depends on what was just found, and it must prove its value with a number.
 | Prediction | what to watch for next; whether to escalate | watch list only from accepted links or the incident; escalation must match the risk tool |
 | Advisor | runbook searches; which actions fit | BM25 abstains when weak; actions only from runbooks; past rejections withheld (feedback memory) |
 | Orchestrator (chat) | which tools answer a question, or delegate to the incident team | unseen anomaly IDs refused; numbers gated |
+| Team chat supervisor | which of the specialists answer; a pasted log line goes to the **Log lookup** specialist (event type, how common, verdict, the alert it falls in) and the chat then stays on that alert | code routes pasted lines; numbers gated |
 | Critic | accept / reject / send back (rules) | — |
 
 All of it runs in LangGraph with SQLite checkpoints. Actions wait at a LangGraph `interrupt` for human approval, and
@@ -56,7 +57,7 @@ Demo script: [docs/DEMO-BRIEF-M3.md](docs/DEMO-BRIEF-M3.md).
 
 **Website (React, version B)**: the same backend behind a React UI. Start the API, then the site, and open http://localhost:5173:
 ```powershell
-.venv\Scripts\python -m uvicorn logpulse.api.web:app --host 127.0.0.1 --port 8010
+.venv\Scripts\python -m logpulse.api.web
 ```
 ```powershell
 cd web; npm run dev

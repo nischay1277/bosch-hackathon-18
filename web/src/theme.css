@@ -124,7 +124,7 @@ input[type="search"], select { background: var(--sunk); border: 1.5px solid var(
 .conv > header { padding: 14px 20px; border-bottom: 1.5px solid var(--rule); }
 .conv .scroll { flex: 1; overflow-y: auto; padding: 18px 20px; display: flex; flex-direction: column; gap: 26px; }
 .ask { display: flex; gap: 8px; padding: 12px 20px; border-top: 1.5px solid var(--rule); }
-.ask input { flex: 1; background: var(--sunk); border: 1.5px solid var(--rule); border-radius: 4px; padding: 10px 12px; font: inherit; color: var(--ink); }
+.ask input, .ask textarea { resize: vertical; min-height: 42px; flex: 1; background: var(--sunk); border: 1.5px solid var(--rule); border-radius: 4px; padding: 10px 12px; font: inherit; color: var(--ink); }
 .turn { display: flex; flex-direction: column; gap: 12px; }
 .auto { font-size: 13px; font-weight: 600; color: var(--ink-2); }
 .me { align-self: flex-end; max-width: 75%; background: var(--brown); color: var(--paper); border-radius: 6px; padding: 10px 14px; }

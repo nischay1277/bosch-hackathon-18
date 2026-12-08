@@ -3,8 +3,8 @@ import { api, askAlert, navigate, streamAsk, useApi } from "../api.js";
 import { int } from "../format.js";
 import { Badge } from "../ui.jsx";
 
-const ORDER = ["log_analysis", "correlation", "prediction", "recommendation"];
-const JOB = { log_analysis: "What happened?", correlation: "What is connected?", prediction: "What is next?", recommendation: "What should we do?" };
+const ORDER = ["log_lookup", "log_analysis", "correlation", "prediction", "recommendation"];
+const JOB = { log_lookup: "What is this log line?", log_analysis: "What happened?", correlation: "What is connected?", prediction: "What is next?", recommendation: "What should we do?" };
 const BAND = { "Incident now": "fail", High: "fail", Medium: "warn", Low: "good" };
 const SUGGEST = ["Which system is most at risk right now?", "What is happening on the OpenSSH login server?",
   "Why are there so many errors on the BGL supercomputer?", "What will happen next on the Proxifier proxy?"];
@@ -63,7 +63,7 @@ function Turn({ q, m, busy, steps, partial, decisions, onDecide, onAsk }) {
           <p>{m.text}</p>
           <span className="small muted">
             {m.written_by === "llm" ? `Worded by ${m.model}, every number checked by code: ${m.gate}` : `Worded by code (${m.gate})`}
-            {` · ${m.seconds}s`}{m.route ? ` · supervisor picked by ${m.route === "llm" ? "the AI" : m.route === "alert" ? "alert: all four" : "keywords"}` : ""}
+            {` · ${m.seconds}s`}{m.route ? ` · supervisor picked by ${m.route === "llm" ? "the AI" : m.route === "alert" ? "alert: all four" : m.route === "log lines" ? "code: pasted log lines" : "keywords"}` : ""}
             {m.evidence_ids?.length ? ` · evidence ${m.evidence_ids.slice(0, 3).join(", ")}` : ""}
           </span>
         </div>
@@ -235,7 +235,8 @@ export default function Chat({ arg }) {
             {turns.length > 0 && !chat?.busy && <div className="row" style={{ flexWrap: "wrap", marginTop: 8 }}>{FOLLOW.map((q) => <button key={q} className="chip" onClick={() => send(q)}>{q}</button>)}</div>}
           </div>
           <form className="ask" onSubmit={(e) => { e.preventDefault(); send(); }}>
-            <input ref={box} aria-label="Ask LogPulse" placeholder={focus?.anomaly_id ? `Ask about alert ${focus.anomaly_id}` : "Ask about the logs"} value={draft} maxLength={600} onChange={(e) => setDraft(e.target.value)} disabled={chat?.busy} />
+            <textarea ref={box} rows={2} aria-label="Ask LogPulse" placeholder={focus?.anomaly_id ? `Ask about alert ${focus.anomaly_id}, or paste log lines` : "Ask about the logs, or paste log lines (Shift+Enter for a new line)"} value={draft} maxLength={4000}
+              onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); if (draft.trim() && !chat?.busy) send(); } }} disabled={chat?.busy} />
             <button className="btn" disabled={!draft.trim() || chat?.busy}>Send</button>
           </form>
         </section>

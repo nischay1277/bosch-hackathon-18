@@ -58,3 +58,19 @@ def test_chat_survives_restart():
     web.CHATS.clear()                                          # what a server restart does to the chat list
     assert c.get(f"/api/chats/{cid}").status_code == 200
     assert c.get("/api/chats/not-a-chat").status_code == 404
+
+
+def test_chat_log_lookup_pasted_line():
+    """A log line pasted into the chat is parsed, matched to its system and alert, and the chat keeps that focus."""
+    from logpulse.agents import run10, team
+    line = run10.sample("openssh", "alert", seed=5)[0]
+    logs, rest, ds = team._pasted("what is this log? " + line)
+    assert ds == "openssh" and logs == [line] and rest == "what is this log?"
+    assert team._pasted("why is BGL failing?")[0] == []
+    cid = team.new_chat_id()
+    m = team.ask(cid, "what is this log? " + line, use_llm=False)
+    m = m["messages"][-1] if "messages" in m else m
+    assert m["route"] == "log lines" and m["plan"][0] == "log_lookup"
+    assert m["focus"]["dataset"] == "openssh" and m["focus"]["anomaly_id"].startswith("A-")
+    look = m["findings"][0]
+    assert look["agent"] == "log_lookup" and "Failed Login Attempt" in look["lines"][0]

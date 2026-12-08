@@ -39,7 +39,7 @@ from logpulse.xai.timeline import _events, incident_timeline, scope_of
 
 NAME = {"bgl": "BGL supercomputer", "hdfs": "HDFS storage cluster", "openssh": "OpenSSH login server",
         "proxifier": "Proxifier network proxy", "healthapp": "HealthApp backend", "windows": "Windows servers"}
-TITLE = {"log_analysis": "Log analysis", "correlation": "Correlation", "prediction": "Prediction",
+TITLE = {"log_lookup": "Log lookup", "log_analysis": "Log analysis", "correlation": "Correlation", "prediction": "Prediction",
          "recommendation": "Recommendation"}
 ASKS = {"log_analysis": "what happened: alerts, counts, which components, is it normal",
         "correlation": "what is connected: which events precede and predict others, order of events, similar past alerts",
@@ -216,7 +216,61 @@ def recommendation(ds, aid, question=""):
     return _finding("recommendation", lines, facts, tl["anomaly"]["evidence_ids"], ["search_runbooks", "decisions"], actions)
 
 
-SPECIALISTS = {"log_analysis": log_analysis, "correlation": correlation, "prediction": prediction,
+# ------------------------------------------------------------------ pasted log lines: the "log lookup" specialist
+def _split_line(line: str):
+    """(system, log part, other text) when a system's header layout fits the line, or the line from a later word on."""
+    from logpulse.agents import run10
+    starts = [0] + [m.end() for m in re.finditer(r"\s+", line[:200])]
+    for i in starts:
+        part = line[i:].strip()
+        for ds in run10.SYSTEMS:
+            if part and run10.get_adapter(ds).split(part) is not None:
+                return ds, part, line[:i]
+    return None, None, line
+
+
+def _pasted(q: str):
+    """Split a message into pasted log lines (they fit one system's layout) and the rest of the text."""
+    found, rest = [], []
+    for line in (l for l in q.splitlines() if l.strip()):
+        ds, part, other = _split_line(line)
+        if ds:
+            found.append((ds, part))
+        if other.strip():
+            rest.append(other.strip())
+    if not found:
+        return [], q, None
+    ds = max({d for d, _ in found}, key=lambda d: sum(x == d for x, _ in found))      # the system most lines fit
+    return [l for d, l in found if d == ds][:20], " ".join(rest), ds
+
+
+def _lookup(logs, ds):
+    from logpulse.agents import run10
+    return _cached(("lookup", tuple(logs), ds), lambda: run10.run(list(logs), ds, upto="log_analysis"))
+
+
+def log_lookup(ds, aid, question=""):
+    logs, _, lds = _pasted(question)
+    if not logs:
+        return _finding("log_lookup", ["No log line in the message fits any of the 6 systems' layouts."], {})
+    r = _lookup(logs, lds)
+    la, rows = r["steps"]["log_analysis"], [x for x in r["lines"] if x["fits"]]
+    ins, lines = la["inside_alert"], []
+    for x in rows[:3]:
+        k = next((k for k in la["kinds"] if k["tid"] == x["tid"]), None)
+        how = ("a NEW event type, never seen in training" if (k is None or k["new"])
+               else f"{k['share_pct']}% of all {r['system']} lines" + (", rare" if k["rare"] else ""))
+        lines.append(f"Line {x['n']} is from the {NAME[r['system']]}: event type \"{x['event']}\" ({how}); time {x['ts'] or 'unknown'}, "
+                     f"component {x['component'] or '-'}, level {x['level'] or '-'}.")
+    lines.insert(min(1, len(lines)), f"Verdict: {la['verdict']}. " + (f"It falls inside {ins['severity']} alert {ins['anomaly_id']}, flagged by "
+                 f"{', '.join(ins['detectors'])} ({ins['reason']})." if ins else "No alert was raised at this time."))
+    lines.append(f"{len(rows)} of {len(logs)} pasted line(s) fit the {NAME[r['system']]} log layout.")
+    facts = {"system": r["system"], "raw": list(logs), "lines": [{k: x.get(k) for k in ("n", "ts", "component", "level", "event", "template")}
+             for x in rows], "kinds": la["kinds"], "verdict": la["verdict"], "inside_alert": ins}
+    return _finding("log_lookup", lines, facts, [ins["anomaly_id"]] if ins else [], ["parser (Drain3)", "log_analysis", "alerts"])
+
+
+SPECIALISTS = {"log_lookup": log_lookup, "log_analysis": log_analysis, "correlation": correlation, "prediction": prediction,
                "recommendation": recommendation}
 
 
@@ -270,11 +324,19 @@ def _focus(q, old, given):
 
 def supervisor(s: TeamState) -> dict:
     q, t0 = s["question"], time.perf_counter()
-    focus = _focus(q, s.get("focus"), s.get("focus_in"))
+    logs, rest, lds = _pasted(q) if s.get("trigger") != "alert" else ([], q, None)
+    if logs:                                     # pasted log lines: the chat is now about that system and alert
+        ins = _lookup(logs, lds)["steps"]["log_analysis"]["inside_alert"]
+        focus = {"dataset": lds, "anomaly_id": ins["anomaly_id"] if ins else ""}
+    else:
+        focus = _focus(q, s.get("focus"), s.get("focus_in"))
     base = {"focus": focus, "findings": None, "extra": [], "rounds": 0, "t0": t0,
             "messages": [{"role": "user", "text": q, "at": time.strftime("%H:%M:%S")}]}
     if s.get("trigger") == "alert":             # an alert: code sends every specialist, nothing gets skipped
-        return {**base, "plan": list(SPECIALISTS), "route": "alert"}
+        return {**base, "plan": [n for n in SPECIALISTS if n != "log_lookup"], "route": "alert"}
+    if logs:                                     # code sends the log lookup, plus whatever the rest of the text asks
+        more = [n for n in _keywords(rest) if n != "log_analysis"] if focus["anomaly_id"] else []
+        return {**base, "plan": ["log_lookup"] + more, "route": "log lines"}
     if SMALL_TALK.match(q):
         return {**base, "plan": [], "route": "rules"}
     llm = get_llm(ROUTER_ROLE) if s.get("use_llm", True) else None
@@ -293,7 +355,7 @@ def supervisor(s: TeamState) -> dict:
                   "Any question about the systems, a worry or a decision needs at least one specialist.")
         try:
             r = llm.with_structured_output(Route).invoke(mask_for_llm(prompt))
-            plan, route = [p for p in r.specialists if p in SPECIALISTS], "llm"
+            plan, route = [p for p in r.specialists if p in SPECIALISTS and p != "log_lookup"], "llm"
         except Exception:                        # timeout or bad JSON: the keyword router
             plan = []
     if not plan:
@@ -314,7 +376,7 @@ def after_supervisor(s: TeamState):
 def specialist(p: dict) -> dict:
     t0 = time.perf_counter()
     f = p["focus"]
-    if f["dataset"] and not f["anomaly_id"] and p["name"] != "prediction":
+    if f["dataset"] and not f["anomaly_id"] and p["name"] not in ("prediction", "log_lookup"):
         return {"findings": [_finding(p["name"], [f"No serious alert on the {NAME[f['dataset']]} to look at."], {})]}
     try:
         out = SPECIALISTS[p["name"]](f["dataset"], f["anomaly_id"], p["question"])
@@ -326,7 +388,7 @@ def specialist(p: dict) -> dict:
 
 def review(s: TeamState) -> dict:
     done = {f["agent"] for f in s["findings"]}
-    want = [n for n in _keywords(s["question"]) if n not in done]
+    want = [n for n in _keywords(_pasted(s["question"])[1]) if n not in done and n != "log_lookup"]
     if s.get("rounds", 0) == 0 and want and s.get("route") != "alert" and s["focus"]["dataset"]:
         return {"extra": want, "rounds": 1}
     return {"extra": [], "rounds": s.get("rounds", 0) + 1}
@@ -452,7 +514,7 @@ def stream(chat_id: str, question: str, trigger: str = "user", focus: dict | Non
     for upd in graph().stream(inp, cfg, stream_mode="updates"):
         for node, val in upd.items():
             if node == "supervisor" and val.get("plan"):
-                by = {"alert": "an alert, so all four", "llm": "the AI", "rules": "keywords"}[val["route"]]
+                by = {"alert": "an alert, so all four", "llm": "the AI", "rules": "keywords", "log lines": "code: pasted log lines"}.get(val["route"], val["route"])
                 yield "step", f"Supervisor ({by}) → {', '.join(TITLE[p] for p in val['plan'])}"
             elif node == "specialist":
                 f = val["findings"][0]

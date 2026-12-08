@@ -22,7 +22,7 @@ def test_label_check_catches_the_walkthrough_mistakes():
 def test_alert_then_follow_up_keeps_the_alert(monkeypatch, tmp_path):
     _fresh(monkeypatch, tmp_path)
     m = team.ask("c1", "Investigate this alert", "alert", ALERT, use_llm=False)
-    assert m["route"] == "alert" and set(m["plan"]) == set(team.SPECIALISTS)
+    assert m["route"] == "alert" and set(m["plan"]) == set(team.SPECIALISTS) - {"log_lookup"}
     assert ALERT["anomaly_id"] in m["evidence_ids"]
     m2 = team.ask("c1", "and what should we do about it?", use_llm=False)
     assert m2["focus"] == ALERT                       # memory: "it" is still the OpenSSH alert

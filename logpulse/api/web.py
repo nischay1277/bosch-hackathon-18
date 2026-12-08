@@ -246,7 +246,7 @@ def _start(c: dict, b: dict):
     """Checks a question; returns (text, trigger, focus, use_llm) or an error response."""
     if c["busy"]:
         return _err("The team is still working on the last question.", 409)
-    text = str(b.get("text", "")).strip()[:600]
+    text = str(b.get("text", "")).strip()[:4000]   # room for up to 20 pasted log lines
     if not text:
         return _err("empty question")
     trigger = "alert" if b.get("trigger") == "alert" else "user"
