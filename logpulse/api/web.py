@@ -38,6 +38,7 @@ from starlette.responses import JSONResponse, StreamingResponse  # noqa: E402
 from starlette.routing import Route  # noqa: E402
 
 from logpulse.agents import chat, team  # noqa: E402
+from logpulse.api.m1 import ROUTES as M1_ROUTES  # noqa: E402
 from logpulse.agents.llm import get_llm, model_name  # noqa: E402
 from logpulse.common import config  # noqa: E402
 from logpulse.detect.predict import risk_now  # noqa: E402
@@ -512,6 +513,7 @@ app = Starlette(routes=[
     Route("/api/chats/{cid}/decisions", decide, methods=["POST"]),
     Route("/api/chats/{cid}/stream", stream, methods=["POST"]), Route("/api/m3/{ds}/{aid}", m3), Route("/api/graph/{ds}/{aid}", graph),
     Route("/api/explain/{ds}/{aid}", explain),
+    *M1_ROUTES,                                   # Milestone 1 dashboard (OpenStack + HDFS), logpulse/api/m1.py
 ])
 
 # The built React site (web/dist, made by `npm run build` or the Docker image) is served at / when present, so one

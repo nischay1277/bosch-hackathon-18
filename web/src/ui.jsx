@@ -58,7 +58,7 @@ export function Loading({ err }) {
     return (
       <div className="card callout crit">
         <b>Could not load data:</b> {err}
-        <div className="small mt">Is the backend running? <code>venv\Scripts\uvicorn backend.api.main:app --port 8000</code></div>
+        <div className="small mt">Is the API running? <code>.venv\Scripts\python -m logpulse.api.web</code></div>
       </div>
     );
   return <div className="empty">Loading…</div>;

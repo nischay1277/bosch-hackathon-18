@@ -113,3 +113,15 @@ def test_live_run_streams_every_stage_in_order():
     assert stages == ["read", "profile", "parse", "parser", "log_analysis", "explain", "correlation", "prediction",
                       "forecasting", "recommendation", "done"]
     assert c.post("/api/live", json={"lines": []}).status_code == 400
+
+
+def test_milestone1_dashboard_endpoints():
+    """The Milestone 1 dashboard (OpenStack + HDFS): every section loads, the log explorers filter."""
+    from logpulse.api.m1 import HDFS_SECTIONS, SECTIONS
+    c = TestClient(app)
+    assert all(c.get(f"/api/m1/section/{s}").status_code == 200 for s in SECTIONS)
+    assert all(c.get(f"/api/m1/hdfs/section/{s}").status_code == 200 for s in HDFS_SECTIONS)
+    r = c.get("/api/m1/logs?level=ERROR&limit=5").json()
+    assert r["total"] > 0 and len(r["rows"]) <= 5 and all(x["level"] == "ERROR" for x in r["rows"])
+    assert c.get("/api/m1/hdfs/logs?failed=true&limit=2").json()["total"] > 0
+    assert c.get("/api/m1/section/nope").status_code == 404

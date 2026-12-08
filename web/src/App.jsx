@@ -11,6 +11,7 @@ import Parser from "./pages/Parser.jsx";
 import TeamBuild from "./pages/TeamBuild.jsx";
 import EvidenceGraph from "./pages/EvidenceGraph.jsx";
 import Live from "./pages/Live.jsx";
+import M1 from "./pages/M1.jsx";
 
 const NAV = [
   ["systems", "Systems at risk", "/systems"],
@@ -28,7 +29,7 @@ export default function App() {
     window.addEventListener("hashchange", on);
     return () => window.removeEventListener("hashchange", on);
   }, []);
-  const Page = { overview: Overview, live: Live, try: TryLines, chat: Chat, systems: Systems, alerts: Alerts, how: How, parser: Parser, team: TeamBuild, graph: EvidenceGraph, m3: Milestone3 }[route.page];
+  const Page = { overview: Overview, live: Live, m1: M1, try: TryLines, chat: Chat, systems: Systems, alerts: Alerts, how: How, parser: Parser, team: TeamBuild, graph: EvidenceGraph, m3: Milestone3 }[route.page];
   return (
     <div className="app">
       <aside className="sidebar">
@@ -40,6 +41,9 @@ export default function App() {
         </div>
         <button className={`nav-item ${route.page === "overview" ? "active" : ""}`} onClick={() => navigate("/overview")}>Overview</button>
         <button className={`nav-item ${route.page === "live" ? "active" : ""}`} onClick={() => navigate("/live")}>Live run: Milestones 1 → 4</button>
+        <div className="nav-label">Milestone 1 · Data exploration</div>
+        <button className={`nav-item ${route.page === "m1" && route.arg !== "hdfs" ? "active" : ""}`} onClick={() => navigate("/m1/openstack/overview")}>OpenStack dashboard</button>
+        <button className={`nav-item ${route.page === "m1" && route.arg === "hdfs" ? "active" : ""}`} onClick={() => navigate("/m1/hdfs/overview")}>HDFS dashboard</button>
         <div className="nav-label">Milestone 3</div>
         <button className={`nav-item ${route.page === "try" ? "active" : ""}`} onClick={() => navigate("/try")}>0 · Try 10 log lines</button>
         {M3.map(([id, label]) => (
@@ -58,7 +62,7 @@ export default function App() {
           {health ? <>6 log systems · answers worded by <span className="mono">{health.llm}</span>, every number checked by code</> : "Connecting to the backend…"}
         </div>
       </aside>
-      <main className={`main ${route.page === "chat" ? "wide" : ""}`}><Page key={["m3", "team"].includes(route.page) ? `${route.page}-${route.arg}` : route.page} arg={route.arg} rest={route.rest} /></main>
+      <main className={`main ${route.page === "chat" ? "wide" : ""}`}><Page key={["m3", "team", "m1"].includes(route.page) ? `${route.page}-${route.arg}` : route.page} arg={route.arg} rest={route.rest} /></main>
     </div>
   );
 }

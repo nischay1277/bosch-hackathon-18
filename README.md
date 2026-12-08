@@ -69,7 +69,7 @@ Demo script: [docs/DEMO-BRIEF-M3.md](docs/DEMO-BRIEF-M3.md).
 ```powershell
 cd web; npm run dev
 ```
-Pages: Overview · Live run: Milestones 1 → 4 (example logs through every step, live) · Milestone 3 (Try 10 log lines, Correlation, Prediction, Forecasting, Evidence graph) · Milestone 4 · Advisor (chatbot, detailed chatbot workflow) · Systems at risk ·
+Pages: Overview · Live run: Milestones 1 → 4 (example logs through every step, live) · Milestone 1 (OpenStack and HDFS data-exploration dashboards: overview, log format, explore, funnel, anomalies, lifecycle/DataNodes, data quality, log explorer, pipeline) · Milestone 3 (Try 10 log lines, Correlation, Prediction, Forecasting, Evidence graph) · Milestone 4 · Advisor (chatbot, detailed chatbot workflow) · Systems at risk ·
 Serious alerts · Raw line → alert · How the agents work. Details: [web/README.md](web/README.md).
 
 **Docker** (one container: the API serves the built website and all read tools). Run from WSL, in the repo folder:
