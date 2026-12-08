@@ -200,6 +200,24 @@ def stream(lines: list[str], system: str | None = None, upto: str | None = None)
     yield "done", {"seconds": round(time.perf_counter() - t0, 1)}
 
 
+PROFILE_KEYS = ("file", "lines_read", "time_from", "time_to", "time_span", "components", "top_components", "levels",
+                "templates_learned", "unit_type", "window", "labelled", "label_ratio_lines", "header_split_pct", "error_lines")
+
+
+def stream_all(lines: list[str], system: str | None = None):
+    """stream() plus Milestone 1's system profile and Milestone 2's SHAP + counterfactual for the alert the lines
+    fall in. Used by the website's live run page and by `python -m logpulse.cli lines`."""
+    for stage, r in stream(lines, system):
+        yield stage, r
+        if stage == "read":
+            prof = json.loads((config.processed_dir(r["system"]) / "profile.json").read_text())
+            yield "profile", {k: prof.get(k) for k in PROFILE_KEYS}
+            ds = r["system"]
+        if stage == "log_analysis" and r.get("inside_alert"):
+            from logpulse.xai.explain import explain
+            yield "explain", explain(ds, r["inside_alert"]["anomaly_id"])
+
+
 def run(lines: list[str], system: str | None = None, upto: str | None = None) -> dict:
     """The whole chain in one result: {system, detected, lines, steps: {parser, log_analysis, ...}, seconds}."""
     out = {"system": None, "detected": None, "lines": [], "steps": {}}

@@ -1,0 +1,200 @@
+2016-10-19 15:30:29, Info                  CSI    000008e9@2016/10/19:07:30:29.979 CSI Transaction @0x3e60150 destroyed
+2016-10-19 15:30:29, Info                  CBS    External EvaluateApplicability, package: Package_39_for_KB3192321~31bf3856ad364e35~amd64~~6.1.1.0, package applicable State: Installed, highest update applicable state: Installed, resulting applicable state:Installed
+2016-10-19 15:30:29, Info                  CBS    External EvaluateApplicability, package: Package_for_KB3192321_SP1~31bf3856ad364e35~amd64~~6.1.1.0, package applicable State: Installed, highest update applicable state: Installed, resulting applicable state:Installed
+2016-10-19 15:30:29, Info                  CBS    External EvaluateApplicability, package: Package_for_KB3192321~31bf3856ad364e35~amd64~~6.1.1.0, package applicable State: Installed, highest update applicable state: Installed, resulting applicable state:Installed
+2016-10-19 15:30:30, Info                  CBS    Session: 30550490_2874417731 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:30, Info                  CBS    Read out cached package applicability for package: Package_for_KB3182203~31bf3856ad364e35~amd64~~6.1.1.1, ApplicableState: 112, CurrentState:112
+2016-10-19 15:30:30, Info                  CBS    Session: 30550490_2875237778 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:30, Info                  CBS    Read out cached package applicability for package: Package_for_KB3075226~31bf3856ad364e35~amd64~~6.1.1.1, ApplicableState: 112, CurrentState:112
+2016-10-19 15:30:30, Info                  CBS    Session: 30550490_2876417845 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:30, Info                  CBS    Read out cached package applicability for package: Package_for_KB3192391~31bf3856ad364e35~amd64~~6.1.1.3, ApplicableState: 112, CurrentState:96
+2016-10-19 15:30:30, Info                  CBS    Session: 30550490_2877697919 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:30, Info                  CBS    Read out cached package applicability for package: Package_for_RollupFix~31bf3856ad364e35~amd64~~7601.23547.1.2, ApplicableState: 112, CurrentState:96
+2016-10-19 15:30:30, Info                  CBS    Session: 30550490_2878887987 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:30, Info                  CBS    Read out cached package applicability for package: Package_for_KB2978742~31bf3856ad364e35~amd64~~6.1.1.0, ApplicableState: 112, CurrentState:112
+2016-10-19 15:30:31, Info                  CBS    Session: 30550490_2883638258 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:31, Info                  CBS    Read out cached package applicability for package: Package_for_KB3177186~31bf3856ad364e35~amd64~~6.1.1.1, ApplicableState: 112, CurrentState:112
+2016-10-19 15:30:31, Info                  CBS    Session: 30550490_2885338356 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:31, Info                  CBS    Read out cached package applicability for package: Package_for_KB3055642~31bf3856ad364e35~amd64~~6.1.1.0, ApplicableState: 112, CurrentState:112
+2016-10-19 15:30:31, Info                  CBS    Session: 30550490_2886038396 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:31, Info                  CBS    Read out cached package applicability for package: Package_for_KB3078601~31bf3856ad364e35~amd64~~6.1.1.5, ApplicableState: 112, CurrentState:112
+2016-10-19 15:30:31, Info                  CBS    Session: 30550490_2887868500 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:31, Info                  CBS    Read out cached package applicability for package: Package_for_KB3147071~31bf3856ad364e35~amd64~~6.1.1.1, ApplicableState: 112, CurrentState:112
+2016-10-19 15:30:31, Info                  CBS    Session: 30550490_2888588541 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:31, Info                  CBS    Read out cached package applicability for package: Package_for_KB3019978~31bf3856ad364e35~amd64~~6.1.1.2, ApplicableState: 80, CurrentState:0
+2016-10-19 15:30:31, Info                  CBS    Session: 30550490_2888698548 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:31, Info                  CBS    Read out cached package applicability for package: Package_for_KB2563227~31bf3856ad364e35~amd64~~6.1.1.0, ApplicableState: 112, CurrentState:112
+2016-10-19 15:30:31, Info                  CBS    Session: 30550490_2890648659 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:32, Info                  CBS    Read out cached package applicability for package: Package_for_KB3126587~31bf3856ad364e35~amd64~~6.1.1.1, ApplicableState: 112, CurrentState:112
+2016-10-19 15:30:32, Info                  CBS    Session: 30550490_2899829184 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:32, Info                  CBS    Read out cached package applicability for package: Package_for_KB2789645~31bf3856ad364e35~amd64~~6.1.1.0, ApplicableState: 80, CurrentState:112
+2016-10-19 15:30:32, Info                  CBS    Session: 30550490_2902309326 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:32, Info                  CBS    Read out cached package applicability for package: Package_for_KB3138901~31bf3856ad364e35~amd64~~6.1.1.0, ApplicableState: 112, CurrentState:112
+2016-10-19 15:30:33, Info                  CBS    Session: 30550490_2903349386 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:33, Info                  CBS    Read out cached package applicability for package: Package_for_KB2607047~31bf3856ad364e35~amd64~~6.1.1.1, ApplicableState: 0, CurrentState:0
+2016-10-19 15:30:33, Info                  CBS    Session: 30550490_2903689405 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:33, Info                  CBS    Session: 30550490_2904659461 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:33, Info                  CBS    Read out cached package applicability for package: Package_for_KB3011780~31bf3856ad364e35~amd64~~6.1.1.5, ApplicableState: 112, CurrentState:112
+2016-10-19 15:30:33, Info                  CBS    Session: 30550490_2906579570 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:33, Info                  CBS    Read out cached package applicability for package: Package_for_KB3170455~31bf3856ad364e35~amd64~~6.1.1.2, ApplicableState: 112, CurrentState:112
+2016-10-19 15:30:33, Info                  CBS    Session: 30550490_2906829585 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:33, Info                  CBS    Read out cached package applicability for package: Package_for_KB2891804~31bf3856ad364e35~amd64~~6.1.1.1, ApplicableState: 112, CurrentState:112
+2016-10-19 15:30:33, Info                  CBS    Session: 30550490_2907409618 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:33, Info                  CBS    Read out cached package applicability for package: Package_for_KB3156017~31bf3856ad364e35~amd64~~6.1.1.0, ApplicableState: 112, CurrentState:112
+2016-10-19 15:30:33, Info                  CBS    Session: 30550490_2907519624 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:33, Info                  CBS    Read out cached package applicability for package: Package_for_KB3084135~31bf3856ad364e35~amd64~~6.1.1.0, ApplicableState: 112, CurrentState:112
+2016-10-19 15:30:33, Info                  CBS    Session: 30550490_2908249666 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:33, Info                  CBS    Read out cached package applicability for package: Package_for_KB2560656~31bf3856ad364e35~amd64~~6.1.1.2, ApplicableState: 112, CurrentState:112
+2016-10-19 15:30:33, Info                  CBS    Session: 30550490_2909469736 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:33, Info                  CBS    Read out cached package applicability for package: Package_for_KB3184471~31bf3856ad364e35~amd64~~6.1.1.1, ApplicableState: 0, CurrentState:0
+2016-10-19 15:30:33, Info                  CBS    Session: 30550490_2912279896 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:33, Info                  CBS    Read out cached package applicability for package: Package_for_KB3146963~31bf3856ad364e35~amd64~~6.1.1.0, ApplicableState: 112, CurrentState:112
+2016-10-19 15:30:33, Info                  CBS    Session: 30550490_2912359901 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:33, Info                  CBS    Read out cached package applicability for package: Package_for_KB2918077~31bf3856ad364e35~amd64~~6.1.1.0, ApplicableState: 112, CurrentState:112
+2016-10-19 15:30:33, Info                  CBS    Session: 30550490_2913179948 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:33, Info                  CBS    Read out cached package applicability for package: Package_for_KB2716513~31bf3856ad364e35~amd64~~6.1.1.0, ApplicableState: 80, CurrentState:0
+2016-10-19 15:30:34, Info                  CBS    Session: 30550490_2913259953 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:34, Info                  CBS    Read out cached package applicability for package: Package_for_KB2489256~31bf3856ad364e35~amd64~~6.1.1.1, ApplicableState: 80, CurrentState:0
+2016-10-19 15:30:34, Info                  CBS    Session: 30550490_2913869987 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:34, Info                  CBS    Read out cached package applicability for package: Package_for_KB2552343~31bf3856ad364e35~amd64~~6.1.1.0, ApplicableState: 112, CurrentState:112
+2016-10-19 15:30:34, Info                  CBS    Session: 30550490_2914570027 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:34, Info                  CBS    Read out cached package applicability for package: Package_for_KB3059317~31bf3856ad364e35~amd64~~6.1.1.0, ApplicableState: 112, CurrentState:112
+2016-10-19 15:30:34, Info                  CBS    Session: 30550490_2914770039 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:34, Info                  CBS    Read out cached package applicability for package: Package_for_KB2973201~31bf3856ad364e35~amd64~~6.1.1.2, ApplicableState: 112, CurrentState:112
+2016-10-19 15:30:34, Info                  CBS    Session: 30550490_2914880045 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:34, Info                  CBS    Read out cached package applicability for package: Package_for_KB3072305~31bf3856ad364e35~amd64~~6.1.1.2, ApplicableState: 112, CurrentState:112
+2016-10-19 15:30:34, Info                  CBS    Session: 30550490_2916220122 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:34, Info                  CBS    Read out cached package applicability for package: Package_for_KB3078667~31bf3856ad364e35~amd64~~6.1.1.0, ApplicableState: 112, CurrentState:112
+2016-10-19 15:30:34, Info                  CBS    Session: 30550490_2916690149 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:34, Info                  CBS    Read out cached package applicability for package: Package_for_KB3177467~31bf3856ad364e35~amd64~~6.1.1.1, ApplicableState: 112, CurrentState:112
+2016-10-19 15:30:34, Info                  CBS    Session: 30550490_2917490194 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:34, Info                  CBS    Read out cached package applicability for package: Package_for_KB2943357~31bf3856ad364e35~amd64~~6.1.1.3, ApplicableState: 112, CurrentState:112
+2016-10-19 15:30:34, Info                  CBS    Session: 30550490_2918730265 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:34, Info                  CBS    Read out cached package applicability for package: Package_for_KB2620704~31bf3856ad364e35~amd64~~6.1.1.0, ApplicableState: 112, CurrentState:112
+2016-10-19 15:30:34, Info                  CBS    Session: 30550490_2919890332 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:34, Info                  CBS    Read out cached package applicability for package: Microsoft-Windows-PlatformUpdate-Win7-SRV08R2-Package-TopLevel~31bf3856ad364e35~amd64~~7.1.7601.16492, ApplicableState: 112, CurrentState:112
+2016-10-19 15:30:34, Info                  CBS    Session: 30550490_2920450364 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:34, Info                  CBS    Read out cached package applicability for package: Package_for_KB2763523~31bf3856ad364e35~amd64~~6.1.1.1, ApplicableState: 112, CurrentState:112
+2016-10-19 15:30:34, Info                  CBS    Session: 30550490_2923180520 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:35, Info                  CBS    Read out cached package applicability for package: Package_for_KB3075220~31bf3856ad364e35~amd64~~6.1.1.0, ApplicableState: 80, CurrentState:0
+2016-10-19 15:30:35, Info                  CBS    Session: 30550490_2924560599 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:35, Info                  CBS    Read out cached package applicability for package: Package_for_KB2813347~31bf3856ad364e35~amd64~~6.1.1.0, ApplicableState: 112, CurrentState:112
+2016-10-19 15:30:35, Info                  CBS    Session: 30550490_2926370702 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:35, Info                  CBS    Read out cached package applicability for package: Package_for_KB3080446~31bf3856ad364e35~amd64~~6.1.1.2, ApplicableState: 80, CurrentState:112
+2016-10-19 15:30:35, Info                  CBS    Session: 30550490_2927270754 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:35, Info                  CBS    Read out cached package applicability for package: Package_for_KB2515325~31bf3856ad364e35~amd64~~6.1.1.0, ApplicableState: 80, CurrentState:112
+2016-10-19 15:30:35, Info                  CBS    Session: 30550490_2927310756 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:35, Info                  CBS    Read out cached package applicability for package: Package_for_KB2957189~31bf3856ad364e35~amd64~~6.1.1.1, ApplicableState: 80, CurrentState:112
+2016-10-19 15:30:35, Info                  CBS    Session: 30550490_2928060799 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:35, Info                  CBS    Read out cached package applicability for package: Package_for_KB2479943~31bf3856ad364e35~amd64~~6.1.1.0, ApplicableState: 112, CurrentState:112
+2016-10-19 15:30:35, Info                  CBS    Session: 30550490_2928240809 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:35, Info                  CBS    Read out cached package applicability for package: Package_for_KB3138612~31bf3856ad364e35~amd64~~6.1.1.1, ApplicableState: 112, CurrentState:112
+2016-10-19 15:30:35, Info                  CBS    Session: 30550490_2929620888 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:35, Info                  CBS    Read out cached package applicability for package: Microsoft-Hyper-V-Integration-Services-Package~31bf3856ad364e35~amd64~~6.3.9600.17681, ApplicableState: 112, CurrentState:0
+2016-10-19 15:30:35, Info                  CBS    Session: 30550490_2930750953 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:35, Info                  CBS    Read out cached package applicability for package: Package_for_KB3107998~31bf3856ad364e35~amd64~~6.1.1.2, ApplicableState: 112, CurrentState:112
+2016-10-19 15:30:36, Info                  CBS    Session: 30550490_2938211380 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:36, Info                  CBS    Read out cached package applicability for package: Package_for_KB3071756~31bf3856ad364e35~amd64~~6.1.1.2, ApplicableState: 112, CurrentState:112
+2016-10-19 15:30:37, Info                  CBS    Session: 30550490_2943811700 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:37, Info                  CBS    Read out cached package applicability for package: Package_for_KB2840631~31bf3856ad364e35~amd64~~6.1.1.0, ApplicableState: 112, CurrentState:112
+2016-10-19 15:30:37, Info                  CBS    Session: 30550490_2945431793 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:37, Info                  CBS    Read out cached package applicability for package: Package_for_KB2631813~31bf3856ad364e35~amd64~~6.1.1.1, ApplicableState: 112, CurrentState:112
+2016-10-19 15:30:37, Info                  CBS    Session: 30550490_2945551800 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:37, Info                  CBS    Read out cached package applicability for package: Package_for_KB2640148~31bf3856ad364e35~amd64~~6.1.2.0, ApplicableState: 112, CurrentState:112
+2016-10-19 15:30:37, Info                  CBS    Session: 30550490_2946091830 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:37, Info                  CBS    Read out cached package applicability for package: Package_for_KB3093513~31bf3856ad364e35~amd64~~6.1.1.0, ApplicableState: 112, CurrentState:112
+2016-10-19 15:30:37, Info                  CBS    Session: 30550490_2946241839 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:37, Info                  CBS    Read out cached package applicability for package: Package_for_KB2894844~31bf3856ad364e35~amd64~~6.1.1.1, ApplicableState: 112, CurrentState:112
+2016-10-19 15:30:37, Info                  CBS    Session: 30550490_2947191893 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:37, Info                  CBS    Read out cached package applicability for package: Package_for_KB3108670~31bf3856ad364e35~amd64~~6.1.1.0, ApplicableState: 112, CurrentState:112
+2016-10-19 15:30:40, Info                  CBS    Session: 30550490_2974203438 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:40, Info                  CBS    Read out cached package applicability for package: Package_for_KB2547666~31bf3856ad364e35~amd64~~6.1.1.0, ApplicableState: 112, CurrentState:112
+2016-10-19 15:30:40, Info                  CBS    Session: 30550490_2978213668 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:40, Info                  CBS    Read out cached package applicability for package: Package_for_KB2798162~31bf3856ad364e35~amd64~~6.1.1.5, ApplicableState: 80, CurrentState:112
+2016-10-19 15:30:40, Info                  CBS    Session: 30550490_2980553802 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:40, Info                  CBS    Read out cached package applicability for package: Package_for_KB2574819~31bf3856ad364e35~amd64~~6.1.2.0, ApplicableState: 112, CurrentState:112
+2016-10-19 15:30:40, Info                  CBS    Session: 30550490_2981063831 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:40, Info                  CBS    Read out cached package applicability for package: Microsoft-Windows-RDP-BlueIP-Package-TopLevel~31bf3856ad364e35~amd64~~7.2.7601.16415, ApplicableState: 112, CurrentState:112
+2016-10-19 15:30:40, Info                  CBS    Session: 30550490_2981303844 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:40, Info                  CBS    Read out cached package applicability for package: Package_for_KB2857650~31bf3856ad364e35~amd64~~6.1.1.1, ApplicableState: 112, CurrentState:112
+2016-10-19 15:30:40, Info                  CBS    Session: 30550490_2983093947 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:40, Info                  CBS    Read out cached package applicability for package: Package_for_KB3118401~31bf3856ad364e35~amd64~~6.1.1.1, ApplicableState: 112, CurrentState:112
+2016-10-19 15:30:40, Info                  CBS    Session: 30550490_2983223954 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:41, Info                  CBS    Read out cached package applicability for package: Package_for_KB2585542~31bf3856ad364e35~amd64~~6.1.1.3, ApplicableState: 80, CurrentState:112
+2016-10-19 15:30:41, Info                  CBS    Session: 30550490_2983713982 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:41, Info                  CBS    Read out cached package applicability for package: Package_for_KB2931356~31bf3856ad364e35~amd64~~6.1.1.0, ApplicableState: 112, CurrentState:112
+2016-10-19 15:30:41, Info                  CBS    Session: 30550490_2984784043 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:41, Info                  CBS    Read out cached package applicability for package: Package_for_KB2900986~31bf3856ad364e35~amd64~~6.1.1.1, ApplicableState: 112, CurrentState:112
+2016-10-19 15:30:41, Info                  CBS    Session: 30550490_2985154065 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:41, Info                  CBS    Read out cached package applicability for package: Package_for_KB2985461~31bf3856ad364e35~amd64~~6.1.1.0, ApplicableState: 112, CurrentState:112
+2016-10-19 15:30:41, Info                  CBS    Session: 30550490_2987794216 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:41, Info                  CBS    Read out cached package applicability for package: Package_for_KB3092601~31bf3856ad364e35~amd64~~6.1.1.0, ApplicableState: 112, CurrentState:112
+2016-10-19 15:30:41, Info                  CBS    Session: 30550490_2989524315 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:41, Info                  CBS    Read out cached package applicability for package: Package_for_KB2836942~31bf3856ad364e35~amd64~~6.1.1.0, ApplicableState: 80, CurrentState:112
+2016-10-19 15:30:41, Info                  CBS    Session: 30550490_2989894336 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:41, Info                  CBS    Read out cached package applicability for package: Package_for_KB2937610~31bf3856ad364e35~amd64~~6.1.1.3, ApplicableState: 112, CurrentState:112
+2016-10-19 15:30:41, Info                  CBS    Session: 30550490_2990844390 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:41, Info                  CBS    Read out cached package applicability for package: Package_for_KB3035126~31bf3856ad364e35~amd64~~6.1.1.2, ApplicableState: 112, CurrentState:112
+2016-10-19 15:30:41, Info                  CBS    Session: 30550490_2993204525 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:41, Info                  CBS    Read out cached package applicability for package: Package_for_KB3076895~31bf3856ad364e35~amd64~~6.1.1.1, ApplicableState: 80, CurrentState:112
+2016-10-19 15:30:42, Info                  CBS    Session: 30550490_2994274586 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:42, Info                  CBS    Read out cached package applicability for package: Package_for_KB3021674~31bf3856ad364e35~amd64~~6.1.1.2, ApplicableState: 112, CurrentState:112
+2016-10-19 15:30:42, Info                  CBS    Session: 30550490_2996024686 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:42, Info                  CBS    Read out cached package applicability for package: Package_for_KB2919469~31bf3856ad364e35~amd64~~6.1.1.0, ApplicableState: 112, CurrentState:112
+2016-10-19 15:30:42, Info                  CBS    Session: 30550490_2997094748 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:42, Info                  CBS    Read out cached package applicability for package: Package_for_KB2823180~31bf3856ad364e35~amd64~~6.1.1.0, ApplicableState: 0, CurrentState:0
+2016-10-19 15:30:42, Info                  CBS    Session: 30550490_2997144750 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:42, Info                  CBS    Read out cached package applicability for package: Package_for_KB2809215~31bf3856ad364e35~amd64~~6.1.1.1, ApplicableState: 112, CurrentState:0
+2016-10-19 15:30:42, Info                  CBS    Session: 30550490_2997164752 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:42, Info                  CBS    Failed to internally open package. [HRESULT = 0x800f0805 - CBS_E_INVALID_PACKAGE]
+2016-10-19 15:30:42, Info                  CBS    Session: 30550490_2997184753 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:42, Info                  CBS    Read out cached package applicability for package: Package_for_KB2809900~31bf3856ad364e35~amd64~~6.1.1.0, ApplicableState: 0, CurrentState:0
+2016-10-19 15:30:42, Info                  CBS    Session: 30550490_2997254757 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:42, Info                  CBS    Read out cached package applicability for package: Package_for_KB3150220~31bf3856ad364e35~amd64~~6.1.1.1, ApplicableState: 112, CurrentState:112
+2016-10-19 15:30:42, Info                  CBS    Session: 30550490_2998944853 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:42, Info                  CBS    Read out cached package applicability for package: Package_for_KB3126446~31bf3856ad364e35~amd64~~6.1.1.0, ApplicableState: 112, CurrentState:112
+2016-10-19 15:30:42, Info                  CBS    Session: 30550490_3000814960 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:42, Info                  CBS    Read out cached package applicability for package: Package_for_KB2968294~31bf3856ad364e35~amd64~~6.1.1.1, ApplicableState: 112, CurrentState:112
+2016-10-19 15:30:42, Info                  CBS    Session: 30550490_3002085033 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:43, Info                  CBS    Read out cached package applicability for package: Package_for_KB3080079~31bf3856ad364e35~amd64~~6.1.1.1, ApplicableState: 112, CurrentState:112
+2016-10-19 15:30:51, Info                  CBS    Session: 30550490_3086829880 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:51, Info                  CBS    Read out cached package applicability for package: Package_for_KB2929733~31bf3856ad364e35~amd64~~6.1.1.0, ApplicableState: 112, CurrentState:112
+2016-10-19 15:30:51, Info                  CBS    Session: 30550490_3087239904 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:51, Info                  CBS    Read out cached package applicability for package: Package_for_KB2893294~31bf3856ad364e35~amd64~~6.1.1.1, ApplicableState: 112, CurrentState:112
+2016-10-19 15:30:51, Info                  CBS    Session: 30550490_3088339967 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:51, Info                  CBS    Read out cached package applicability for package: Package_for_KB2972211~31bf3856ad364e35~amd64~~6.1.1.0, ApplicableState: 112, CurrentState:112
+2016-10-19 15:30:51, Info                  CBS    Session: 30550490_3089190015 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:51, Info                  CBS    Read out cached package applicability for package: Package_for_KB947821~31bf3856ad364e35~amd64~~6.1.34.0, ApplicableState: 112, CurrentState:0
+2016-10-19 15:30:51, Info                  CBS    Session: 30550490_3089280020 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:51, Info                  CBS    Read out cached package applicability for package: Package_for_KB3020370~31bf3856ad364e35~amd64~~6.1.1.2, ApplicableState: 112, CurrentState:112
+2016-10-19 15:30:51, Info                  CBS    Session: 30550490_3091650156 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:52, Info                  CBS    Read out cached package applicability for package: Package_for_KB3003743~31bf3856ad364e35~amd64~~6.1.1.1, ApplicableState: 112, CurrentState:112
+2016-10-19 15:30:52, Info                  CBS    Session: 30550490_3093880283 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:52, Info                  CBS    Read out cached package applicability for package: Package_for_KB3020387~31bf3856ad364e35~amd64~~6.1.1.2, ApplicableState: 80, CurrentState:0
+2016-10-19 15:30:52, Info                  CBS    Session: 30550490_3094120297 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:52, Info                  CBS    Read out cached package applicability for package: Package_for_KB2884256~31bf3856ad364e35~amd64~~6.1.1.1, ApplicableState: 112, CurrentState:112
+2016-10-19 15:30:52, Info                  CBS    Session: 30550490_3098360540 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:52, Info                  CBS    Read out cached package applicability for package: Package_for_KB3163245~31bf3856ad364e35~amd64~~6.1.1.1, ApplicableState: 112, CurrentState:112
+2016-10-19 15:30:52, Info                  CBS    Session: 30550490_3099060580 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:52, Info                  CBS    Read out cached package applicability for package: Package_for_KB2660075~31bf3856ad364e35~amd64~~6.1.1.0, ApplicableState: 112, CurrentState:112
+2016-10-19 15:30:52, Info                  CBS    Session: 30550490_3099150585 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:52, Info                  CBS    Read out cached package applicability for package: Package_for_KB3022777~31bf3856ad364e35~amd64~~6.1.1.0, ApplicableState: 112, CurrentState:112
+2016-10-19 15:30:52, Info                  CBS    Session: 30550490_3100370655 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:52, Info                  CBS    Read out cached package applicability for package: Package_for_KB3161561~31bf3856ad364e35~amd64~~6.1.1.1, ApplicableState: 80, CurrentState:112
+2016-10-19 15:30:52, Info                  CBS    Session: 30550490_3100880684 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:52, Info                  CBS    Read out cached package applicability for package: Package_for_KB2800095~31bf3856ad364e35~amd64~~6.1.2.0, ApplicableState: 112, CurrentState:112
+2016-10-19 15:30:52, Info                  CBS    Session: 30550490_3101140699 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:52, Info                  CBS    Read out cached package applicability for package: Package_for_KB2818604~31bf3856ad364e35~amd64~~6.1.1.0, ApplicableState: 112, CurrentState:0
+2016-10-19 15:30:52, Info                  CBS    Session: 30550490_3101210703 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:52, Info                  CBS    Read out cached package applicability for package: Package_for_KB2570947~31bf3856ad364e35~amd64~~6.1.1.0, ApplicableState: 112, CurrentState:112
+2016-10-19 15:30:52, Info                  CBS    Session: 30550490_3101590724 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:52, Info                  CBS    Read out cached package applicability for package: Package_for_KB3035132~31bf3856ad364e35~amd64~~6.1.1.0, ApplicableState: 80, CurrentState:112
+2016-10-19 15:30:52, Info                  CBS    Session: 30550490_3101720732 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:52, Info                  CBS    Read out cached package applicability for package: Package_for_KB2972100~31bf3856ad364e35~amd64~~6.1.1.0, ApplicableState: 112, CurrentState:112
+2016-10-19 15:30:52, Info                  CBS    Session: 30550490_3102220760 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:52, Info                  CBS    Read out cached package applicability for package: Package_for_KB2966583~31bf3856ad364e35~amd64~~6.1.1.2, ApplicableState: 112, CurrentState:112
+2016-10-19 15:30:52, Info                  CBS    Session: 30550490_3102770792 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:52, Info                  CBS    Read out cached package applicability for package: Package_for_KB2685811~31bf3856ad364e35~amd64~~6.1.1.11, ApplicableState: 112, CurrentState:112
+2016-10-19 15:30:53, Info                  CBS    Session: 30550490_3103230818 initialized by client WindowsUpdateAgent.
+2016-10-19 15:30:53, Info                  CBS    Read out cached package applicability for package: Package_for_KB3110329~31bf3856ad364e35~amd64~~6.1.1.1, ApplicableState: 112, CurrentState:112
+2016-10-19 15:30:53, Info                  CBS    Session: 30550490_3103840853 initialized by client WindowsUpdateAgent.

@@ -82,6 +82,12 @@ mounted read-only, the raw archives at `/raw` (`LOGPULSE_RAW_HOST`, default `/mn
 (python:3.12-slim + requirements.lock; the site is built in a node:20 stage). Tested: health, site, alerts, 10-line run,
 evidence graph (4 nodes, root "Node Card Not Functional" on the BGL demo alert), chat answer on the rules path.
 
+**Terminal:** run any log lines through Milestones 1-4 and print every step (cheat sheet: [docs/DEMO-TERMINAL.md](docs/DEMO-TERMINAL.md)):
+```powershell
+.venv\Scripts\python -m logpulse.cli lines --sample bgl
+```
+`--file docs\samples\hdfs.log --pick 10` picks random lines from a file; `--text "<line>"` takes typed lines; no option = paste.
+
 MCP server (the same read tools for any MCP client; stdio, no extra package):
 ```powershell
 .venv\Scripts\python -m logpulse.mcp.server

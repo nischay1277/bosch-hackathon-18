@@ -97,6 +97,111 @@ def cmd_evaluate(args: argparse.Namespace) -> int:
     return 0
 
 
+ASCII = str.maketrans({"→": "->", "×": "x", "≥": ">=", "·": "-", "…": "...", "–": "-", "—": "-"})
+
+
+def _say(text: str = "", indent: int = 0) -> None:
+    """Print in plain ASCII so any Windows terminal shows it."""
+    print(" " * indent + str(text).translate(ASCII).encode("ascii", "replace").decode())
+
+
+def _read_lines(args: argparse.Namespace) -> tuple[list[str], str]:
+    import random
+    from logpulse.agents import run10
+    if args.sample:
+        lines = run10.sample(args.sample, "random" if args.anywhere else "alert", 10, args.seed)
+        return lines, f"10 {'consecutive lines from a random place' if args.anywhere else 'lines from a random serious alert'} in the {args.sample} log"
+    if args.file:
+        rows = [l.rstrip("\r\n") for l in open(args.file, encoding="utf-8", errors="replace") if l.strip()]
+        if args.pick:
+            rows = random.Random(args.seed).sample(rows, min(args.pick, len(rows)))
+        return rows[:20], f"{'random ' if args.pick else 'the first '}{min(len(rows), 20)} lines of {args.file}"
+    if args.text:
+        return args.text[:20], "lines typed on the command line"
+    _say("Paste log lines, then press Ctrl+Z and Enter (Windows) or Ctrl+D (Mac/Linux):")
+    return [l.rstrip("\r\n") for l in sys.stdin if l.strip()][:20], "pasted lines"
+
+
+def cmd_lines(args: argparse.Namespace) -> int:
+    """Run any log lines through every step, Milestone 1 to 4, and print what each step found."""
+    import time
+    from logpulse.agents import run10
+    lines, where = _read_lines(args)
+    if not lines:
+        _say("No lines given.")
+        return 2
+    t0 = time.perf_counter()
+    _say(f"LogPulse on {len(lines)} lines ({where}). Every number below comes from code, not from an LLM.")
+    if args.show:
+        for i, l in enumerate(lines, 1):
+            _say(f"{i:>2}  {l[:150]}", 2)
+    sections = {"read": "MILESTONE 1  Setup and exploration", "log_analysis": "MILESTONE 2  Anomaly detection + Log analysis agent",
+                "correlation": "MILESTONE 3  Correlation and prediction", "recommendation": "MILESTONE 4  Advisor"}
+    rows = []
+    for stage, r in run10.stream_all(lines, args.system):
+        if stage in sections:
+            _say()
+            _say(sections[stage])
+        if stage == "read":
+            fits = r["detected"]["fits"]
+            if fits[r["system"]] == 0:
+                _say(f"Read: none of our 6 log formats fits these lines ({', '.join(f'{k} {v}' for k, v in fits.items())}).", 2)
+                _say("LogPulse knows OpenSSH, BGL, HDFS, Proxifier, HealthApp and Windows logs. Nothing to analyse: stopping here.", 2)
+                return 1
+            else:
+                _say(f"Read: {fits[r['system']]} of {len(lines)} lines fit the {r['system']} header layout "
+                     f"(others: {', '.join(f'{k} {v}' for k, v in fits.items() if k != r['system'])})", 2)
+        elif stage == "profile":
+            _say(f"System profile: {r['file']} has {r['lines_read']:,} lines, {str(r['time_span']).split(',')[0]}, "
+                 f"{r['components']} components, {r['templates_learned']} event types learned; alerts judged per "
+                 f"{r['window']} {str(r['unit_type']).replace('_', ' ')}", 2)
+        elif stage == "parse":
+            rows = r["lines"]
+        elif stage == "parser":
+            _say(f"Parser: {r['says']}", 2)
+            _say(f"{'#':>2}  {'time':19}  {'level':8} {'component':18} event type", 4)
+            for x in rows:
+                if x["fits"]:
+                    _say(f"{x['n']:>2}  {(x['ts'] or '-')[:19]:19}  {str(x['level'] or '-')[:8]:8} {str(x['component'] or '-')[:18]:18} {x['event']}", 4)
+                else:
+                    _say(f"{x['n']:>2}  does not fit the layout", 4)
+        elif stage == "log_analysis":
+            _say(f"Log analysis: verdict {r['verdict'].upper()}. {r['says']}", 2)
+            for k in r["kinds"]:
+                tag = " NEW" if k["new"] else " rare" if k["rare"] else ""
+                _say(f"- {k['event']}: {k['here']} here, {k['share_pct']}% of all lines{tag}", 4)
+            a = r["inside_alert"]
+            if a:
+                _say(f"Inside {a['severity']} alert {a['anomaly_id']} ({a['start']}), flagged by {', '.join(a['detectors'])}", 4)
+        elif stage == "explain":
+            if not r["shap"]:
+                _say(f"Why it fired: no SHAP, {r['why_none']}", 2)
+            else:
+                _say(f"Why it fired (SHAP on {r['detector']}, top 3 features that pushed the score up):", 2)
+                for s in r["shap"][:3]:
+                    _say(f"{s['value']:+.3f}  {s['label']}", 4)
+                cf = r["counterfactual"]
+                _say(f"Counterfactual: set '{cf['label']}' to its normal value {cf['to_value']} -> score {cf['new_score']} "
+                     f"vs threshold {cf['threshold']}: {'back to normal' if cf['flips_to_normal'] else 'still flagged'}", 4)
+        elif stage == "correlation":
+            _say(f"Correlation: {r['says']}", 2)
+            for l in r["links"][:3]:
+                _say(f"- {l['a']} precedes and predicts {l['b']}: {l['lag_min']} min later, {l['lift']}x more often than chance", 4)
+        elif stage == "prediction":
+            _say(f"Prediction: {r['says']}", 2)
+        elif stage == "forecasting":
+            _say(f"Forecasting: {r['says']}", 2)
+            for c in r["checks"]:
+                _say(f"- watch for {c['watch']} within {c['within_min']} min: {'came true' if c['appeared'] else 'did not happen'}", 4)
+        elif stage == "recommendation":
+            _say(f"Recommendation: {r['says']}", 2)
+            for a in r["actions"]:
+                _say(f"- {a['action_id']}: {a['action']} (impact: {a['impact']}; risk: {a['risk']})", 4)
+    _say()
+    _say(f"Done in {time.perf_counter() - t0:.1f} s.")
+    return 0
+
+
 def not_yet(phase: str):
     def run(args: argparse.Namespace) -> int:
         print(f"'{args.command}' is not built yet ({phase}).")
@@ -130,6 +235,16 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--dataset", default="all", help="'all' or comma list, e.g. openssh,bgl")
     r.add_argument("--thread", default=None, help="run id; reuse it to resume an interrupted run")
     r.set_defaults(func=cmd_run)
+    q = sub.add_parser("lines", help="run any log lines through Milestones 1-4 and print every step")
+    q.add_argument("--sample", choices=sorted(config.DATASETS), help="10 real lines from a random serious alert of this system")
+    q.add_argument("--anywhere", action="store_true", help="with --sample: 10 lines from a random place instead of an alert")
+    q.add_argument("--file", help="a log file: its first 20 lines (or --pick N random lines)")
+    q.add_argument("--pick", type=int, default=0, help="with --file: pick N random lines")
+    q.add_argument("--text", nargs="+", help='lines on the command line, each in quotes')
+    q.add_argument("--system", choices=sorted(config.DATASETS), help="skip auto-detect")
+    q.add_argument("--seed", type=int, default=None, help="same seed = same lines again")
+    q.add_argument("--show", action="store_true", help="print the input lines first")
+    q.set_defaults(func=cmd_lines)
 
     args = ap.parse_args(argv)
     return args.func(args)

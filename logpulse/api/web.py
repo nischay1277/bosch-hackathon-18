@@ -129,13 +129,8 @@ async def sample10(request: Request):
     return _json({"system": ds, "kind": kind, "lines": lines})
 
 
-PROFILE_KEYS = ("file", "lines_read", "time_from", "time_to", "time_span", "components", "top_components", "levels",
-                "templates_learned", "unit_type", "window", "labelled", "label_ratio_lines", "header_split_pct", "error_lines")
-
-
 def _live(lines: list[str], system: str | None):
-    """The live page: run10's stages as they finish, plus Milestone 1's system profile and Milestone 2's SHAP,
-    as server-sent events {stage, t (seconds since start), data}."""
+    """The live page: every stage from run10.stream_all as it finishes, as server-sent events {stage, t, data}."""
     from logpulse.agents import run10
     t0 = time.perf_counter()
 
@@ -143,17 +138,14 @@ def _live(lines: list[str], system: str | None):
         return "data: " + json.dumps({"stage": stage, "t": round(time.perf_counter() - t0, 2), "data": data}, default=str) + "\n\n"
     try:
         ds = None
-        for stage, r in run10.stream(lines, system):
+        for stage, r in run10.stream_all(lines, system):
             if stage == "done":
                 continue
-            yield ev(stage, r)
             if stage == "read":
                 ds = r["system"]
-                prof = json.loads((config.processed_dir(ds) / "profile.json").read_text())
-                yield ev("profile", {"name": NAME[ds][0], **{k: prof.get(k) for k in PROFILE_KEYS}})
-            if stage == "log_analysis" and r.get("inside_alert"):
-                from logpulse.xai.explain import explain as _explain
-                yield ev("explain", _explain(ds, r["inside_alert"]["anomaly_id"]))
+            if stage == "profile":
+                r = {"name": NAME[ds][0], **r}
+            yield ev(stage, r)
         yield ev("done", {"seconds": round(time.perf_counter() - t0, 1)})
     except Exception as e:
         yield ev("error", f"{type(e).__name__}: {str(e)[:200]}")
