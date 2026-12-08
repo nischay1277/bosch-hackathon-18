@@ -54,6 +54,17 @@ Run it from the repo root so `.streamlit/config.toml` (theme, font) loads. It op
 Config: `.env` (`LLM_MODEL`, `LLM_MODEL_REASONING`; empty = rules path). Architecture: [docs/ARCHITECTURE-V3.md](docs/ARCHITECTURE-V3.md).
 Demo script: [docs/DEMO-BRIEF-M3.md](docs/DEMO-BRIEF-M3.md).
 
+**Website (React, version B)**: the same backend behind a React UI. Start the API, then the site, and open http://localhost:5173:
+```powershell
+.venv\Scripts\python -m uvicorn logpulse.api.web:app --host 127.0.0.1 --port 8010
+```
+```powershell
+cd web; npm run dev
+```
+Pages: Overview · Milestone 3 (Try 10 log lines, Correlation, Prediction, Forecasting, chatbot) · Systems at risk ·
+Serious alerts · Raw line → alert · How the agents work · Team HDFS build (Pavithra's Milestone 1 findings and chatbot
+workflow, credited, numbers from that build). Details: [web/README.md](web/README.md).
+
 MCP server (the same read tools for any MCP client; stdio, no extra package):
 ```powershell
 .venv\Scripts\python -m logpulse.mcp.server

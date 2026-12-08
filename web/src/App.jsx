@@ -8,6 +8,7 @@ import Milestone3 from "./pages/Milestone3.jsx";
 import Overview from "./pages/Overview.jsx";
 import TryLines from "./pages/TryLines.jsx";
 import Parser from "./pages/Parser.jsx";
+import TeamBuild from "./pages/TeamBuild.jsx";
 
 const NAV = [
   ["systems", "Systems at risk", "/systems"],
@@ -25,7 +26,7 @@ export default function App() {
     window.addEventListener("hashchange", on);
     return () => window.removeEventListener("hashchange", on);
   }, []);
-  const Page = { overview: Overview, try: TryLines, chat: Chat, systems: Systems, alerts: Alerts, how: How, parser: Parser, m3: Milestone3 }[route.page];
+  const Page = { overview: Overview, try: TryLines, chat: Chat, systems: Systems, alerts: Alerts, how: How, parser: Parser, team: TeamBuild, m3: Milestone3 }[route.page];
   return (
     <div className="app">
       <aside className="sidebar">
@@ -46,12 +47,16 @@ export default function App() {
         {NAV.map(([id, label, path]) => (
           <button key={id} className={`nav-item ${route.page === id ? "active" : ""}`} onClick={() => navigate(path)}>{label}</button>
         ))}
+        <div className="nav-label">Team HDFS build</div>
+        {[["m1", "Milestone 1 findings"], ["chat", "Chatbot workflow"]].map(([id, label]) => (
+          <button key={id} className={`nav-item ${route.page === "team" && (route.arg || "m1") === id ? "active" : ""}`} onClick={() => navigate(`/team/${id}`)}>{label}</button>
+        ))}
         <div className="nav-label">Running on</div>
         <div className="small muted" style={{ padding: "0 10px" }}>
           {health ? <>6 log systems · answers worded by <span className="mono">{health.llm}</span>, every number checked by code</> : "Connecting to the backend…"}
         </div>
       </aside>
-      <main className={`main ${route.page === "chat" ? "wide" : ""}`}><Page key={route.page === "m3" ? `m3-${route.arg}` : route.page} arg={route.arg} rest={route.rest} /></main>
+      <main className={`main ${route.page === "chat" ? "wide" : ""}`}><Page key={["m3", "team"].includes(route.page) ? `${route.page}-${route.arg}` : route.page} arg={route.arg} rest={route.rest} /></main>
     </div>
   );
 }

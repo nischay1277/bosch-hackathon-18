@@ -24,6 +24,7 @@ Needs Node 18+. Ollama is optional: with `LLM_MODEL` unset every answer is worde
 | 1 · Correlation / 2 · Prediction / 3 · Forecasting | one page each: flowchart, two-line explanation, the result on a real alert, one plot | `GET /api/m3/{system}/{alert}`, `GET /api/examples` |
 | 4 · Ask the chatbot | team chat; streams the supervisor's choice, each specialist's card, then the checked answer; Approve / Reject | `POST /api/chats/{id}/stream` |
 | Raw line → alert | one line step by step (header split, masking, Drain3 event type) and the log analysis verdict with the detectors that fired | `POST /api/run10` with `upto: "log_analysis"` |
+| Team HDFS build: Milestone 1 findings, Chatbot workflow | Pavithra's HDFS + OpenStack build, shown as-is and credited: findings, funnels, her chatbot flow and a two-builds comparison; figures copied from her repo into `public/team/` (checked: no scripts) | none (static) |
 | Systems at risk, Serious alerts, How the agents work | whole-log view per system, alert list, architecture flowcharts | `GET /api/systems/{system}`, `GET /api/alerts/{system}` |
 
 ## AI models
