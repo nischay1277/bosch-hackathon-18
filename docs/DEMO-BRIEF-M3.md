@@ -26,7 +26,8 @@ The dashboard opens in a simple view written for a business reader. Keep it that
    messages, how many vs expected) → **How it unfolded** (e.g. "Failed Login Attempt came first; Authentication Failure
    followed about 1 min later, 3.95× more often than chance") → **What to expect next** → **What we recommend**.
 4. Click **Check this forecast against what really happened**: "the agents never saw this part of the log".
-5. **Reject** "Block the top offending source IPs" with the note "shared NAT, would block customers". **Approve**
+5. The Advisor picks up to 3 of the 4 runbook actions, so the list can differ between runs. **Reject** one with a note
+   (if "Block the top offending source IPs" is listed: "shared NAT, would block customers"). **Approve**
    "Disable password login". Click **Send my decisions**.
 6. Click **Investigate this alert** again: the rejected action is now under "Not suggested again", with your note.
    "It learns from the operator without retraining: the feedback memory is an append-only decision log."

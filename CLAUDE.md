@@ -4,6 +4,7 @@ You are helping a team at the Bosch BGSW AI Hackathon (7–8 Dec 2026).
 **Read `docs/PROJECT-CONTEXT.md` first.** It is the source of truth: problem, architecture, datasets, evaluation rules, plan.
 If this file and PROJECT-CONTEXT.md disagree, stop and ask.
 **Architecture LOCKED v1.0 (14:25 Mon).** Do not redesign. Propose changes; the team decides.
+**v4 adopted Tue 8 Dec 10:30** (merged with the second team repo): `docs/ARCHITECTURE-V4.md` is the target. Build it in the order of its §6 and keep the old path working behind a flag. `docs/WALKTHROUGH.md` shows today's system on real logs.
 
 ## How to work with us
 - We go **step by step**. Work only on the current phase (see "Phases"). When its "Done when" list is met, stop, summarise what you built, and wait.
@@ -68,7 +69,7 @@ Tools return an `AnomalyReport` (Pydantic): anomaly + evidence + shap_top_k + co
 12. Real results go into PROJECT-CONTEXT §9 with how they were measured.
 
 ## Phases
-Mark `[x]` as items finish. **Current phase: Milestone 3 (Phases 3 + 4, incl. MCP) built Tue night — see docs/ARCHITECTURE-V3.md. Next: Phase 5.**
+Mark `[x]` as items finish. **Current phase: Phase 5 + v4 build steps (docs/ARCHITECTURE-V4.md §6). Milestone 3 (Phases 3 + 4, incl. MCP) built Tue night — see docs/ARCHITECTURE-V3.md.**
 
 ### Phase 0 – Setup 
 - [x] Repo skeleton as above; Python 3.12 venv on D:; `requirements.txt` (pandas, pyarrow, duckdb, drain3, scikit-learn, lightgbm, shap, langgraph, langgraph-checkpoint-sqlite, langchain-core, streamlit, plotly, pydantic, python-dotenv); `.env.example`; `.gitignore`
@@ -129,6 +130,12 @@ Before starting: re-read PROJECT-CONTEXT §0, §9 and §10 (what actually works 
 - [ ] PROJECT-CONTEXT §9 filled with real numbers; §0 says what is live vs simulated
 - [ ] 5-min pitch from PROJECT-CONTEXT §12
 - [ ] Docker compose only if everything else is done: `ui`, `pipeline` (+ agents), `mcp` containers; healthchecks + `restart: unless-stopped`; data and `runs/` mounted from D:
+- [ ] v4 step 1: SHAP + counterfactual in the incident view; gate also checks ids, IPs, times, "caused" wording and that each number keeps its label (the walkthrough found two wrong sentences that passed)
+- [ ] v4 step 2: HDFS early warning from the first 60 s of a block, used by `predict` (HDFS lead time)
+- [ ] v4 step 3: root-cause ranking in the event chain
+- [ ] v4 step 4: live agent progress in the UI (event bus)
+- [ ] v4 step 5: supervisor graph (`Send`, one review round), chat memory, "Ask about this alert" in the incident view, tools common factors / similar past / impact / search_logs
+- [ ] v4 step 6: eval categories: trick questions, no-future, memory follow-ups, LLM-off parity
 **Done when:** "show the end-to-end working solution that correlates, predicts and recommends with clear evidence" can be answered live.
 
 ## LLM access
@@ -136,7 +143,7 @@ LangChain/LangGraph do not include an LLM. `agents/llm.py` is the only place tha
 `init_chat_model(os.environ["LLM_MODEL"])`, e.g. `LLM_MODEL=anthropic:<model>` or `openai:<model>` or `google_genai:<model>` or `ollama:<model>`,
 with the matching provider package installed and its key in `.env` (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GOOGLE_API_KEY`).
 Every call: timeout, retry once, then the rules fallback. Log the model name in each run manifest.
-**Provider and key are PENDING; the team supplies them when we implement the agents.** Until then:
+**Provider (Tue): local Ollama, no key: `LLM_MODEL=ollama:llama3.2` (fast steps), `LLM_MODEL_REASONING=ollama:qwen2.5:7b` (agents).** Rules that still hold:
 - never ask for, invent or hard-code a key; put placeholders in `.env.example` only (`LLM_MODEL=`, `ANTHROPIC_API_KEY=`, `OPENAI_API_KEY=`, `GOOGLE_API_KEY=`)
 - `get_llm()` returns `None` when `LLM_MODEL` is unset, and every agent must still run on its rules path / default plan
 - when the team gives the provider: install its package, fill `.env`, run one tool-calling smoke test, then continue
