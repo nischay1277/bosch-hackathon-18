@@ -416,6 +416,23 @@ async def graph(request: Request):
     return _json(M3[key])
 
 
+async def explain(request: Request):
+    """SHAP + counterfactual for one alert (logpulse/xai/explain.py)."""
+    ds, aid = request.path_params["ds"], request.path_params["aid"]
+    if ds not in ORDER:
+        return _err("unknown system", 404)
+    key = ("explain", ds, aid)
+    if key not in M3:
+        try:
+            from logpulse.xai.explain import explain as _explain
+            M3[key] = await run_in_threadpool(_explain, ds, aid)
+        except KeyError as e:
+            return _err(str(e), 404)
+        except Exception as e:
+            return _err(f"{type(e).__name__}: {str(e)[:200]}", 500)
+    return _json(M3[key])
+
+
 async def m3(request: Request):
     ds, aid = request.path_params["ds"], request.path_params["aid"]
     if ds not in ORDER:
@@ -459,8 +476,19 @@ app = Starlette(routes=[
     Route("/api/chats/{cid}", get_chat), Route("/api/chats/{cid}/messages", message, methods=["POST"]),
     Route("/api/chats/{cid}/decisions", decide, methods=["POST"]),
     Route("/api/chats/{cid}/stream", stream, methods=["POST"]), Route("/api/m3/{ds}/{aid}", m3), Route("/api/graph/{ds}/{aid}", graph),
+    Route("/api/explain/{ds}/{aid}", explain),
 ])
 
+# The built React site (web/dist, made by `npm run build` or the Docker image) is served at / when present, so one
+# process serves both the API and the site. In development Vite serves the site on :5173 instead.
+SITE = Path(__file__).resolve().parents[2] / "web" / "dist"
+if SITE.is_dir():
+    from starlette.routing import Mount  # noqa: E402
+    from starlette.staticfiles import StaticFiles  # noqa: E402
+    app.router.routes.append(Mount("/", app=StaticFiles(directory=SITE, html=True), name="site"))
+
 if __name__ == "__main__":
+    import os
     import uvicorn
-    uvicorn.run(app, host="127.0.0.1", port=8010, log_level="warning")
+    # 127.0.0.1 on the laptop; the Docker image sets LOGPULSE_HOST=0.0.0.0 and compose publishes it on 127.0.0.1 only
+    uvicorn.run(app, host=os.environ.get("LOGPULSE_HOST", "127.0.0.1"), port=8010, log_level="warning")

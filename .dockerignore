@@ -1,0 +1,14 @@
+# keep secrets, data and local environments out of the image (data is mounted at run time)
+.env
+.env.*
+!.env.example
+.git
+.venv
+**/__pycache__
+**/*.pyc
+web/node_modules
+web/dist
+data
+artifacts
+runs
+*.sqlite*

@@ -1,0 +1,26 @@
+# Run from WSL in the repo folder:  docker compose up -d --build   then open http://127.0.0.1:8010
+# The site and API share one container. Data, models and raw archives are mounted read-only (single writer: only
+# the pipeline on the laptop writes Parquet). Chat memory and decisions go to a Docker volume (SQLite needs a
+# Linux filesystem for its locks). LLM: set LLM_MODEL / LLM_MODEL_REASONING and OLLAMA_HOST to reach Ollama;
+# left empty, every agent runs its rules path and answers are written by code.
+services:
+  logpulse:
+    build: .
+    image: logpulse:local
+    ports:
+      - "127.0.0.1:${LOGPULSE_PORT:-8010}:8010"   # this machine only, like the dev servers
+    environment:
+      LLM_MODEL: ${LLM_MODEL:-}
+      LLM_MODEL_REASONING: ${LLM_MODEL_REASONING:-}
+      OLLAMA_HOST: ${OLLAMA_HOST:-host.docker.internal:11434}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./data:/app/data:ro
+      - ./artifacts:/app/artifacts:ro
+      - ${LOGPULSE_RAW_HOST:-/mnt/d/data-bosch/BGSW}:/raw:ro
+      - logpulse-runs:/app/runs
+    restart: unless-stopped
+
+volumes:
+  logpulse-runs:

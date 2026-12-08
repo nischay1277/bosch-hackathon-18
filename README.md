@@ -38,6 +38,7 @@ works with no LLM. Models run locally on Ollama: llama3.2 for fast steps, qwen2.
 | Incident agents (qwen2.5:7b vs rules, OpenSSH) | links kept 18/24 vs 13/24; watch list came true 0.60 vs base 0.28 (rules 0.83 vs 0.59) |
 
 | Root cause with an evidence graph (stretch) | per alert: event types joined by kept links; ranked by links it starts × earliness; BGL demo alert → "Node Card Not Functional" (starts 2 of 4 links, appeared first). A candidate, not proof (`logpulse/xai/rootcause.py`) |
+| Why an alert fired (SHAP + counterfactual) | any alert flagged by LightGBM or IsolationForest, in the website's Evidence graph page; BGL demo alert: top feature "PrepareForService shutting down" share +2.05; set it to the training median → score 0.00041 vs threshold 0.00775, back to normal (`logpulse/xai/explain.py`) |
 
 What did not work is reported too: per-midplane prediction, precursor events and HDFS early warning
 (`logpulse/eval/predict_framings/`), and agent downgrades (now human-only).
@@ -66,6 +67,16 @@ cd web; npm run dev
 ```
 Pages: Overview · Milestone 3 (Try 10 log lines, Correlation, Prediction, Forecasting, Evidence graph, chatbot) · Systems at risk ·
 Serious alerts · Raw line → alert · How the agents work · Detailed chatbot workflow (one dataset). Details: [web/README.md](web/README.md).
+
+**Docker** (one container: the API serves the built website and all read tools). Run from WSL, in the repo folder:
+```bash
+docker compose up -d --build
+```
+Open http://localhost:8010 (`LOGPULSE_PORT=8020 docker compose up -d` if the dev API already uses 8010). `data/` and `artifacts/` are
+mounted read-only, the raw archives at `/raw` (`LOGPULSE_RAW_HOST`, default `/mnt/d/data-bosch/BGSW`), and chats go to the
+`logpulse-runs` volume. The LLM is off (rules path) unless `OLLAMA_HOST` reaches an Ollama that listens on 0.0.0.0. Image: 1.6 GB
+(python:3.12-slim + requirements.lock; the site is built in a node:20 stage). Tested: health, site, alerts, 10-line run,
+evidence graph (4 nodes, root "Node Card Not Functional" on the BGL demo alert), chat answer on the rules path.
 
 MCP server (the same read tools for any MCP client; stdio, no extra package):
 ```powershell

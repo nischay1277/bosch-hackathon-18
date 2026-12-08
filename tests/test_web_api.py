@@ -87,3 +87,16 @@ def test_evidence_graph_root_cause_ranking():
     assert [n["id"] for n in g["nodes"]] == ["A", "B", "C"] and g["root"]["id"] == "A" and g["nodes"][2]["score"] == 0
     r = TestClient(app).get("/api/graph/bgl/A-e1f5f7bb7550fcd3").json()
     assert r["root"]["name"] == "Node Card Not Functional" and len(r["edges"]) == 4
+
+
+def test_explain_shap_and_counterfactual():
+    """SHAP + counterfactual for any alert: computed with the frozen detector when the pipeline did not store it;
+    systems with no model detector (OpenSSH) say why there is none."""
+    import pandas as pd
+    r = TestClient(app).get("/api/explain/bgl/A-e1f5f7bb7550fcd3").json()
+    assert r["detector"] == "LGBM" and len(r["shap"]) == 5 and r["shap"][0]["value"] > 0
+    assert r["counterfactual"]["flips_to_normal"] and r["counterfactual"]["new_score"] < r["counterfactual"]["threshold"]
+    aid = pd.read_parquet("data/processed/openssh/anomalies.parquet", columns=["anomaly_id"]).iloc[0, 0]
+    r = TestClient(app).get(f"/api/explain/openssh/{aid}").json()
+    assert r["shap"] == [] and "model detectors" in r["why_none"]
+    assert TestClient(app).get("/api/explain/bgl/A-nope").status_code == 404

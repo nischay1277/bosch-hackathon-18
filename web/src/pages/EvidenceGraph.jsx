@@ -70,6 +70,34 @@ function Graph({ g, sel, onSel }) {
   );
 }
 
+const DNAME = { LGBM: "LightGBM", D5: "IsolationForest (D5)" };
+
+function Explain({ xp, err }) {
+  if (!xp) return <Card title="Why the detector flagged it"><Loading err={err} /></Card>;
+  if (!xp.shap.length) return <Card title="Why the detector flagged it"><p style={{ margin: 0 }}>No SHAP for this alert: {xp.why_none}.</p></Card>;
+  const max = Math.max(...xp.shap.map((s) => Math.abs(s.value)), 1e-9);
+  const cf = xp.counterfactual;
+  return (
+    <Card title="Why the detector flagged it" sub={`SHAP on ${DNAME[xp.detector] || xp.detector}: how much each feature pushed this alert's score up. ${xp.source}.`}>
+      <table className="small" style={{ width: "100%", borderCollapse: "collapse" }}>
+        <tbody>{xp.shap.map((s) => (
+          <tr key={s.feature} title={`${s.feature}: SHAP ${s.value}`} style={{ borderTop: "1px solid var(--rule)" }}>
+            <td style={{ padding: "4px 8px 4px 0", width: "45%" }}>{s.label}</td>
+            <td style={{ padding: "4px 0" }}>
+              <div style={{ height: 10, width: `${Math.max(2, (Math.abs(s.value) / max) * 100)}%`, background: s.value >= 0 ? "#a8481f" : "#3b6e8f", borderRadius: "0 4px 4px 0" }} />
+            </td>
+            <td style={{ padding: "4px 0 4px 8px", textAlign: "right", fontFamily: "var(--mono)", width: 70 }}>{s.value > 0 ? "+" : ""}{s.value}</td>
+          </tr>))}</tbody>
+      </table>
+      {cf && (
+        <p style={{ marginBottom: 0 }}>
+          <b>Counterfactual:</b> set <i>{cf.label}</i> from {cf.from_value} back to its normal (training median) value {cf.to_value}: the score goes to {cf.new_score} vs the threshold {cf.threshold}, so the alert is{" "}
+          <Badge kind={cf.flips_to_normal ? "pass" : "fail"}>{cf.flips_to_normal ? "back to normal" : "still flagged"}</Badge>
+        </p>)}
+    </Card>
+  );
+}
+
 export default function EvidenceGraph({ arg, rest = [] }) {
   const [ex] = useApi("/examples");
   const [system, setSystem] = useState(SYS.some(([s]) => s === arg) ? arg : "");
@@ -80,6 +108,7 @@ export default function EvidenceGraph({ arg, rest = [] }) {
   useEffect(() => { if (alerts?.system === system && !aid && alerts.alerts.length) setAid(alerts.alerts[0].anomaly_id); }, [alerts]);
   const [g, err] = useApi(system && aid ? `/graph/${system}/${aid}` : null);
   const [gl] = useApi(g ? `/graph/${system}/${aid}?lines=1` : null);      // raw first lines: one archive pass, a few seconds
+  const [xp, xerr] = useApi(system && aid ? `/explain/${system}/${aid}` : null);
   useEffect(() => setSel(g?.root?.id || null), [g]);
   const node = g && (gl || g).nodes.find((n) => n.id === sel);
   const pick = (s, a) => { setSystem(s); setAid(a); navigate(`/graph/${s}/${a}`); };
@@ -113,6 +142,7 @@ export default function EvidenceGraph({ arg, rest = [] }) {
           <div style={{ fontFamily: "var(--mono)", fontSize: 12, wordBreak: "break-all", background: "var(--sunk)", padding: 8, borderRadius: 6 }}>{node.first_text || (gl ? "(not found)" : "Reading the archive…")}</div>
         </Card>
       )}
+      {system && aid && <Explain xp={xp?.anomaly_id === aid ? xp : null} err={xerr} />}
       {g && g.nodes.length > 0 && (
         <Card title="Ranking" sub={`Score = links it starts × earliness (1 = appeared first, down to 1/${g.nodes.length}).`}>
           <table className="small" style={{ width: "100%", borderCollapse: "collapse" }}>
