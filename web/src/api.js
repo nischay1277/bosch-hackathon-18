@@ -29,7 +29,7 @@ export function useApi(path) {
 /* Routes live in the hash: #/chat/<id>, #/m3/<section>, #/systems, #/alerts/<system>, #/how */
 export function readRoute() {
   const [page, arg, ...rest] = window.location.hash.replace(/^#\/?/, "").split("/");
-  return { page: ["overview", "chat", "systems", "alerts", "how", "m3"].includes(page) ? page : "overview", arg: arg || "", rest };
+  return { page: ["overview", "try", "chat", "systems", "alerts", "how", "m3"].includes(page) ? page : "overview", arg: arg || "", rest };
 }
 export const navigate = (path) => { window.location.hash = path; };
 

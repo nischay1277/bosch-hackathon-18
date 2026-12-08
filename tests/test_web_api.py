@@ -38,3 +38,23 @@ def test_examples_and_plots():
     assert ex["openssh"]["anomaly_id"] == DEMO
     p = c.get(f"/api/m3/openssh/{DEMO}").json()["plots"]
     assert p["pair"]["rows"] and p["risk"]["rows"] and p["after"]["rows"]
+
+
+def test_run_ten_lines_end_to_end():
+    c = TestClient(app)
+    lines = c.get("/api/sample/proxifier?kind=alert").json()["lines"]
+    assert len(lines) == 10
+    r = c.post("/api/run10", json={"lines": lines}).json()     # no system given: auto-detected
+    assert r["system"] == "proxifier"
+    assert set(r["steps"]) == {"parser", "log_analysis", "correlation", "prediction", "forecasting", "recommendation"}
+    assert all(l["p_value"] < 0.01 and l["lift"] >= 1.5 for l in r["steps"]["correlation"]["links"])
+    assert c.post("/api/run10", json={"lines": []}).status_code == 400
+
+
+def test_chat_survives_restart():
+    from logpulse.api import web
+    c = TestClient(app)
+    cid = c.post("/api/chats", json={}).json()["id"]
+    web.CHATS.clear()                                          # what a server restart does to the chat list
+    assert c.get(f"/api/chats/{cid}").status_code == 200
+    assert c.get("/api/chats/not-a-chat").status_code == 404

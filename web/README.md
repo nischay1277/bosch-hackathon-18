@@ -15,22 +15,20 @@ cd web; npm install; npm run dev                # UI on http://127.0.0.1:5173
 
 Needs Node 18+. Ollama is optional: with `LLM_MODEL` unset every answer is worded by code.
 
-## Pages
+## Pages (kept short for presenting: a flowchart, two lines, one result, one plot)
 
-| Sidebar | What the mentor sees | API |
+| Sidebar | What it shows | API |
 |---|---|---|
-| Overview | presentation intro: what Milestone 3 shows, totals, the architecture in two flowcharts, the demo steps, one real example alert per system to run | `GET /api/examples` (from `python -m logpulse.eval.demo_examples` → `docs/demo_examples.json`), `GET /api/systems/{system}` |
-| Milestone 3 · 0 · 10 real log lines | 5 lines of event A, then the lines of event B that followed (raw text from the archive) | `GET /api/m3/{system}/{alert}` |
-| Milestone 3 · 1 · Correlation | A precedes and predicts B: lag, lift, Granger p, links kept / rejected by the Critic, order of events | same |
-| Milestone 3 · 2 · Prediction | risk band at the alert and now; tested metrics where labels exist (BGL) | same |
-| Milestone 3 · 3 · Forecasting | what to watch for within N min, checked against the log after the alert, next to how often it happens anyway | same |
-| Milestone 3 · 4 · Ask the chatbot | team chat; streams the supervisor's choice, each specialist's card, then the checked answer; Approve / Reject | `POST /api/chats/{id}/stream` (server-sent events) |
-| How the agents work | flowcharts: pipeline, agent team, correlation, prediction, forecasting; one real example each with its plot | same as Milestone 3 |
-| Systems at risk | per system: lines, time span, how it is checked, alerts by severity, serious alerts over the whole log (bars), latest alert | `GET /api/systems`, `GET /api/systems/{system}` |
-| Serious alerts | alert list per system; Ask the team | `GET /api/alerts/{system}` |
+| Overview | Milestone 3 in one flowchart, four one-line points, which AI model runs where | `GET /api/llm` |
+| 0 · Try 10 log lines | paste lines or pick 10 real ones (from a serious alert, or random); runs parser, log analysis, correlation, prediction, forecasting, recommendation and shows each agent's output | `GET /api/sample/{system}?kind=alert\|random`, `POST /api/run10` |
+| 1 · Correlation / 2 · Prediction / 3 · Forecasting | one page each: flowchart, two-line explanation, the result on a real alert, one plot | `GET /api/m3/{system}/{alert}`, `GET /api/examples` |
+| 4 · Ask the chatbot | team chat; streams the supervisor's choice, each specialist's card, then the checked answer; Approve / Reject | `POST /api/chats/{id}/stream` |
+| Systems at risk, Serious alerts, How the agents work | whole-log view per system, alert list, architecture flowcharts | `GET /api/systems/{system}`, `GET /api/alerts/{system}` |
 
-The answer text is not streamed word by word on purpose: the code gate checks every number in the whole answer
-before anyone sees it. What streams is the team's work as it happens.
+## AI models
+Ollama on the laptop: `qwen2.5:7b` (chatbot supervisor + writer, incident agents) and `llama3.2` (parser agent, orchestrator,
+log analysis agent, naming). Groq: used for the single-dataset chatbot (the HDFS live assistant), not in this build.
+Correlation, prediction and forecasting numbers come from code and models; the LLM only picks what to test and words the result. The 10-line run uses no LLM.
 
 ## Plots
 Hand-built SVG (`src/plots.jsx`), no chart package. Correlation: A and B per minute around the alert. Prediction: risk score

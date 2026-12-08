@@ -180,4 +180,9 @@ Tests: `tests/test_team_chat.py` (label check, alert + follow-up memory, all-sys
 - Version B pages for the presentation (Tue 14:00): **Overview** (what Milestone 3 shows + one real example alert per system,
   picked by `python -m logpulse.eval.demo_examples`), **How the agents work** (flowcharts for the pipeline, the team, correlation,
   prediction and forecasting, each with one real example and its plot), **Systems at risk** (whole-log view per system).
-Tests: `tests/test_web_api.py` (systems, whole-log detail, alerts, examples, Milestone 3 view and plots on the OpenSSH demo alert).
+- Tue 14:30, simplified for presenting (user: too much text): Overview = one flowchart + four points + AI models;
+  Correlation, Prediction, Forecasting = one page each (flowchart, two lines, result, plot); new **0 · Try 10 log lines**:
+  `agents/run10.py` parses pasted lines with the frozen Drain3 bundle (system auto-detected by header layout) and runs
+  log analysis, correlation (lagged test between the event types found), prediction, forecasting and recommendation, code only.
+- Chats survive an API restart (rebuilt from `runs/chats.sqlite`).
+Tests: `tests/test_web_api.py` (8: systems, detail, alerts, examples, plots, 10-line run, chat restart).

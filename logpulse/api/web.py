@@ -13,11 +13,14 @@ Endpoints (all read-only except chat messages and approve/reject, which go throu
   POST /api/chats/{id}/messages       {text, trigger?, dataset?, anomaly_id?, use_llm?} -> runs the team in a thread
   POST /api/chats/{id}/decisions      {action, decision: approve|reject} -> runbooks.record_decision (nothing executes)
   POST /api/chats/{id}/stream         same body as messages; server-sent events: step, finding (per specialist), done
+  GET  /api/sample/{ds}?kind=alert|random  10 log lines to try;  POST /api/run10 {lines, system?}  the Milestone 3 chain on them
+  GET  /api/llm                      which LLM runs where
   GET  /api/m3/{ds}/{alert}           Milestone 3 view: correlation, prediction, forecast check, 10 real log lines
 """
 from __future__ import annotations
 
 import json
+import re
 import threading
 import time
 from pathlib import Path
@@ -114,6 +117,48 @@ async def system_detail(request: Request):
     return _json(DETAIL[ds])
 
 
+async def sample10(request: Request):
+    """10 log lines to try: kind=alert (from a random serious alert) or kind=random (anywhere early in the log)."""
+    from logpulse.agents import run10
+    ds = request.path_params["ds"]
+    if ds not in ORDER:
+        return _err("unknown system", 404)
+    kind = "random" if request.query_params.get("kind") == "random" else "alert"
+    lines = await run_in_threadpool(run10.sample, ds, kind)
+    return _json({"system": ds, "kind": kind, "lines": lines})
+
+
+async def run_lines(request: Request):
+    """Run the Milestone 3 chain on pasted lines: parser, log analysis, correlation, prediction, forecasting, recommendation."""
+    from logpulse.agents import run10
+    b = await request.json()
+    lines = b.get("lines") or []
+    if isinstance(lines, str):
+        lines = lines.splitlines()
+    lines = [str(l)[:2000] for l in lines if str(l).strip()][:20]
+    if not lines:
+        return _err("paste at least one log line")
+    try:
+        return _json(await run_in_threadpool(run10.run, lines, b.get("system")))
+    except Exception as e:
+        return _err(f"{type(e).__name__}: {str(e)[:200]}", 500)
+
+
+LLM_INFO = {
+    "runtime": "Ollama, on this laptop (RTX 3050). No API key, no data leaves the machine.",
+    "models": [
+        {"model": "qwen2.5:7b", "role": "reasoning", "used_for": "chatbot supervisor (who answers) and writer (the 3-sentence answer); incident agents"},
+        {"model": "llama3.2", "role": "fast", "used_for": "parser agent, orchestrator, log analysis agent, naming event types"},
+    ],
+    "groq": "Groq: used for the single-dataset chatbot (the HDFS live assistant); not installed in this 6-system build.",
+    "no_llm": "Correlation, prediction, forecasting and the 10-line run are code and models only: the LLM never makes a number.",
+}
+
+
+async def llm_info(request: Request):
+    return _json({**LLM_INFO, "configured": model_name("reasoning") if _llm_on() else "none (rules)"})
+
+
 async def examples(request: Request):
     p = Path(__file__).resolve().parents[2] / "docs" / "demo_examples.json"      # written by python -m logpulse.eval.demo_examples
     if not p.exists():
@@ -137,11 +182,24 @@ async def alerts(request: Request):
     return _json({"system": ds, "name": NAME[ds][0], "total_high": int(len(hi)), "alerts": rows})
 
 
-def _new(title: str, by: str = "you") -> dict:
-    cid = team.new_chat_id()
+def _new(title: str, by: str = "you", cid: str | None = None) -> dict:
+    cid = cid or team.new_chat_id()
     CHATS[cid] = {"id": cid, "title": title[:80], "by": by, "busy": False, "steps": [], "partial": [], "error": None,
                   "decisions": {}, "focus": {}, "created": time.time()}
     return CHATS[cid]
+
+
+def _chat(cid: str) -> dict | None:
+    """The chat entry; after a server restart it is rebuilt from its saved history in runs/chats.sqlite."""
+    if cid in CHATS:
+        return CHATS[cid]
+    if not re.fullmatch(r"chat-[0-9a-f]{8}", cid or ""):
+        return None
+    msgs = team.history(cid)
+    first = next((m["text"] for m in msgs if m.get("role") == "user"), "New chat")
+    c = _new(first[:60], "alert" if first.startswith("Investigate the alert") else "you", cid)
+    c["focus"] = team.focus_of(cid) if msgs else {}
+    return c
 
 
 async def list_chats(request: Request):
@@ -154,7 +212,7 @@ async def new_chat(request: Request):
 
 
 async def get_chat(request: Request):
-    c = CHATS.get(request.path_params["cid"])
+    c = _chat(request.path_params["cid"])
     if not c:
         return _err("no such chat", 404)
     return _json({**_public(c), "messages": team.history(c["id"])})
@@ -200,7 +258,7 @@ def _start(c: dict, b: dict):
 
 async def stream(request: Request):
     """Server-sent events while the team works: {type: step|finding|done|error, ...}. Used by the chat box."""
-    c = CHATS.get(request.path_params["cid"])
+    c = _chat(request.path_params["cid"])
     if not c:
         return _err("no such chat", 404)
     got = _start(c, await request.json())
@@ -338,7 +396,7 @@ async def m3(request: Request):
 
 
 async def message(request: Request):
-    c = CHATS.get(request.path_params["cid"])
+    c = _chat(request.path_params["cid"])
     if not c:
         return _err("no such chat", 404)
     got = _start(c, await request.json())
@@ -349,7 +407,7 @@ async def message(request: Request):
 
 
 async def decide(request: Request):
-    c = CHATS.get(request.path_params["cid"])
+    c = _chat(request.path_params["cid"])
     if not c:
         return _err("no such chat", 404)
     b = await request.json()
@@ -363,6 +421,7 @@ async def decide(request: Request):
 app = Starlette(routes=[
     Route("/api/health", health), Route("/api/systems", systems), Route("/api/alerts/{ds}", alerts),
     Route("/api/systems/{ds}", system_detail), Route("/api/examples", examples),
+    Route("/api/sample/{ds}", sample10), Route("/api/run10", run_lines, methods=["POST"]), Route("/api/llm", llm_info),
     Route("/api/chats", list_chats, methods=["GET"]), Route("/api/chats", new_chat, methods=["POST"]),
     Route("/api/chats/{cid}", get_chat), Route("/api/chats/{cid}/messages", message, methods=["POST"]),
     Route("/api/chats/{cid}/decisions", decide, methods=["POST"]),

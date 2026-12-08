@@ -6,13 +6,14 @@ import Alerts from "./pages/Alerts.jsx";
 import How from "./pages/How.jsx";
 import Milestone3 from "./pages/Milestone3.jsx";
 import Overview from "./pages/Overview.jsx";
+import TryLines from "./pages/TryLines.jsx";
 
 const NAV = [
   ["systems", "Systems at risk", "/systems"],
   ["alerts", "Serious alerts", "/alerts"],
   ["how", "How the agents work", "/how"],
 ];
-const M3 = [["lines", "0 · 10 real log lines"], ["correlation", "1 · Correlation"], ["prediction", "2 · Prediction"], ["forecasting", "3 · Forecasting"]];
+const M3 = [["correlation", "1 · Correlation"], ["prediction", "2 · Prediction"], ["forecasting", "3 · Forecasting"]];
 
 export default function App() {
   const [route, setRoute] = useState(readRoute);
@@ -22,7 +23,7 @@ export default function App() {
     window.addEventListener("hashchange", on);
     return () => window.removeEventListener("hashchange", on);
   }, []);
-  const Page = { overview: Overview, chat: Chat, systems: Systems, alerts: Alerts, how: How, m3: Milestone3 }[route.page];
+  const Page = { overview: Overview, try: TryLines, chat: Chat, systems: Systems, alerts: Alerts, how: How, m3: Milestone3 }[route.page];
   return (
     <div className="app">
       <aside className="sidebar">
@@ -34,8 +35,9 @@ export default function App() {
         </div>
         <button className={`nav-item ${route.page === "overview" ? "active" : ""}`} onClick={() => navigate("/overview")}>Overview</button>
         <div className="nav-label">Milestone 3</div>
+        <button className={`nav-item ${route.page === "try" ? "active" : ""}`} onClick={() => navigate("/try")}>0 · Try 10 log lines</button>
         {M3.map(([id, label]) => (
-          <button key={id} className={`nav-item ${route.page === "m3" && route.arg === id ? "active" : ""}`} onClick={() => navigate(`/m3/${id}${route.page === "m3" && route.rest.length ? "/" + route.rest.join("/") : ""}`)}>{label}</button>
+          <button key={id} className={`nav-item ${route.page === "m3" && route.arg === id ? "active" : ""}`} onClick={() => navigate(`/m3/${id}`)}>{label}</button>
         ))}
         <button className={`nav-item ${route.page === "chat" ? "active" : ""}`} onClick={() => navigate("/chat")}>4 · Ask the chatbot</button>
         <div className="nav-label">Dashboard</div>
@@ -47,7 +49,7 @@ export default function App() {
           {health ? <>6 log systems · answers worded by <span className="mono">{health.llm}</span>, every number checked by code</> : "Connecting to the backend…"}
         </div>
       </aside>
-      <main className={`main ${route.page === "chat" ? "wide" : ""}`}><Page key={route.page} arg={route.arg} rest={route.rest} /></main>
+      <main className={`main ${route.page === "chat" ? "wide" : ""}`}><Page key={route.page === "m3" ? `m3-${route.arg}` : route.page} arg={route.arg} rest={route.rest} /></main>
     </div>
   );
 }
