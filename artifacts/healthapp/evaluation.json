@@ -1,0 +1,47 @@
+{
+  "dataset": "healthapp",
+  "kind": "synthetic_injection",
+  "synthetic": true,
+  "test_units": 460,
+  "false_positive_rate": 0.037,
+  "false_positive_rate_by_detector": {
+    "D1": 0.0174,
+    "D2": 0.0043,
+    "D3": 0.0152,
+    "D5": 0.0109
+  },
+  "error_template": "p_T24",
+  "rare_template": "p_T121",
+  "injected_per_type": 50,
+  "types": {
+    "error_burst": {
+      "D1": 0.0,
+      "D2": 1.0,
+      "D3": 1.0,
+      "D5": 0.0,
+      "ensemble": 1.0
+    },
+    "new_event": {
+      "D1": 1.0,
+      "D2": 0.0,
+      "D3": 0.0,
+      "D5": 0.0,
+      "ensemble": 1.0
+    },
+    "volume_spike": {
+      "D1": 0.0,
+      "D2": 0.0,
+      "D3": 0.08,
+      "D5": 0.02,
+      "ensemble": 0.1
+    },
+    "mix_shift": {
+      "D1": 0.0,
+      "D2": 1.0,
+      "D3": 0.0,
+      "D5": 0.0,
+      "ensemble": 1.0
+    }
+  },
+  "mean_detection_rate": 0.775
+}

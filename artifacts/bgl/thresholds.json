@@ -1,0 +1,27 @@
+{
+  "D1": {
+    "threshold": 4.0,
+    "description": "Event types never seen in the training period appear (count of new templates).",
+    "severity_weight": 0.7652
+  },
+  "D2": {
+    "threshold": 0.2928932309150696,
+    "description": "The mix of event types is far from EVERY training unit's mix (cosine distance to the nearest of up to 5,000 sampled training units).",
+    "severity_weight": 0.188
+  },
+  "D3": {
+    "threshold": 3.9994940757751465,
+    "description": "Error lines, total lines or the error RATE far above the training median (robust z-scores; each limit = max(3.5, training 99.5th percentile)).",
+    "severity_weight": 0.0187
+  },
+  "D5": {
+    "threshold": 0.43111123489432296,
+    "description": "Unusual combination of event mix and rates (IsolationForest, explained with SHAP).",
+    "severity_weight": 0.7347
+  },
+  "LGBM": {
+    "threshold": 0.007748758450453576,
+    "description": "LightGBM trained on the labelled training units; threshold picked on validation for best F1.",
+    "severity_weight": 0.6945
+  }
+}

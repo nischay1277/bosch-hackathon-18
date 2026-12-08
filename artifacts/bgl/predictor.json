@@ -1,0 +1,90 @@
+{
+  "dataset": "bgl",
+  "kind": "supervised (labelled alerts)",
+  "slot_minutes": 10,
+  "question": "no alert in this 10-minute slot; will an alert start within H minutes?",
+  "rows": {
+    "train": 5689,
+    "val": 2019,
+    "test": 1914
+  },
+  "horizons": {
+    "60": {
+      "chosen": "recency table",
+      "val_pr_auc": {
+        "recency table": 0.1233,
+        "LightGBM": 0.106
+      },
+      "high_threshold": 0.2037,
+      "medium_threshold": 0.0862,
+      "test": {
+        "pr_auc": 0.2103,
+        "base_rate": 0.1374,
+        "precision_high": 0.2347,
+        "recall_high": 0.4943,
+        "f1_high": 0.3182
+      },
+      "test_other_model": {
+        "model": "LightGBM",
+        "pr_auc": 0.1891,
+        "base_rate": 0.1374,
+        "precision_high": 0.197,
+        "recall_high": 0.6426,
+        "f1_high": 0.3015
+      },
+      "lead_time_test": {
+        "onsets": 123,
+        "warned_before": 34,
+        "onset_recall": 0.2764,
+        "lead_minutes_median": 50.0
+      },
+      "recency_table": {
+        "0-30 min": 0.3351,
+        "30-60 min": 0.2737,
+        "60-180 min": 0.2037,
+        "180-360 min": 0.137,
+        "360-1440 min": 0.1077,
+        "1440-1000000000000 min": 0.1062
+      }
+    },
+    "240": {
+      "chosen": "recency table",
+      "val_pr_auc": {
+        "recency table": 0.3455,
+        "LightGBM": 0.3096
+      },
+      "high_threshold": 0.3823,
+      "medium_threshold": 0.2764,
+      "test": {
+        "pr_auc": 0.4544,
+        "base_rate": 0.3527,
+        "precision_high": 0.3877,
+        "recall_high": 0.9748,
+        "f1_high": 0.5548
+      },
+      "test_other_model": {
+        "model": "LightGBM",
+        "pr_auc": 0.4139,
+        "base_rate": 0.3527,
+        "precision_high": 0.3654,
+        "recall_high": 0.9407,
+        "f1_high": 0.5263
+      },
+      "lead_time_test": {
+        "onsets": 123,
+        "warned_before": 106,
+        "onset_recall": 0.8618,
+        "lead_minutes_median": 215.0
+      },
+      "recency_table": {
+        "0-30 min": 0.6081,
+        "30-60 min": 0.5784,
+        "60-180 min": 0.4624,
+        "180-360 min": 0.3823,
+        "360-1440 min": 0.3929,
+        "1440-1000000000000 min": 0.3
+      }
+    }
+  },
+  "default_horizon_min": 60
+}

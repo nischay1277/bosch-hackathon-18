@@ -1,0 +1,568 @@
+{
+  "dataset": "bgl",
+  "model": "ollama:qwen2.5:7b",
+  "n": 60,
+  "seconds": 623.8,
+  "no_triage": {
+    "alerts_kept": 60,
+    "precision": 0.25,
+    "true_anomalies_kept": "15 of 15",
+    "false_alarms_removed": "0 of 45"
+  },
+  "rules": {
+    "alerts_kept": 60,
+    "precision": 0.25,
+    "true_anomalies_kept": "15 of 15",
+    "false_alarms_removed": "0 of 45"
+  },
+  "agent": {
+    "alerts_kept": 57,
+    "precision": 0.2281,
+    "true_anomalies_kept": "13 of 15",
+    "false_alarms_removed": "1 of 45"
+  },
+  "agent_downgrades": 3,
+  "critic_retries": 55,
+  "rows": [
+    {
+      "anomaly_id": "A-4a74c578ba1b6a6f",
+      "severity": "Low",
+      "label": 0,
+      "rules": "confirm",
+      "agent": "confirm",
+      "agent_reason": "1 new event type detected",
+      "tries": 2
+    },
+    {
+      "anomaly_id": "A-787c2e56b2c0bee6",
+      "severity": "Medium",
+      "label": 1,
+      "rules": "confirm",
+      "agent": "confirm",
+      "agent_reason": "4 error lines significantly above expected, 1 new event type",
+      "tries": 2
+    },
+    {
+      "anomaly_id": "A-f7b0ec31c038d4de",
+      "severity": "Medium",
+      "label": 0,
+      "rules": "confirm",
+      "agent": "confirm",
+      "agent_reason": "2 error lines far from expected, 2 new event types",
+      "tries": 2
+    },
+    {
+      "anomaly_id": "A-6c16479fdcf52a15",
+      "severity": "Medium",
+      "label": 1,
+      "rules": "escalate",
+      "agent": "confirm",
+      "agent_reason": "8 error lines far above expected 2.3, 1 new event type detected",
+      "tries": 2
+    },
+    {
+      "anomaly_id": "A-a262a32b3ec29228",
+      "severity": "Medium",
+      "label": 1,
+      "rules": "escalate",
+      "agent": "confirm",
+      "agent_reason": "8 error lines far above expected, 1 new event type",
+      "tries": 2
+    },
+    {
+      "anomaly_id": "A-9c72ff3a80f6b705",
+      "severity": "Medium",
+      "label": 1,
+      "rules": "escalate",
+      "agent": "confirm",
+      "agent_reason": "8 error lines far above expected, 2 new event types",
+      "tries": 2
+    },
+    {
+      "anomaly_id": "A-d35b700daba498da",
+      "severity": "Medium",
+      "label": 1,
+      "rules": "escalate",
+      "agent": "confirm",
+      "agent_reason": "8 error lines above expected, 2 new event types",
+      "tries": 2
+    },
+    {
+      "anomaly_id": "A-212cb88645725ea9",
+      "severity": "Medium",
+      "label": 0,
+      "rules": "escalate",
+      "agent": "confirm",
+      "agent_reason": "11 error lines far exceed expected 4.0, 3 new event types",
+      "tries": 2
+    },
+    {
+      "anomaly_id": "A-1b9d86dca5406ce1",
+      "severity": "Medium",
+      "label": 0,
+      "rules": "confirm",
+      "agent": "confirm",
+      "agent_reason": "4 error lines significantly above expected, 2 new event types",
+      "tries": 2
+    },
+    {
+      "anomaly_id": "A-83c734f06df4ee9c",
+      "severity": "Medium",
+      "label": 0,
+      "rules": "confirm",
+      "agent": "confirm",
+      "agent_reason": "2 error lines far from expected, 2 new event types",
+      "tries": 2
+    },
+    {
+      "anomaly_id": "A-d14ff88548b80ca4",
+      "severity": "Medium",
+      "label": 0,
+      "rules": "confirm",
+      "agent": "confirm",
+      "agent_reason": "1.4 error lines, 2 new event types",
+      "tries": 2
+    },
+    {
+      "anomaly_id": "A-2f62f40d900101ba",
+      "severity": "Medium",
+      "label": 0,
+      "rules": "escalate",
+      "agent": "confirm",
+      "agent_reason": "8 error lines far above expected 2.3",
+      "tries": 1
+    },
+    {
+      "anomaly_id": "A-4ab2bbc43adbd078",
+      "severity": "Low",
+      "label": 0,
+      "rules": "confirm",
+      "agent": "escalate",
+      "agent_reason": "1 new event type detected",
+      "tries": 2
+    },
+    {
+      "anomaly_id": "A-ded67ed7fd535505",
+      "severity": "Medium",
+      "label": 1,
+      "rules": "escalate",
+      "agent": "confirm",
+      "agent_reason": "8 error lines far above expected 2.3, 1 new event type detected",
+      "tries": 2
+    },
+    {
+      "anomaly_id": "A-70d8db23ff71bf6c",
+      "severity": "Medium",
+      "label": 0,
+      "rules": "confirm",
+      "agent": "confirm",
+      "agent_reason": "2 error lines above expected, 3 new event types",
+      "tries": 2
+    },
+    {
+      "anomaly_id": "A-3f791069cea79e16",
+      "severity": "Medium",
+      "label": 0,
+      "rules": "confirm",
+      "agent": "confirm",
+      "agent_reason": "2 error lines far from expected, 2 new event types",
+      "tries": 2
+    },
+    {
+      "anomaly_id": "A-1835e3b517f5073e",
+      "severity": "Medium",
+      "label": 1,
+      "rules": "confirm",
+      "agent": "confirm",
+      "agent_reason": "4 error lines (about 1.1 expected), 1 new event types",
+      "tries": 2
+    },
+    {
+      "anomaly_id": "A-75d58437682a2350",
+      "severity": "Medium",
+      "label": 0,
+      "rules": "confirm",
+      "agent": "confirm",
+      "agent_reason": "2 error lines far from expected, 2 new event types",
+      "tries": 2
+    },
+    {
+      "anomaly_id": "A-f5db086aab186fcb",
+      "severity": "Low",
+      "label": 0,
+      "rules": "confirm",
+      "agent": "escalate",
+      "agent_reason": "1 new event type detected",
+      "tries": 2
+    },
+    {
+      "anomaly_id": "A-a13787d40471ee5c",
+      "severity": "Medium",
+      "label": 0,
+      "rules": "confirm",
+      "agent": "confirm",
+      "agent_reason": "2 error lines far from expected, 2 new event types",
+      "tries": 2
+    },
+    {
+      "anomaly_id": "A-8a01a00ace321987",
+      "severity": "Medium",
+      "label": 0,
+      "rules": "confirm",
+      "agent": "confirm",
+      "agent_reason": "2 error lines far from expected, 2 new event types",
+      "tries": 2
+    },
+    {
+      "anomaly_id": "A-c340f4f2cba83bbb",
+      "severity": "Low",
+      "label": 0,
+      "rules": "confirm",
+      "agent": "escalate",
+      "agent_reason": "1 new event type detected",
+      "tries": 2
+    },
+    {
+      "anomaly_id": "A-3c8f4cb61a0dc620",
+      "severity": "Medium",
+      "label": 0,
+      "rules": "confirm",
+      "agent": "confirm",
+      "agent_reason": "1 error line far from expected, 1 new event type detected",
+      "tries": 2
+    },
+    {
+      "anomaly_id": "A-a6a0645d5df2cedf",
+      "severity": "Medium",
+      "label": 1,
+      "rules": "confirm",
+      "agent": "downgrade",
+      "agent_reason": "z_lines below -2, close to expected error lines",
+      "tries": 1
+    },
+    {
+      "anomaly_id": "A-ed619fafcfcc5add",
+      "severity": "Medium",
+      "label": 0,
+      "rules": "confirm",
+      "agent": "confirm",
+      "agent_reason": "2 error lines far from expected, 2 new event types",
+      "tries": 2
+    },
+    {
+      "anomaly_id": "A-dbe5b85c7782cf77",
+      "severity": "Low",
+      "label": 0,
+      "rules": "confirm",
+      "agent": "escalate",
+      "agent_reason": "1 new event type detected",
+      "tries": 2
+    },
+    {
+      "anomaly_id": "A-f8dfbd2bb03d73ad",
+      "severity": "Medium",
+      "label": 1,
+      "rules": "escalate",
+      "agent": "confirm",
+      "agent_reason": "8 error lines above expected, 2 new event types",
+      "tries": 2
+    },
+    {
+      "anomaly_id": "A-6372f128003af8c3",
+      "severity": "Medium",
+      "label": 1,
+      "rules": "escalate",
+      "agent": "confirm",
+      "agent_reason": "8 error lines far above expected 2.3, 1 new event type detected",
+      "tries": 2
+    },
+    {
+      "anomaly_id": "A-26029fd5c08a9344",
+      "severity": "Low",
+      "label": 0,
+      "rules": "confirm",
+      "agent": "escalate",
+      "agent_reason": "1 new event type detected",
+      "tries": 2
+    },
+    {
+      "anomaly_id": "A-a7843d88f3a5d603",
+      "severity": "Medium",
+      "label": 0,
+      "rules": "confirm",
+      "agent": "confirm",
+      "agent_reason": "2 error lines far from expected, 2 new event types",
+      "tries": 2
+    },
+    {
+      "anomaly_id": "A-5ec611e056696886",
+      "severity": "Low",
+      "label": 0,
+      "rules": "confirm",
+      "agent": "confirm",
+      "agent_reason": "8 error lines above expected, 1 new event type detected",
+      "tries": 2
+    },
+    {
+      "anomaly_id": "A-8b57336896192a3b",
+      "severity": "Low",
+      "label": 0,
+      "rules": "confirm",
+      "agent": "confirm",
+      "agent_reason": "1 new event type detected",
+      "tries": 2
+    },
+    {
+      "anomaly_id": "A-2c7ba0edf245a7d2",
+      "severity": "Medium",
+      "label": 0,
+      "rules": "confirm",
+      "agent": "confirm",
+      "agent_reason": "2 error lines far from expected, 2 new event types",
+      "tries": 2
+    },
+    {
+      "anomaly_id": "A-489565c05ced044c",
+      "severity": "Low",
+      "label": 0,
+      "rules": "confirm",
+      "agent": "confirm",
+      "agent_reason": "8 received signal errors, below expected alignment generation count",
+      "tries": 2
+    },
+    {
+      "anomaly_id": "A-7c55caabb9a7340e",
+      "severity": "Medium",
+      "label": 0,
+      "rules": "confirm",
+      "agent": "confirm",
+      "agent_reason": "2 error lines far from expected, 2 new event types",
+      "tries": 2
+    },
+    {
+      "anomaly_id": "A-345665274126fec0",
+      "severity": "Medium",
+      "label": 0,
+      "rules": "confirm",
+      "agent": "confirm",
+      "agent_reason": "4 error lines significantly above expected, 2 new event types",
+      "tries": 2
+    },
+    {
+      "anomaly_id": "A-a733dace0c5ed6cc",
+      "severity": "Low",
+      "label": 0,
+      "rules": "confirm",
+      "agent": "confirm",
+      "agent_reason": "2 new event types above expected, no errors, z_lines > spike_limit",
+      "tries": 2
+    },
+    {
+      "anomaly_id": "A-2a1eac8acaf30d25",
+      "severity": "Medium",
+      "label": 0,
+      "rules": "confirm",
+      "agent": "confirm",
+      "agent_reason": "6 error lines (about 1.7 expected), 2 new event types",
+      "tries": 2
+    },
+    {
+      "anomaly_id": "A-9266b141b41e3aa9",
+      "severity": "Medium",
+      "label": 0,
+      "rules": "confirm",
+      "agent": "confirm",
+      "agent_reason": "4 error lines significantly above expected, 2 new event types",
+      "tries": 2
+    },
+    {
+      "anomaly_id": "A-78417fd5b5a081b6",
+      "severity": "Medium",
+      "label": 1,
+      "rules": "escalate",
+      "agent": "confirm",
+      "agent_reason": "10 error lines significantly above expected, 4 new event types",
+      "tries": 2
+    },
+    {
+      "anomaly_id": "A-b71a84927b5c07cf",
+      "severity": "Low",
+      "label": 0,
+      "rules": "confirm",
+      "agent": "confirm",
+      "agent_reason": "1 new event type above expected",
+      "tries": 2
+    },
+    {
+      "anomaly_id": "A-bdae68a8ee595f6a",
+      "severity": "Medium",
+      "label": 0,
+      "rules": "confirm",
+      "agent": "confirm",
+      "agent_reason": "2 error lines far from expected, 2 new event types",
+      "tries": 2
+    },
+    {
+      "anomaly_id": "A-176d687e3dc46f73",
+      "severity": "Medium",
+      "label": 0,
+      "rules": "confirm",
+      "agent": "confirm",
+      "agent_reason": "2 error lines far from expected, 2 new event types",
+      "tries": 2
+    },
+    {
+      "anomaly_id": "A-c375617300e43bd1",
+      "severity": "Medium",
+      "label": 1,
+      "rules": "confirm",
+      "agent": "downgrade",
+      "agent_reason": "error_lines near expected_error_lines, z_lines negative but not severe",
+      "tries": 1
+    },
+    {
+      "anomaly_id": "A-75978accbc5b103d",
+      "severity": "Medium",
+      "label": 0,
+      "rules": "confirm",
+      "agent": "confirm",
+      "agent_reason": "2 error lines far from expected, 2 new event types",
+      "tries": 2
+    },
+    {
+      "anomaly_id": "A-ac01fa8e57764748",
+      "severity": "Medium",
+      "label": 1,
+      "rules": "escalate",
+      "agent": "confirm",
+      "agent_reason": "8 error lines far above expected 4.5, exceeding spike limit 4.0",
+      "tries": 1
+    },
+    {
+      "anomaly_id": "A-f6be49a4ccbcf54e",
+      "severity": "Low",
+      "label": 0,
+      "rules": "confirm",
+      "agent": "confirm",
+      "agent_reason": "1 new event type and 8 error lines detected",
+      "tries": 2
+    },
+    {
+      "anomaly_id": "A-16e66e1476414d74",
+      "severity": "Medium",
+      "label": 0,
+      "rules": "confirm",
+      "agent": "confirm",
+      "agent_reason": "1 error line above expected and 3 new event types detected",
+      "tries": 2
+    },
+    {
+      "anomaly_id": "A-6e6c72810de40526",
+      "severity": "Medium",
+      "label": 0,
+      "rules": "confirm",
+      "agent": "confirm",
+      "agent_reason": "2 error lines above expected, 3 new event types",
+      "tries": 2
+    },
+    {
+      "anomaly_id": "A-22d837973a03feb1",
+      "severity": "Low",
+      "label": 0,
+      "rules": "confirm",
+      "agent": "confirm",
+      "agent_reason": "1 new event type detected",
+      "tries": 2
+    },
+    {
+      "anomaly_id": "A-f4feefa985f92943",
+      "severity": "Medium",
+      "label": 1,
+      "rules": "escalate",
+      "agent": "confirm",
+      "agent_reason": "8 error lines far above expected 2.3, 1 new event type detected",
+      "tries": 2
+    },
+    {
+      "anomaly_id": "A-6cc94d79b8915894",
+      "severity": "Medium",
+      "label": 0,
+      "rules": "confirm",
+      "agent": "confirm",
+      "agent_reason": "2 error lines far from expected, 2 new event types",
+      "tries": 2
+    },
+    {
+      "anomaly_id": "A-dbec12ec419c6ee7",
+      "severity": "Low",
+      "label": 0,
+      "rules": "confirm",
+      "agent": "confirm",
+      "agent_reason": "1 new event type detected",
+      "tries": 2
+    },
+    {
+      "anomaly_id": "A-71bc7be0209ef49f",
+      "severity": "Medium",
+      "label": 0,
+      "rules": "confirm",
+      "agent": "downgrade",
+      "agent_reason": "error_lines near expected_error_lines, z_lines significant",
+      "tries": 1
+    },
+    {
+      "anomaly_id": "A-2219fcd5bb762a44",
+      "severity": "Medium",
+      "label": 1,
+      "rules": "escalate",
+      "agent": "confirm",
+      "agent_reason": "8 error lines far above expected 2.3, 1 new event type detected",
+      "tries": 2
+    },
+    {
+      "anomaly_id": "A-f4e90973cce197ec",
+      "severity": "Medium",
+      "label": 0,
+      "rules": "confirm",
+      "agent": "escalate",
+      "agent_reason": "2 error lines above expected, 2 new event types",
+      "tries": 2
+    },
+    {
+      "anomaly_id": "A-119a0cffcd4e1654",
+      "severity": "Medium",
+      "label": 0,
+      "rules": "confirm",
+      "agent": "confirm",
+      "agent_reason": "2 error lines far from expected, 2 new event types",
+      "tries": 2
+    },
+    {
+      "anomaly_id": "A-48b990cab1db479a",
+      "severity": "Medium",
+      "label": 0,
+      "rules": "confirm",
+      "agent": "confirm",
+      "agent_reason": "3 error lines far from expected, 3 new event types",
+      "tries": 2
+    },
+    {
+      "anomaly_id": "A-2cc2c05fe2a30421",
+      "severity": "Medium",
+      "label": 0,
+      "rules": "confirm",
+      "agent": "confirm",
+      "agent_reason": "2 error lines far from expected, 2 new event types",
+      "tries": 2
+    },
+    {
+      "anomaly_id": "A-ca2dbdc9718b4fe1",
+      "severity": "Medium",
+      "label": 0,
+      "rules": "confirm",
+      "agent": "confirm",
+      "agent_reason": "2 error lines far from expected, 2 new event types",
+      "tries": 2
+    }
+  ]
+}

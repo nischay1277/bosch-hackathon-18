@@ -1,0 +1,9 @@
+{
+  "dataset": "hdfs",
+  "lines_checked": 500000,
+  "official_templates": 29,
+  "official_templates_seen": 25,
+  "predicted_templates_seen": 35,
+  "grouping_accuracy": 0.7847,
+  "parsing_accuracy": 0.785
+}

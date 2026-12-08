@@ -1,0 +1,129 @@
+{
+  "dataset": "proxifier",
+  "archive": "Proxifier.tar.gz",
+  "file": "Proxifier.log",
+  "labelled": false,
+  "lines_read": 21329,
+  "total_lines_in_file": 21329,
+  "events": 21320,
+  "time_from": "2000-07-26 13:30:34",
+  "time_to": "2000-10-30 21:21:48",
+  "time_span": "96 days, 7:51:14",
+  "header_split_pct": 99.958,
+  "unparsed": 9,
+  "continuation": 0,
+  "unparsed_rate_pct": 0.0422,
+  "parse_seconds": 0.6,
+  "lines_per_sec": 34677,
+  "projected_minutes": null,
+  "sliced_at_line": null,
+  "archive_truncated": false,
+  "max_lines": null,
+  "year_assumed": 2000,
+  "layout_source": "builtin",
+  "components": 51,
+  "top_components": [
+    {
+      "component": "chrome.exe",
+      "lines": 8419
+    },
+    {
+      "component": "chrome.exe *64",
+      "lines": 8196
+    },
+    {
+      "component": "Dropbox.exe",
+      "lines": 893
+    },
+    {
+      "component": "WeChat.exe",
+      "lines": 813
+    },
+    {
+      "component": "YodaoDict.exe",
+      "lines": 584
+    }
+  ],
+  "levels": {
+    "n/a": 21320
+  },
+  "error_lines": 881,
+  "warn_lines": 0,
+  "new_template_lines": 378,
+  "templates_learned": 23,
+  "templates_new_after_freeze": 17,
+  "lines_by_category": {
+    "other": 10227,
+    "performance": 10212,
+    "error": 881
+  },
+  "top_templates": [
+    {
+      "template_id": 3,
+      "text": "<HOST> open through proxy <HOST> HTTPS",
+      "lines": 10100,
+      "category": "other"
+    },
+    {
+      "template_id": 7,
+      "text": "<HOST> close, <NUM> bytes (<NUM> <*> sent, <NUM> bytes (<NUM> <*> received, lifetime <*>",
+      "lines": 2928,
+      "category": "performance"
+    },
+    {
+      "template_id": 4,
+      "text": "<HOST> close, <NUM> bytes sent, <NUM> bytes received, lifetime <NUM>:<NUM>",
+      "lines": 2404,
+      "category": "performance"
+    },
+    {
+      "template_id": 6,
+      "text": "<HOST> close, <NUM> bytes <*> <*> <*> <*> <*> received, lifetime <NUM>:<NUM>",
+      "lines": 2191,
+      "category": "performance"
+    },
+    {
+      "template_id": 1,
+      "text": "<HOST> close, <NUM> bytes sent, <NUM> bytes received, lifetime <<NUM> sec",
+      "lines": 1446,
+      "category": "performance"
+    },
+    {
+      "template_id": 2,
+      "text": "<HOST> close, <NUM> bytes <*> <*> <*> <*> <*> received, lifetime <<NUM> sec",
+      "lines": 789,
+      "category": "performance"
+    },
+    {
+      "template_id": 5,
+      "text": "<HOST> close, <NUM> bytes (<NUM> KB) sent, <NUM> bytes (<NUM> KB) received, lifetime <<NUM> sec",
+      "lines": 332,
+      "category": "performance"
+    },
+    {
+      "template_id": 9,
+      "text": "<HOST> error : A connection request was canceled before the completion.",
+      "lines": 304,
+      "category": "error"
+    },
+    {
+      "template_id": 100007,
+      "text": "<HOST> error : Could not connect to proxy <HOST> - <*> <*> <*> <*> error <NUM>",
+      "lines": 231,
+      "category": "error"
+    },
+    {
+      "template_id": 14,
+      "text": "<HOST> error : Could not connect through proxy <HOST> - Proxy server cannot establish a connection with the target, status code <NUM>",
+      "lines": 187,
+      "category": "error"
+    }
+  ],
+  "unit_type": "window",
+  "window": "1min",
+  "units_per_split": {
+    "train": 514,
+    "test": 172,
+    "val": 171
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "dataset": "hdfs",
+  "kind": "labelled",
+  "test_units": 115013,
+  "test_days": 0.15,
+  "anomaly_ratio_test": 0.0146,
+  "detectors": {
+    "D1": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "mcc": 0.0,
+      "flagged": 0,
+      "true_anomalies": 1680,
+      "false_alarms_per_day": 0.0,
+      "pr_auc": 0.0146
+    },
+    "D2": {
+      "precision": 0.6667,
+      "recall": 0.1214,
+      "f1": 0.2054,
+      "mcc": 0.2807,
+      "flagged": 306,
+      "true_anomalies": 1680,
+      "false_alarms_per_day": 687.3187,
+      "pr_auc": 0.6907
+    },
+    "D3": {
+      "precision": 0.2857,
+      "recall": 0.0012,
+      "f1": 0.0024,
+      "mcc": 0.0176,
+      "flagged": 7,
+      "true_anomalies": 1680,
+      "false_alarms_per_day": 33.6921,
+      "pr_auc": 0.5685
+    },
+    "D5": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "mcc": 0.0,
+      "flagged": 0,
+      "true_anomalies": 1680,
+      "false_alarms_per_day": 0.0,
+      "pr_auc": 0.7646
+    },
+    "LGBM": {
+      "precision": 0.9988,
+      "recall": 0.9946,
+      "f1": 0.9967,
+      "mcc": 0.9967,
+      "flagged": 1673,
+      "true_anomalies": 1680,
+      "false_alarms_per_day": 13.4768,
+      "pr_auc": 0.9982
+    }
+  },
+  "ensemble_any": {
+    "precision": 0.9427,
+    "recall": 0.9988,
+    "f1": 0.9699,
+    "mcc": 0.9699,
+    "flagged": 1780,
+    "true_anomalies": 1680,
+    "false_alarms_per_day": 687.3187,
+    "pr_auc": 0.9958
+  },
+  "ensemble_medium_up": {
+    "precision": 0.9427,
+    "recall": 0.9988,
+    "f1": 0.9699,
+    "mcc": 0.9699,
+    "flagged": 1780,
+    "true_anomalies": 1680,
+    "false_alarms_per_day": 687.3187
+  },
+  "ensemble_high": {
+    "precision": 0.9427,
+    "recall": 0.9988,
+    "f1": 0.9699,
+    "mcc": 0.9699,
+    "flagged": 1780,
+    "true_anomalies": 1680,
+    "false_alarms_per_day": 687.3187
+  }
+}

@@ -1,0 +1,124 @@
+{
+  "dataset": "windows",
+  "archive": "Windows.tar.gz",
+  "file": "Windows.log",
+  "labelled": false,
+  "lines_read": 2000000,
+  "total_lines_in_file": 2000000,
+  "events": 1996275,
+  "time_from": "2016-09-28 04:30:30",
+  "time_to": "2016-10-25 14:32:19",
+  "time_span": "27 days, 10:01:49",
+  "header_split_pct": 100.0,
+  "unparsed": 0,
+  "continuation": 3725,
+  "unparsed_rate_pct": 0.0,
+  "parse_seconds": 71.3,
+  "lines_per_sec": 28045,
+  "projected_minutes": 1.2,
+  "sliced_at_line": null,
+  "archive_truncated": false,
+  "max_lines": 6000000,
+  "year_assumed": null,
+  "layout_source": "builtin",
+  "components": 3,
+  "top_components": [
+    {
+      "component": "CBS",
+      "lines": 1993248
+    },
+    {
+      "component": "CSI",
+      "lines": 2957
+    },
+    {
+      "component": "DPX",
+      "lines": 70
+    }
+  ],
+  "levels": {
+    "INFO": 1996274,
+    "ERROR": 1
+  },
+  "error_lines": 9108,
+  "warn_lines": 7280,
+  "new_template_lines": 335,
+  "templates_learned": 363,
+  "templates_new_after_freeze": 53,
+  "lines_by_category": {
+    "other": 1962015,
+    "restart": 17868,
+    "error": 9108,
+    "warning": 7280,
+    "timeout": 4
+  },
+  "top_templates": [
+    {
+      "template_id": 56,
+      "text": "Appl: Selfupdate, Component: <*> <*> elevation:<NUM>, lower version revision holder: <*>",
+      "lines": 709500,
+      "category": "other"
+    },
+    {
+      "template_id": 57,
+      "text": "Applicability(ComponentAnalyzerEvaluateSelfUpdate): Component: <*> elevate: <NUM>, applicable(true/false): <NUM>",
+      "lines": 709138,
+      "category": "other"
+    },
+    {
+      "template_id": 51,
+      "text": "Appl: detect Parent, Package: <*> Parent: <*> Disposition = <*> VersionComp: EQ, ServiceComp: <*> BuildComp: <*> DistributionComp: GE, RevisionComp: GE, Exist: present",
+      "lines": 156377,
+      "category": "other"
+    },
+    {
+      "template_id": 83,
+      "text": "Appl: detectParent: package: <*> no parent found, go absent",
+      "lines": 148011,
+      "category": "other"
+    },
+    {
+      "template_id": 55,
+      "text": "Appl: Evaluating package applicability for package <*> applicable state: <*>",
+      "lines": 39255,
+      "category": "other"
+    },
+    {
+      "template_id": 54,
+      "text": "Appl: detect Parent, Package: <*> disposition state from detectParent: <*>",
+      "lines": 39253,
+      "category": "other"
+    },
+    {
+      "template_id": 125,
+      "text": "EvaluateApplicability, package: <*> Package applicability: <*>",
+      "lines": 30662,
+      "category": "other"
+    },
+    {
+      "template_id": 60,
+      "text": "Appl: Package: <*> Update: <*> Applicable: <*> Disposition: <*>",
+      "lines": 23332,
+      "category": "other"
+    },
+    {
+      "template_id": 58,
+      "text": "Appl: SelfUpdate detect, component: <*> elevation: <NUM>, applicable: <NUM>",
+      "lines": 23294,
+      "category": "other"
+    },
+    {
+      "template_id": 59,
+      "text": "Appl: Evaluating applicability block(non detectUpdate part), disposition is: Staged, applicability: <*> result applicability state: <*>",
+      "lines": 23294,
+      "category": "other"
+    }
+  ],
+  "unit_type": "window",
+  "window": "10s",
+  "units_per_split": {
+    "train": 299,
+    "val": 100,
+    "test": 100
+  }
+}

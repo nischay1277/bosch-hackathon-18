@@ -1,0 +1,31 @@
+{
+  "unit_type": "node_window",
+  "window": "30min",
+  "units_per_split": {
+    "train": 53208,
+    "val": 17736,
+    "test": 17736
+  },
+  "metrics": {
+    "n_lines": {
+      "median": 8.0,
+      "mad": 5.0
+    },
+    "n_error": {
+      "median": 2.0,
+      "mad": 2.0
+    },
+    "n_warn": {
+      "median": 0.0,
+      "mad": 0.0
+    },
+    "error_rate": {
+      "median": 0.6666666666666666,
+      "mad": 0.33333333333333337
+    },
+    "n_new_templates": {
+      "median": 0.0,
+      "mad": 0.0
+    }
+  }
+}

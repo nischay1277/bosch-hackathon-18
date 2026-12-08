@@ -1,0 +1,17 @@
+{
+  "dataset": "openssh",
+  "kind": "unsupervised risk (no labels, NOT validated)",
+  "how": "max detector-score percentile vs training, smoothed over ~6 windows; bands = validation quantiles 0.8 / 0.95",
+  "detectors": [
+    "D1_score",
+    "D2_score",
+    "D3_score"
+  ],
+  "high_threshold": 1.0,
+  "medium_threshold": 1.0,
+  "latest": {
+    "start": "2001-01-07 17:20:00",
+    "risk": 0.6192,
+    "band": "Low"
+  }
+}

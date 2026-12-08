@@ -1,0 +1,244 @@
+{
+  "dataset": "proxifier",
+  "summary": "21320, 51, 23, 17, 99.958, 514, 172, 171, 96, 7:51:14, 2000, 2000, 18, 13, 4, 1, 0.0, 0.21522729098796844, 13.370025634765625, 0.5503575158758953, 50, 172, 0.0698, 0.0116, 0.0523, 0.0, 0.0116, 1.0, 1.0, 0.56, 0.0, 0.08, 0.1, 0.0, 0.0, 1.0, 1.0, 0.14, 0.0, 1.0, 0.0, 0.0, 1.0, 0.606, 0.215, 0.558, 0.545, 0.428, 0.606, 0.215, 0.648, 0.550, 1.0, 1.0, 1.0, 1.0, 1.0, 0.648, 0.550, 0.648, 0.550, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1",
+  "generated_by": "llm",
+  "model": "ollama:llama3.2",
+  "rounds": 2,
+  "detectors": [
+    "D1",
+    "D2",
+    "D3",
+    "D5"
+  ],
+  "detector_choice": "D1, D2, D3 must always run. (plan check added ['D5'])",
+  "critic_issues": [
+    "A-85a1cda84516ded8 downgrade rejected: cannot downgrade: 8 error lines, 0 new event types",
+    "A-2774dd02ed18a3fe downgrade rejected: cannot downgrade: 16 error lines, 0 new event types",
+    "A-85379dfa5929c91e downgrade rejected: cannot downgrade: 26 error lines, 0 new event types",
+    "A-d7117daad66e8104 downgrade rejected: cannot downgrade: 36 error lines, 0 new event types"
+  ],
+  "critic_history": [
+    {
+      "round": 1,
+      "verdict": "revise",
+      "issues": [
+        "A-950bc6688495294e downgrade rejected: cannot downgrade: 9 error lines, 0 new event types",
+        "A-85a1cda84516ded8 downgrade rejected: cannot downgrade: 8 error lines, 0 new event types"
+      ],
+      "detectors": [
+        "D1",
+        "D2",
+        "D3",
+        "D5"
+      ]
+    },
+    {
+      "round": 2,
+      "verdict": "accept",
+      "issues": [
+        "A-85a1cda84516ded8 downgrade rejected: cannot downgrade: 8 error lines, 0 new event types",
+        "A-2774dd02ed18a3fe downgrade rejected: cannot downgrade: 16 error lines, 0 new event types",
+        "A-85379dfa5929c91e downgrade rejected: cannot downgrade: 26 error lines, 0 new event types",
+        "A-d7117daad66e8104 downgrade rejected: cannot downgrade: 36 error lines, 0 new event types"
+      ],
+      "detectors": [
+        "D1",
+        "D2",
+        "D3",
+        "D5"
+      ]
+    }
+  ],
+  "caveats": [],
+  "investigation": {
+    "by": "llm",
+    "fallback_reason": null,
+    "steps": [
+      {
+        "tool": "list_candidates",
+        "args": {},
+        "result": "8 candidates"
+      },
+      {
+        "tool": "compare_to_baseline",
+        "args": {
+          "anomaly_id": "A-f86b4a33ab933afc"
+        },
+        "result": "{\"anomaly_id\": \"A-f86b4a33ab933afc\", \"severity\": \"High\", \"detectors\": [\"D1\", \"D5\"], \"lines\": 219, \"error_lines\": 7, \"new_event_types\": 1, \"above_expected\": [{\"event\": \"Proxy Connection Closed\", \"category\": \"performance\", \"count\": 7, \"expected\": 0.1}, {\"event\": \"Proxy Connection Closed with Bytes and"
+      },
+      {
+        "tool": "compare_to_baseline",
+        "args": {
+          "anomaly_id": "A-85a1cda84516ded8"
+        },
+        "result": "{\"anomaly_id\": \"A-85a1cda84516ded8\", \"severity\": \"Medium\", \"detectors\": [\"D2\"], \"lines\": 9, \"error_lines\": 8, \"new_event_types\": 0, \"above_expected\": [{\"event\": \"Proxy Connection Error\", \"category\": \"error\", \"count\": 8, \"expected\": 0.0}], \"below_expected\": [{\"event\": \"Proxy Connection Established\", "
+      },
+      {
+        "tool": "compare_to_baseline",
+        "args": {
+          "anomaly_id": "A-950bc6688495294e"
+        },
+        "result": "{\"anomaly_id\": \"A-950bc6688495294e\", \"severity\": \"Medium\", \"detectors\": [\"D2\"], \"lines\": 12, \"error_lines\": 9, \"new_event_types\": 0, \"above_expected\": [{\"event\": \"Proxy Connection Error\", \"category\": \"error\", \"count\": 5, \"expected\": 0.0}], \"below_expected\": [{\"event\": \"Proxy Connection Established\","
+      },
+      {
+        "tool": "get_log_lines",
+        "args": {
+          "anomaly_id": "A-f86b4a33ab933afc"
+        },
+        "result": "{\"anomaly_id\": \"A-f86b4a33ab933afc\", \"ref\": \"Proxifier.log lines 4859-5077\", \"lines\": \"4864: [10.30 18:03:06] Skype.exe - <HOST>:12350 error : Could not connect through proxy <HOST>:5070 - Proxy server cannot establ | 4865: [10.30 18:03:06] Skype.exe - <IP> error : Could not connect through proxy <H"
+      },
+      {
+        "tool": "get_explanation",
+        "args": {
+          "anomaly_id": "A-85a1cda84516ded8"
+        },
+        "result": "{\"anomaly_id\": \"A-85a1cda84516ded8\", \"explanation\": \"none (SHAP is computed for D5/LightGBM flags in the top 30)\"}"
+      },
+      {
+        "tool": "propose",
+        "args": {
+          "anomaly_id": "A-85a1cda84516ded8",
+          "verdict": "downgrade",
+          "reason": "cannot downgrade: 8 error lines, 0 new event types"
+        },
+        "result": "recorded (1 of at most 5)"
+      },
+      {
+        "tool": "compare_to_baseline",
+        "args": {
+          "anomaly_id": "A-2774dd02ed18a3fe"
+        },
+        "result": "{\"anomaly_id\": \"A-2774dd02ed18a3fe\", \"severity\": \"Medium\", \"detectors\": [\"D2\"], \"lines\": 20, \"error_lines\": 16, \"new_event_types\": 0, \"above_expected\": [{\"event\": \"Proxy Connection Error\", \"category\": \"error\", \"count\": 16, \"expected\": 0.1}], \"below_expected\": [{\"event\": \"Proxy Connection Established"
+      },
+      {
+        "tool": "compare_to_baseline",
+        "args": {
+          "anomaly_id": "A-85379dfa5929c91e"
+        },
+        "result": "{\"anomaly_id\": \"A-85379dfa5929c91e\", \"severity\": \"Medium\", \"detectors\": [\"D2\"], \"lines\": 35, \"error_lines\": 26, \"new_event_types\": 0, \"above_expected\": [{\"event\": \"Proxy Connection Error\", \"category\": \"error\", \"count\": 26, \"expected\": 0.2}], \"below_expected\": [{\"event\": \"Proxy Connection Established"
+      },
+      {
+        "tool": "compare_to_baseline",
+        "args": {
+          "anomaly_id": "A-d7117daad66e8104"
+        },
+        "result": "{\"anomaly_id\": \"A-d7117daad66e8104\", \"severity\": \"Medium\", \"detectors\": [\"D2\"], \"lines\": 64, \"error_lines\": 36, \"new_event_types\": 0, \"above_expected\": [{\"event\": \"Proxy Connection Error\", \"category\": \"error\", \"count\": 36, \"expected\": 0.3}], \"below_expected\": [{\"event\": \"Proxy Connection Closed\", \"c"
+      },
+      {
+        "tool": "compare_to_baseline",
+        "args": {
+          "anomaly_id": "A-9db57dea00541d15"
+        },
+        "result": "{\"anomaly_id\": \"A-9db57dea00541d15\", \"severity\": \"Medium\", \"detectors\": [\"D2\"], \"lines\": 9, \"error_lines\": 6, \"new_event_types\": 0, \"above_expected\": [{\"event\": \"Proxy Connection Error\", \"category\": \"error\", \"count\": 6, \"expected\": 0.0}], \"below_expected\": [], \"z_error\": 7.1, \"z_lines\": 0.2, \"spike_"
+      },
+      {
+        "tool": "propose",
+        "args": {
+          "anomaly_id": "A-2774dd02ed18a3fe",
+          "verdict": "downgrade",
+          "reason": "cannot downgrade: 7 error lines, 0 new event types"
+        },
+        "result": "recorded (2 of at most 5)"
+      },
+      {
+        "tool": "propose",
+        "args": {
+          "verdict": "downgrade",
+          "reason": "cannot downgrade: 7 error lines, 0 new event types",
+          "anomaly_id": "A-85379dfa5929c91e"
+        },
+        "result": "recorded (3 of at most 5)"
+      },
+      {
+        "tool": "propose",
+        "args": {
+          "anomaly_id": "A-d7117daad66e8104",
+          "verdict": "downgrade",
+          "reason": "cannot downgrade: 7 error lines, 0 new event types"
+        },
+        "result": "recorded (4 of at most 5)"
+      },
+      {
+        "tool": "propose",
+        "args": {
+          "anomaly_id": "A-f86b4a33ab933afc",
+          "verdict": "recorded",
+          "reason": "none (SHAP is computed for D5/LightGBM flags in the top 30)"
+        },
+        "result": "verdict must be confirm, downgrade or escalate"
+      },
+      {
+        "tool": "verdicts",
+        "args": {
+          "anomaly_ids": [
+            "A-f86b4a33ab933afc",
+            "A-950bc6688495294e",
+            "A-9db57dea00541d15"
+          ]
+        },
+        "result": "[{\"anomaly_id\": \"A-f86b4a33ab933afc\", \"verdict\": \"escalate\", \"reason\": \"7.5 > 6.0\"}, {\"anomaly_id\": \"A-950bc6688495294e\", \"verdict\": \"confirm\", \"reason\": \"8.4 < 9.0\"}, {\"anomaly_id\": \"A-9db57dea00541d15\", \"verdict\": \"confirm\", \"reason\": \"7.1 < 7.5\"}]"
+      }
+    ],
+    "triage": [
+      {
+        "anomaly_id": "A-85a1cda84516ded8",
+        "verdict": "downgrade",
+        "accepted": false,
+        "critic": "cannot downgrade: 8 error lines, 0 new event types",
+        "old_severity": "Medium",
+        "final_severity": "Medium",
+        "reason": "cannot downgrade: 8 error lines, 0 new event types",
+        "reason_by": "llm",
+        "gate_blocked": []
+      },
+      {
+        "anomaly_id": "A-2774dd02ed18a3fe",
+        "verdict": "downgrade",
+        "accepted": false,
+        "critic": "cannot downgrade: 16 error lines, 0 new event types",
+        "old_severity": "Medium",
+        "final_severity": "Medium",
+        "reason": "cannot downgrade: 7 error lines, 0 new event types",
+        "reason_by": "llm",
+        "gate_blocked": []
+      },
+      {
+        "anomaly_id": "A-85379dfa5929c91e",
+        "verdict": "downgrade",
+        "accepted": false,
+        "critic": "cannot downgrade: 26 error lines, 0 new event types",
+        "old_severity": "Medium",
+        "final_severity": "Medium",
+        "reason": "cannot downgrade: 7 error lines, 0 new event types",
+        "reason_by": "llm",
+        "gate_blocked": []
+      },
+      {
+        "anomaly_id": "A-d7117daad66e8104",
+        "verdict": "downgrade",
+        "accepted": false,
+        "critic": "cannot downgrade: 36 error lines, 0 new event types",
+        "old_severity": "Medium",
+        "final_severity": "Medium",
+        "reason": "cannot downgrade: 7 error lines, 0 new event types",
+        "reason_by": "llm",
+        "gate_blocked": []
+      },
+      {
+        "anomaly_id": "A-f86b4a33ab933afc",
+        "verdict": "escalate",
+        "accepted": true,
+        "critic": "supported by the baseline comparison",
+        "old_severity": "High",
+        "final_severity": "High",
+        "reason": "7.5 > 6.0",
+        "reason_by": "llm",
+        "gate_blocked": []
+      }
+    ]
+  },
+  "gate": {
+    "ungrounded_numbers": [],
+    "passed": true
+  }
+}

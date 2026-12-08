@@ -1,0 +1,32 @@
+{
+  "dataset": "windows",
+  "pattern": "^(?P<ts>\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}), (?P<level>\\w+)\\s+(?P<component>\\S+)\\s+(?P<message>.*)$",
+  "ts_format": "%Y-%m-%d %H:%M:%S",
+  "assumed_year": null,
+  "decided_by": "builtin",
+  "metrics": {
+    "lines_tested": 200000,
+    "split_pct": 100.0,
+    "ts_parse_pct": 100.0,
+    "components": 3,
+    "message_nonempty_pct": 100.0,
+    "continuation": 169,
+    "missing_groups": [],
+    "pass": true
+  },
+  "parse_quality": "ok",
+  "llm_model": "none (rules path)",
+  "attempts": [
+    {
+      "source": "builtin",
+      "lines_tested": 200000,
+      "split_pct": 100.0,
+      "ts_parse_pct": 100.0,
+      "components": 3,
+      "message_nonempty_pct": 100.0,
+      "continuation": 169,
+      "missing_groups": [],
+      "pass": true
+    }
+  ]
+}

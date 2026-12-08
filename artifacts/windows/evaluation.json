@@ -1,0 +1,47 @@
+{
+  "dataset": "windows",
+  "kind": "synthetic_injection",
+  "synthetic": true,
+  "test_units": 100,
+  "false_positive_rate": 0.13,
+  "false_positive_rate_by_detector": {
+    "D1": 0.11,
+    "D2": 0.07,
+    "D3": 0.01,
+    "D5": 0.0
+  },
+  "error_template": "p_T26",
+  "rare_template": "p_T266",
+  "injected_per_type": 50,
+  "types": {
+    "error_burst": {
+      "D1": 0.0,
+      "D2": 0.0,
+      "D3": 1.0,
+      "D5": 0.0,
+      "ensemble": 1.0
+    },
+    "new_event": {
+      "D1": 1.0,
+      "D2": 0.0,
+      "D3": 0.0,
+      "D5": 0.0,
+      "ensemble": 1.0
+    },
+    "volume_spike": {
+      "D1": 0.0,
+      "D2": 0.0,
+      "D3": 0.02,
+      "D5": 0.0,
+      "ensemble": 0.02
+    },
+    "mix_shift": {
+      "D1": 0.0,
+      "D2": 0.02,
+      "D3": 0.0,
+      "D5": 0.0,
+      "ensemble": 0.02
+    }
+  },
+  "mean_detection_rate": 0.51
+}

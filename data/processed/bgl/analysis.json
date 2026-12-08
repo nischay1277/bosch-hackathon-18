@@ -1,0 +1,189 @@
+{
+  "dataset": "bgl",
+  "summary": "4713493 354 806 0.21843 0.21822 32225 23594 8286 345 4.0 0.2928932309150696 3.9994940757751465 0.43111123489432296 0.007748758450453576 0.7347 0.6945 0.2184 0.5361 0.0134 0.0262 0.057 97 3874 1.1083 0.2274 0.24 0.8121 0.3705 0.0878 13110 3874 245.3935 0.2348 1.0 0.0008 0.0015 0.0246 3 3874 0.0 0.1907 0.2723 0.9752 0.4257 0.2472 13874 3874 248.6444 0.3499 0.3805 0.9698 0.5466 0.4396 9873 3874 150.6249 0.6076 0.0124 0.0243 0.063 79 0.7635",
+  "generated_by": "llm",
+  "model": "ollama:llama3.2",
+  "rounds": 1,
+  "detectors": [
+    "D1",
+    "D2",
+    "D3",
+    "D5",
+    "LGBM"
+  ],
+  "detector_choice": "All required detectors must run. (plan check added ['D5', 'LGBM'])",
+  "critic_issues": [
+    "D2 flags 52.4% of units after training: likely drift; keep it (never-cut) and report it as a caveat",
+    "LGBM flags 33.7% of units after training: likely drift; keep it (never-cut) and report it as a caveat"
+  ],
+  "critic_history": [
+    {
+      "round": 1,
+      "verdict": "accept",
+      "issues": [
+        "D2 flags 52.4% of units after training: likely drift; keep it (never-cut) and report it as a caveat",
+        "LGBM flags 33.7% of units after training: likely drift; keep it (never-cut) and report it as a caveat"
+      ],
+      "detectors": [
+        "D1",
+        "D2",
+        "D3",
+        "D5",
+        "LGBM"
+      ]
+    }
+  ],
+  "caveats": [
+    "D2 flags 52.4% of units after training: likely drift; keep it (never-cut) and report it as a caveat",
+    "LGBM flags 33.7% of units after training: likely drift; keep it (never-cut) and report it as a caveat"
+  ],
+  "investigation": {
+    "by": "rules",
+    "fallback_reason": "LLM failed: timed out",
+    "steps": [
+      {
+        "tool": "list_candidates",
+        "args": {},
+        "result": "12 candidates"
+      },
+      {
+        "tool": "compare_to_baseline",
+        "args": {
+          "anomaly_id": "A-035328ccc080bf01"
+        },
+        "result": "{\"anomaly_id\": \"A-035328ccc080bf01\", \"severity\": \"High\", \"detectors\": [\"D1\", \"D2\", \"D5\", \"LGBM\"], \"lines\": 128, \"error_lines\": 124, \"new_event_types\": 5, \"above_expected\": [{\"event\": \"capture first error address\", \"category\": \"error\", \"count\": 6, \"expected\": 0.0}], \"below_expected\": [{\"event\": \"Alig"
+      },
+      {
+        "tool": "compare_to_baseline",
+        "args": {
+          "anomaly_id": "A-2d006494669b553e"
+        },
+        "result": "{\"anomaly_id\": \"A-2d006494669b553e\", \"severity\": \"High\", \"detectors\": [\"D1\", \"D2\", \"D5\", \"LGBM\"], \"lines\": 457, \"error_lines\": 418, \"new_event_types\": 48, \"above_expected\": [{\"event\": \"ffffffff ffffffff ffffffff\", \"category\": \"other\", \"count\": 64, \"expected\": 0.0}, {\"event\": \"PrepareForService shutt"
+      },
+      {
+        "tool": "skip",
+        "args": {
+          "anomaly_id": "A-00f0f3376b09327b"
+        },
+        "result": "same pattern as A-2d006494669b553e"
+      },
+      {
+        "tool": "skip",
+        "args": {
+          "anomaly_id": "A-63450cb3384cf046"
+        },
+        "result": "same pattern as A-2d006494669b553e"
+      },
+      {
+        "tool": "compare_to_baseline",
+        "args": {
+          "anomaly_id": "A-47ea17078cdd0802"
+        },
+        "result": "{\"anomaly_id\": \"A-47ea17078cdd0802\", \"severity\": \"High\", \"detectors\": [\"D1\", \"D5\", \"LGBM\"], \"lines\": 46, \"error_lines\": 46, \"new_event_types\": 5, \"above_expected\": [], \"below_expected\": [{\"event\": \"Alignment Generation\", \"category\": \"other\", \"count\": 0, \"expected\": 21.6}, {\"event\": \"Double-Hummer Al"
+      },
+      {
+        "tool": "skip",
+        "args": {
+          "anomaly_id": "A-947c78c0e552cb11"
+        },
+        "result": "same pattern as A-47ea17078cdd0802"
+      },
+      {
+        "tool": "compare_to_baseline",
+        "args": {
+          "anomaly_id": "A-6bdff502fb9bad02"
+        },
+        "result": "{\"anomaly_id\": \"A-6bdff502fb9bad02\", \"severity\": \"High\", \"detectors\": [\"D1\", \"D5\", \"LGBM\"], \"lines\": 256, \"error_lines\": 72, \"new_event_types\": 7, \"above_expected\": [{\"event\": \"CE Sym Error\", \"category\": \"other\", \"count\": 184, \"expected\": 8.9}, {\"event\": \"Login Failed Error\", \"category\": \"error\", \"c"
+      },
+      {
+        "tool": "skip",
+        "args": {
+          "anomaly_id": "A-78832660a3afccc7"
+        },
+        "result": "same pattern as A-47ea17078cdd0802"
+      },
+      {
+        "tool": "skip",
+        "args": {
+          "anomaly_id": "A-0f9f2928ff20424b"
+        },
+        "result": "same pattern as A-47ea17078cdd0802"
+      },
+      {
+        "tool": "skip",
+        "args": {
+          "anomaly_id": "A-21d30a710bb60fb7"
+        },
+        "result": "same pattern as A-47ea17078cdd0802"
+      },
+      {
+        "tool": "skip",
+        "args": {
+          "anomaly_id": "A-8dd6a1eaf1242217"
+        },
+        "result": "same pattern as A-47ea17078cdd0802"
+      },
+      {
+        "tool": "skip",
+        "args": {
+          "anomaly_id": "A-eac59af530c8622a"
+        },
+        "result": "same pattern as A-6bdff502fb9bad02"
+      }
+    ],
+    "triage": [
+      {
+        "anomaly_id": "A-035328ccc080bf01",
+        "verdict": "confirm",
+        "accepted": true,
+        "critic": "supported by the baseline comparison",
+        "old_severity": "High",
+        "final_severity": "High",
+        "reason": "124 error lines; 5 new event types; 'capture first error address' 6 vs 0.0 expected; 'Alignment Generation' only 0 vs 60.2 expected",
+        "reason_by": "rules",
+        "true_label": 1,
+        "verdict_correct": true
+      },
+      {
+        "anomaly_id": "A-2d006494669b553e",
+        "verdict": "confirm",
+        "accepted": true,
+        "critic": "supported by the baseline comparison",
+        "old_severity": "High",
+        "final_severity": "High",
+        "reason": "418 error lines; 48 new event types; 'ffffffff ffffffff ffffffff' 64 vs 0.0 expected; 'Alignment Generation' only 0 vs 214.9 expected",
+        "reason_by": "rules",
+        "true_label": 1,
+        "verdict_correct": true
+      },
+      {
+        "anomaly_id": "A-47ea17078cdd0802",
+        "verdict": "confirm",
+        "accepted": true,
+        "critic": "supported by the baseline comparison",
+        "old_severity": "High",
+        "final_severity": "High",
+        "reason": "46 error lines; 5 new event types; 'Alignment Generation' only 0 vs 21.6 expected",
+        "reason_by": "rules",
+        "true_label": 1,
+        "verdict_correct": true
+      },
+      {
+        "anomaly_id": "A-6bdff502fb9bad02",
+        "verdict": "confirm",
+        "accepted": true,
+        "critic": "supported by the baseline comparison",
+        "old_severity": "High",
+        "final_severity": "High",
+        "reason": "72 error lines; 7 new event types; 'CE Sym Error' 184 vs 8.9 expected; 'Alignment Generation' only 0 vs 120.4 expected",
+        "reason_by": "rules",
+        "true_label": 1,
+        "verdict_correct": true
+      }
+    ]
+  },
+  "gate": {
+    "ungrounded_numbers": [],
+    "passed": true
+  }
+}

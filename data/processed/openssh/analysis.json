@@ -1,0 +1,200 @@
+{
+  "dataset": "openssh",
+  "summary": "Here is a summary of the log anomaly facts in plain sentences using only numbers:\n\n655147 events were detected. 43 anomalies were found. 27 anomalies were classified as Medium. 14 anomalies were classified as Low. 2 anomalies were classified as High. 0.18350344896316528 was the threshold for detector D2. 3.5 was the threshold for detector D3. 876 test units were used. 0.0263 was the false positive rate. 50 injected per type were used. 43 templates were learned. 5 templates were new after freeze.",
+  "generated_by": "llm",
+  "model": "ollama:llama3.2",
+  "rounds": 2,
+  "detectors": [
+    "D1",
+    "D2",
+    "D3"
+  ],
+  "detector_choice": "All detectors must run",
+  "critic_issues": [
+    "A-68ab0416242eeb8d downgrade rejected: cannot downgrade: 1 error lines, 0 new event types",
+    "A-36bde8e57f2194ad downgrade rejected: cannot downgrade: 3 error lines, 0 new event types"
+  ],
+  "critic_history": [
+    {
+      "round": 1,
+      "verdict": "revise",
+      "issues": [
+        "D5 flags 31.8% of units after training: likely drift, drop it and re-run",
+        "A-6fe0920d80e41b6b downgrade rejected: cannot downgrade: 389 error lines, 0 new event types",
+        "A-a05da0fa273b43c4 downgrade rejected: cannot downgrade: 387 error lines, 0 new event types",
+        "A-4b398696f8c8144e downgrade rejected: cannot downgrade: 380 error lines, 0 new event types",
+        "A-a73a6e7dba127435 downgrade rejected: cannot downgrade: 350 error lines, 0 new event types",
+        "A-d8b3f8a9b6709ae4 downgrade rejected: cannot downgrade: 307 error lines, 1 new event types"
+      ],
+      "detectors": [
+        "D1",
+        "D2",
+        "D3",
+        "D5"
+      ]
+    },
+    {
+      "round": 2,
+      "verdict": "accept",
+      "issues": [
+        "A-68ab0416242eeb8d downgrade rejected: cannot downgrade: 1 error lines, 0 new event types",
+        "A-36bde8e57f2194ad downgrade rejected: cannot downgrade: 3 error lines, 0 new event types"
+      ],
+      "detectors": [
+        "D1",
+        "D2",
+        "D3"
+      ]
+    }
+  ],
+  "caveats": [
+    "D5 flags 31.8% of units after training: likely drift, drop it and re-run"
+  ],
+  "investigation": {
+    "by": "llm",
+    "fallback_reason": null,
+    "steps": [
+      {
+        "tool": "list_candidates",
+        "args": {},
+        "result": "8 candidates"
+      },
+      {
+        "tool": "compare_to_baseline",
+        "args": {
+          "anomaly_id": "A-556cc887c3b081ba"
+        },
+        "result": "{\"anomaly_id\": \"A-556cc887c3b081ba\", \"severity\": \"High\", \"detectors\": [\"D3\"], \"lines\": 974, \"error_lines\": 600, \"new_event_types\": 0, \"above_expected\": [{\"event\": \"Repeated Failed Login\", \"category\": \"error\", \"count\": 53, \"expected\": 1.4}, {\"event\": \"PAM Authentication Failure\", \"category\": \"securit"
+      },
+      {
+        "tool": "compare_to_baseline",
+        "args": {
+          "anomaly_id": "A-c04cced40b808526"
+        },
+        "result": "{\"anomaly_id\": \"A-c04cced40b808526\", \"severity\": \"Medium\", \"detectors\": [\"D2\"], \"lines\": 4, \"error_lines\": 0, \"new_event_types\": 0, \"above_expected\": [], \"below_expected\": [], \"z_error\": -1.5, \"z_lines\": -1.0, \"spike_limit\": 3.5}"
+      },
+      {
+        "tool": "compare_to_baseline",
+        "args": {
+          "anomaly_id": "A-68ab0416242eeb8d"
+        },
+        "result": "{\"anomaly_id\": \"A-68ab0416242eeb8d\", \"severity\": \"Medium\", \"detectors\": [\"D2\"], \"lines\": 2, \"error_lines\": 1, \"new_event_types\": 0, \"above_expected\": [], \"below_expected\": [], \"z_error\": -1.0, \"z_lines\": -1.4, \"spike_limit\": 3.5}"
+      },
+      {
+        "tool": "compare_to_baseline",
+        "args": {
+          "anomaly_id": "A-36bde8e57f2194ad"
+        },
+        "result": "{\"anomaly_id\": \"A-36bde8e57f2194ad\", \"severity\": \"Medium\", \"detectors\": [\"D2\"], \"lines\": 6, \"error_lines\": 3, \"new_event_types\": 0, \"above_expected\": [], \"below_expected\": [], \"z_error\": -0.4, \"z_lines\": -0.7, \"spike_limit\": 3.5}"
+      },
+      {
+        "tool": "compare_to_baseline",
+        "args": {
+          "anomaly_id": "A-5e774baf7957a109"
+        },
+        "result": "{\"anomaly_id\": \"A-5e774baf7957a109\", \"severity\": \"Medium\", \"detectors\": [\"D3\"], \"lines\": 938, \"error_lines\": 384, \"new_event_types\": 0, \"above_expected\": [{\"event\": \"Repeated Failed Login\", \"category\": \"error\", \"count\": 55, \"expected\": 1.4}, {\"event\": \"PAM Authentication Failure\", \"category\": \"secur"
+      },
+      {
+        "tool": "propose",
+        "args": {
+          "verdict": "confirm",
+          "reason": "z_error > 3.5, z_lines > 3.7, error_lines > 600, lines > 974, above_expected: Repeated Failed Login, PAM Authentication Failure, Too Many Failures, below_expected: Connection Closed, Invalid User Login, Unknown User",
+          "anomaly_id": "A-556cc887c3b081ba"
+        },
+        "result": "recorded (1 of at most 5)"
+      },
+      {
+        "tool": "propose",
+        "args": {
+          "anomaly_id": "A-c04cced40b808526",
+          "reason": "z_error > -1.5, z_lines > -1.0, error_lines > 0, lines > 4, below_expected: Authentication Failure, Failed Login Attempt, Connection Closed",
+          "verdict": "downgrade"
+        },
+        "result": "recorded (2 of at most 5)"
+      },
+      {
+        "tool": "propose",
+        "args": {
+          "anomaly_id": "A-68ab0416242eeb8d",
+          "reason": "z_error > -1.0, z_lines > -1.4, error_lines > 1, lines > 2, below_expected: Authentication Failure, Failed Login Attempt, Connection Closed",
+          "verdict": "downgrade"
+        },
+        "result": "recorded (3 of at most 5)"
+      },
+      {
+        "tool": "propose",
+        "args": {
+          "reason": "z_error > -0.4, z_lines > -0.7, error_lines > 3, lines > 6, below_expected: Authentication Failure, Failed Login Attempt, Connection Closed",
+          "verdict": "downgrade",
+          "anomaly_id": "A-36bde8e57f2194ad"
+        },
+        "result": "recorded (4 of at most 5)"
+      },
+      {
+        "tool": "propose",
+        "args": {
+          "reason": "z_error > 3.2, z_lines > 3.7, error_lines > 384, lines > 938, above_expected: Repeated Failed Login, PAM Authentication Failure, Too Many Failures",
+          "verdict": "confirm",
+          "anomaly_id": "A-5e774baf7957a109"
+        },
+        "result": "recorded (5 of at most 5)"
+      }
+    ],
+    "triage": [
+      {
+        "anomaly_id": "A-556cc887c3b081ba",
+        "verdict": "confirm",
+        "accepted": true,
+        "critic": "supported by the baseline comparison",
+        "old_severity": "High",
+        "final_severity": "High",
+        "reason": "z_error > 3.5, z_lines > 3.7, error_lines > 600, lines > 974, above_expected: Repeated Failed Login, PAM Authentication Failure, Too Many Failures, below_expected: Connection Closed, Invalid User Login, Unknown User",
+        "reason_by": "llm"
+      },
+      {
+        "anomaly_id": "A-c04cced40b808526",
+        "verdict": "downgrade",
+        "accepted": true,
+        "critic": "supported by the baseline comparison",
+        "old_severity": "Medium",
+        "final_severity": "Low",
+        "reason": "z_error > -1.5, z_lines > -1.0, error_lines > 0, lines > 4, below_expected: Authentication Failure, Failed Login Attempt, Connection Closed",
+        "reason_by": "llm"
+      },
+      {
+        "anomaly_id": "A-68ab0416242eeb8d",
+        "verdict": "downgrade",
+        "accepted": false,
+        "critic": "cannot downgrade: 1 error lines, 0 new event types",
+        "old_severity": "Medium",
+        "final_severity": "Medium",
+        "reason": "z_error > -1.0, z_lines > -1.4, error_lines > 1, lines > 2, below_expected: Authentication Failure, Failed Login Attempt, Connection Closed",
+        "reason_by": "llm"
+      },
+      {
+        "anomaly_id": "A-36bde8e57f2194ad",
+        "verdict": "downgrade",
+        "accepted": false,
+        "critic": "cannot downgrade: 3 error lines, 0 new event types",
+        "old_severity": "Medium",
+        "final_severity": "Medium",
+        "reason": "z_error > -0.4, z_lines > -0.7, error_lines > 3, lines > 6, below_expected: Authentication Failure, Failed Login Attempt, Connection Closed",
+        "reason_by": "llm"
+      },
+      {
+        "anomaly_id": "A-5e774baf7957a109",
+        "verdict": "confirm",
+        "accepted": true,
+        "critic": "supported by the baseline comparison",
+        "old_severity": "Medium",
+        "final_severity": "Medium",
+        "reason": "z_error > 3.2, z_lines > 3.7, error_lines > 384, lines > 938, above_expected: Repeated Failed Login, PAM Authentication Failure, Too Many Failures",
+        "reason_by": "llm"
+      }
+    ]
+  },
+  "gate": {
+    "ungrounded_numbers": [],
+    "passed": true
+  }
+}

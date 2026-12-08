@@ -1,0 +1,32 @@
+{
+  "dataset": "proxifier",
+  "pattern": "^\\[(?P<ts>\\d{2}\\.\\d{2} \\d{2}:\\d{2}:\\d{2})\\] (?P<component>.+?) - (?P<message>.*)$",
+  "ts_format": "%m.%d %H:%M:%S",
+  "assumed_year": 2000,
+  "decided_by": "builtin",
+  "metrics": {
+    "lines_tested": 21329,
+    "split_pct": 99.958,
+    "ts_parse_pct": 100.0,
+    "components": 51,
+    "message_nonempty_pct": 100.0,
+    "continuation": 0,
+    "missing_groups": [],
+    "pass": true
+  },
+  "parse_quality": "ok",
+  "llm_model": "none (rules path)",
+  "attempts": [
+    {
+      "source": "builtin",
+      "lines_tested": 21329,
+      "split_pct": 99.958,
+      "ts_parse_pct": 100.0,
+      "components": 51,
+      "message_nonempty_pct": 100.0,
+      "continuation": 0,
+      "missing_groups": [],
+      "pass": true
+    }
+  ]
+}

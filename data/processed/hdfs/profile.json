@@ -1,0 +1,137 @@
+{
+  "dataset": "hdfs",
+  "archive": "HDFS_v1.zip",
+  "file": "HDFS.log",
+  "labelled": true,
+  "lines_read": 11175629,
+  "total_lines_in_file": 11175629,
+  "events": 11175629,
+  "time_from": "2008-11-09 20:35:18",
+  "time_to": "2008-11-11 11:16:28",
+  "time_span": "1 day, 14:41:10",
+  "header_split_pct": 100.0,
+  "unparsed": 0,
+  "continuation": 0,
+  "unparsed_rate_pct": 0.0,
+  "parse_seconds": 161.1,
+  "lines_per_sec": 69384,
+  "projected_minutes": 2.8,
+  "sliced_at_line": null,
+  "archive_truncated": false,
+  "max_lines": null,
+  "year_assumed": null,
+  "layout_source": "builtin",
+  "components": 9,
+  "top_components": [
+    {
+      "component": "dfs.FSNamesystem",
+      "lines": 3700245
+    },
+    {
+      "component": "dfs.DataNode$PacketResponder",
+      "lines": 3413350
+    },
+    {
+      "component": "dfs.DataNode$DataXceiver",
+      "lines": 2518678
+    },
+    {
+      "component": "dfs.FSDataset",
+      "lines": 1407597
+    },
+    {
+      "component": "dfs.DataBlockScanner",
+      "lines": 120046
+    }
+  ],
+  "levels": {
+    "INFO": 10812836,
+    "WARN": 362793
+  },
+  "error_lines": 365474,
+  "warn_lines": 362793,
+  "new_template_lines": 15,
+  "templates_learned": 43,
+  "templates_new_after_freeze": 3,
+  "lines_by_category": {
+    "other": 10803106,
+    "error": 365474,
+    "restart": 7002,
+    "timeout": 47
+  },
+  "top_templates": [
+    {
+      "template_id": 1,
+      "text": "Receiving block <BLK> src: /<IP> dest: /<IP>",
+      "lines": 1723232,
+      "category": "other"
+    },
+    {
+      "template_id": 5,
+      "text": "BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>",
+      "lines": 1719741,
+      "category": "other"
+    },
+    {
+      "template_id": 3,
+      "text": "PacketResponder <NUM> for block <BLK> <*>",
+      "lines": 1706728,
+      "category": "other"
+    },
+    {
+      "template_id": 4,
+      "text": "Received block <BLK> of size <NUM> from /<IP>",
+      "lines": 1706514,
+      "category": "other"
+    },
+    {
+      "template_id": 17,
+      "text": "Deleting block <BLK> file <*>",
+      "lines": 1402047,
+      "category": "other"
+    },
+    {
+      "template_id": 32,
+      "text": "BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>",
+      "lines": 1396174,
+      "category": "other"
+    },
+    {
+      "template_id": 2,
+      "text": "BLOCK* NameSystem.allocateBlock: <*> <BLK>",
+      "lines": 575061,
+      "category": "other"
+    },
+    {
+      "template_id": 10,
+      "text": "<IP> Served block <BLK> to /<IP>",
+      "lines": 428726,
+      "category": "other"
+    },
+    {
+      "template_id": 35,
+      "text": "<IP>:Got exception while serving <BLK> to /<IP>:",
+      "lines": 356207,
+      "category": "error"
+    },
+    {
+      "template_id": 13,
+      "text": "Verification succeeded for <BLK>",
+      "lines": 120036,
+      "category": "other"
+    }
+  ],
+  "unit_type": "session",
+  "window": null,
+  "units_per_split": {
+    "train": 345036,
+    "test": 115013,
+    "val": 115012
+  },
+  "label_ratio_lines": 0.02579,
+  "anomaly_ratio_by_split": {
+    "val": 0.03478,
+    "test": 0.01461,
+    "train": 0.03234
+  }
+}

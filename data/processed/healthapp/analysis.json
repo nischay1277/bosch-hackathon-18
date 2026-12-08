@@ -1,0 +1,246 @@
+{
+  "dataset": "healthapp",
+  "summary": "Here is a summary of the log anomaly facts in plain sentences using only numbers:\n\nThe dataset has 253394 events. 47 anomalies were detected. 26 anomalies are classified as Medium, 16 as High, and 5 as Low. 460 units were used for testing. The false positive rate is 0.037.",
+  "generated_by": "llm",
+  "model": "ollama:llama3.2",
+  "rounds": 2,
+  "detectors": [
+    "D1",
+    "D2",
+    "D3",
+    "D5"
+  ],
+  "detector_choice": "D1, D2, D3 must always run. (plan check added ['D5'])",
+  "critic_issues": [
+    "A-459327f753e0042b downgrade rejected: cannot downgrade: 3 error lines, 0 new event types"
+  ],
+  "critic_history": [
+    {
+      "round": 1,
+      "verdict": "revise",
+      "issues": [
+        "A-d5ecfa4e83b09be4 downgrade rejected: cannot downgrade: 0 error lines, 19 new event types",
+        "A-8c5d93f18f5583ae downgrade rejected: cannot downgrade: 0 error lines, 13 new event types",
+        "A-713a0ea5766f586b downgrade rejected: cannot downgrade: 0 error lines, 3 new event types",
+        "A-459327f753e0042b downgrade rejected: cannot downgrade: 3 error lines, 0 new event types"
+      ],
+      "detectors": [
+        "D1",
+        "D2",
+        "D3",
+        "D5"
+      ]
+    },
+    {
+      "round": 2,
+      "verdict": "accept",
+      "issues": [
+        "A-459327f753e0042b downgrade rejected: cannot downgrade: 3 error lines, 0 new event types"
+      ],
+      "detectors": [
+        "D1",
+        "D2",
+        "D3",
+        "D5"
+      ]
+    }
+  ],
+  "caveats": [],
+  "investigation": {
+    "by": "llm",
+    "fallback_reason": null,
+    "steps": [
+      {
+        "tool": "list_candidates",
+        "args": {},
+        "result": "8 candidates"
+      },
+      {
+        "tool": "compare_to_baseline",
+        "args": {
+          "anomaly_id": "A-d5ecfa4e83b09be4"
+        },
+        "result": "{\"anomaly_id\": \"A-d5ecfa4e83b09be4\", \"severity\": \"High\", \"detectors\": [\"D1\", \"D2\"], \"lines\": 327, \"error_lines\": 0, \"new_event_types\": 19, \"above_expected\": [{\"event\": \"getStringHuid who is com huawei health\", \"category\": \"other\", \"count\": 39, \"expected\": 0.0}, {\"event\": \"Get Binder Package\", \"categ"
+      },
+      {
+        "tool": "compare_to_baseline",
+        "args": {
+          "anomaly_id": "A-8c5d93f18f5583ae"
+        },
+        "result": "{\"anomaly_id\": \"A-8c5d93f18f5583ae\", \"severity\": \"High\", \"detectors\": [\"D1\", \"D2\"], \"lines\": 183, \"error_lines\": 0, \"new_event_types\": 13, \"above_expected\": [{\"event\": \"getStringHuid who is com huawei health\", \"category\": \"other\", \"count\": 15, \"expected\": 0.0}, {\"event\": \"Get Binder Package\", \"categ"
+      },
+      {
+        "tool": "compare_to_baseline",
+        "args": {
+          "anomaly_id": "A-713a0ea5766f586b"
+        },
+        "result": "{\"anomaly_id\": \"A-713a0ea5766f586b\", \"severity\": \"High\", \"detectors\": [\"D1\", \"D2\"], \"lines\": 140, \"error_lines\": 0, \"new_event_types\": 3, \"above_expected\": [], \"below_expected\": [{\"event\": \"Extend Log\", \"category\": \"other\", \"count\": 5, \"expected\": 22.9}, {\"event\": \"Today's Total Steps\", \"category\": "
+      },
+      {
+        "tool": "compare_to_baseline",
+        "args": {
+          "anomaly_id": "A-459327f753e0042b"
+        },
+        "result": "{\"anomaly_id\": \"A-459327f753e0042b\", \"severity\": \"High\", \"detectors\": [\"D3\", \"D5\"], \"lines\": 164, \"error_lines\": 3, \"new_event_types\": 0, \"above_expected\": [{\"event\": \"New Date Set\", \"category\": \"other\", \"count\": 38, \"expected\": 4.3}, {\"event\": \"Get Binder Package\", \"category\": \"other\", \"count\": 12,"
+      },
+      {
+        "tool": "compare_to_baseline",
+        "args": {
+          "anomaly_id": "A-23ba1de1c0ec2a8e"
+        },
+        "result": "{\"anomaly_id\": \"A-23ba1de1c0ec2a8e\", \"severity\": \"High\", \"detectors\": [\"D3\", \"D5\"], \"lines\": 169, \"error_lines\": 3, \"new_event_types\": 0, \"above_expected\": [{\"event\": \"New Date Set\", \"category\": \"other\", \"count\": 38, \"expected\": 4.4}, {\"event\": \"Get Binder Package\", \"category\": \"other\", \"count\": 12,"
+      },
+      {
+        "tool": "compare_to_baseline",
+        "args": {
+          "anomaly_id": "A-a4980435242a91bb"
+        },
+        "result": "{\"anomaly_id\": \"A-a4980435242a91bb\", \"severity\": \"High\", \"detectors\": [\"D3\"], \"lines\": 3100, \"error_lines\": 9, \"new_event_types\": 0, \"above_expected\": [], \"below_expected\": [{\"event\": \"Broadcast Action\", \"category\": \"other\", \"count\": 11, \"expected\": 99.0}, {\"event\": \"Receive Action\", \"category\": \"ot"
+      },
+      {
+        "tool": "get_explanation",
+        "args": {
+          "anomaly_id": "A-d5ecfa4e83b09be4"
+        },
+        "result": "{\"anomaly_id\": \"A-d5ecfa4e83b09be4\", \"explanation\": \"none (SHAP is computed for D5/LightGBM flags in the top 30)\"}"
+      },
+      {
+        "tool": "get_explanation",
+        "args": {
+          "anomaly_id": "A-8c5d93f18f5583ae"
+        },
+        "result": "{\"anomaly_id\": \"A-8c5d93f18f5583ae\", \"explanation\": \"none (SHAP is computed for D5/LightGBM flags in the top 30)\"}"
+      },
+      {
+        "tool": "get_explanation",
+        "args": {
+          "anomaly_id": "A-713a0ea5766f586b"
+        },
+        "result": "{\"anomaly_id\": \"A-713a0ea5766f586b\", \"explanation\": \"none (SHAP is computed for D5/LightGBM flags in the top 30)\"}"
+      },
+      {
+        "tool": "get_explanation",
+        "args": {
+          "anomaly_id": "A-459327f753e0042b"
+        },
+        "result": "{\"anomaly_id\": \"A-459327f753e0042b\", \"detector\": \"D5\", \"shap_top\": [{\"feature\": \"p_T47 (setWriteDBLastDataMinute)\", \"value\": 0.3239}, {\"feature\": \"p_T18 (Get App Context)\", \"value\": 0.28581}, {\"feature\": \"p_T17 (Get Binder Package)\", \"value\": 0.25252}], \"counterfactual\": {\"feature\": \"p_T47 (setWrite"
+      },
+      {
+        "tool": "get_explanation",
+        "args": {
+          "anomaly_id": "A-23ba1de1c0ec2a8e"
+        },
+        "result": "{\"anomaly_id\": \"A-23ba1de1c0ec2a8e\", \"detector\": \"D5\", \"shap_top\": [{\"feature\": \"p_T47 (setWriteDBLastDataMinute)\", \"value\": 0.32343}, {\"feature\": \"p_T18 (Get App Context)\", \"value\": 0.28732}, {\"feature\": \"p_T17 (Get Binder Package)\", \"value\": 0.23622}], \"counterfactual\": {\"feature\": \"p_T47 (setWrit"
+      },
+      {
+        "tool": "get_explanation",
+        "args": {
+          "anomaly_id": "A-a4980435242a91bb"
+        },
+        "result": "{\"anomaly_id\": \"A-a4980435242a91bb\", \"explanation\": \"none (SHAP is computed for D5/LightGBM flags in the top 30)\"}"
+      },
+      {
+        "tool": "propose",
+        "args": {
+          "reason": "No error lines, 19 new event types",
+          "anomaly_id": "A-d5ecfa4e83b09be4",
+          "verdict": "confirm"
+        },
+        "result": "recorded (1 of at most 5)"
+      },
+      {
+        "tool": "propose",
+        "args": {
+          "reason": "No error lines, 13 new event types",
+          "anomaly_id": "A-8c5d93f18f5583ae",
+          "verdict": "confirm"
+        },
+        "result": "recorded (2 of at most 5)"
+      },
+      {
+        "tool": "propose",
+        "args": {
+          "reason": "No error lines, 3 new event types",
+          "anomaly_id": "A-713a0ea5766f586b",
+          "verdict": "confirm"
+        },
+        "result": "recorded (3 of at most 5)"
+      },
+      {
+        "tool": "propose",
+        "args": {
+          "anomaly_id": "A-459327f753e0042b",
+          "verdict": "downgrade",
+          "reason": "3 error lines, 0 new event types"
+        },
+        "result": "recorded (4 of at most 5)"
+      },
+      {
+        "tool": "verdicts",
+        "args": {
+          "anomaly_ids": [
+            "A-23ba1de1c0ec2a8e",
+            "A-a4980435242a91bb"
+          ]
+        },
+        "result": "[{\"anomaly_id\": \"A-23ba1de1c0ec2a8e\", \"verdict\": \"confirm\", \"reason\": \"3.8 > 4.4\"}, {\"anomaly_id\": \"A-a4980435242a91bb\", \"verdict\": \"escalate\", \"reason\": \"19.0 > 18.1\"}]"
+      }
+    ],
+    "triage": [
+      {
+        "anomaly_id": "A-d5ecfa4e83b09be4",
+        "verdict": "confirm",
+        "accepted": true,
+        "critic": "supported by the baseline comparison",
+        "old_severity": "High",
+        "final_severity": "High",
+        "reason": "No error lines, 19 new event types",
+        "reason_by": "llm"
+      },
+      {
+        "anomaly_id": "A-8c5d93f18f5583ae",
+        "verdict": "confirm",
+        "accepted": true,
+        "critic": "supported by the baseline comparison",
+        "old_severity": "High",
+        "final_severity": "High",
+        "reason": "No error lines, 13 new event types",
+        "reason_by": "llm"
+      },
+      {
+        "anomaly_id": "A-713a0ea5766f586b",
+        "verdict": "confirm",
+        "accepted": true,
+        "critic": "supported by the baseline comparison",
+        "old_severity": "High",
+        "final_severity": "High",
+        "reason": "No error lines, 3 new event types",
+        "reason_by": "llm"
+      },
+      {
+        "anomaly_id": "A-459327f753e0042b",
+        "verdict": "downgrade",
+        "accepted": false,
+        "critic": "cannot downgrade: 3 error lines, 0 new event types",
+        "old_severity": "High",
+        "final_severity": "High",
+        "reason": "3 error lines, 0 new event types",
+        "reason_by": "llm"
+      },
+      {
+        "anomaly_id": "A-23ba1de1c0ec2a8e",
+        "verdict": "confirm",
+        "accepted": true,
+        "critic": "supported by the baseline comparison",
+        "old_severity": "High",
+        "final_severity": "High",
+        "reason": "3.8 > 4.4",
+        "reason_by": "llm"
+      }
+    ]
+  },
+  "gate": {
+    "ungrounded_numbers": [],
+    "passed": true
+  }
+}

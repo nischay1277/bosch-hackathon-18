@@ -1,0 +1,18 @@
+{
+  "D1": {
+    "threshold": 0.0,
+    "description": "Event types never seen in the training period appear (count of new templates)."
+  },
+  "D2": {
+    "threshold": 0.21522729098796844,
+    "description": "The mix of event types is far from EVERY training unit's mix (cosine distance to the nearest of up to 5,000 sampled training units)."
+  },
+  "D3": {
+    "threshold": 13.370025634765625,
+    "description": "Error lines, total lines or the error RATE far above the training median (robust z-scores; each limit = max(3.5, training 99.5th percentile))."
+  },
+  "D5": {
+    "threshold": 0.5503575158758953,
+    "description": "Unusual combination of event mix and rates (IsolationForest, explained with SHAP)."
+  }
+}

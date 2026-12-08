@@ -1,0 +1,368 @@
+{
+ "live_normal": {
+  "dataset": "openssh",
+  "final": null,
+  "steps": [
+   "Orchestrator agent [llm]: Routed to **openssh** bundle",
+   "Parser agent [builtin]: Split 10/10 headers with the saved layout (tested on 200,000 lines)",
+   "Drain3 template tool [frozen state]: 10 lines \u2192 1 event types, 0 lines of NEW event types (not in the frozen templates)",
+   "Detector tools (frozen models) [frozen thresholds]: 0 of 3 detectors flag these lines \u2192 severity **normal** (0 detector(s) flagged)",
+   "Log Analysis agent [llm]: Verdict **downgrade**: No errors, no new event types, and all detectors are below their thresholds.",
+   "Critic agent [rules check]: Accepted: supported by the baseline comparison",
+   "Code gate [code]: Passed: every number and claim is in the facts"
+  ]
+ },
+ "live_injected": {
+  "note": "lines 4-9 now carry the training error event 'Failed Login Attempt' with level ERROR (openssh)",
+  "final": "High",
+  "verdict": "escalate",
+  "steps": [
+   "Orchestrator agent [user]: Routed to **openssh** bundle",
+   "Parser agent [builtin]: Split 10/10 headers with the saved layout (tested on 200,000 lines)",
+   "Drain3 template tool [frozen state]: 10 lines \u2192 2 event types, 0 lines of NEW event types (not in the frozen templates)",
+   "Detector tools (frozen models) [frozen thresholds]: 1 of 3 detectors flag these lines \u2192 severity **Medium** (1 detector(s) flagged)",
+   "Log Analysis agent [llm]: Verdict **escalate**: Above expected threshold for 'Event types never seen in the training period appear' (score: 0.0, threshold: 0.0) and 'Error lines, total lines or the error RATE far above the training median' (score: 1.26, threshold: 3.5)",
+   "Critic agent [rules check]: Accepted: supported by the baseline comparison",
+   "Code gate [code]: Passed: every number and claim is in the facts"
+  ]
+ },
+ "tool_profile": {
+  "system": "openssh",
+  "events": 655147,
+  "time_from": "2000-12-10 06:55:46",
+  "time_to": "2001-01-07 17:22:01",
+  "labelled": false,
+  "synthetic_detection_rate": 0.91,
+  "synthetic_false_positive_rate": 0.0263
+ },
+ "tool_detect": {
+  "system": "openssh",
+  "latest_high": [
+   {
+    "anomaly_id": "A-bd751967d5c3e51c",
+    "start": "2000-12-12 04:25:00",
+    "reason": "D3: 602 error lines (z=3.5), 1267 lines (z=3.9)",
+    "evidence_ids": [
+     "E-efc6084ce68e40e8"
+    ]
+   },
+   {
+    "anomaly_id": "A-556cc887c3b081ba",
+    "start": "2001-01-02 09:25:00",
+    "reason": "D3: 600 error lines (z=3.5), 974 lines (z=3.7)",
+    "evidence_ids": [
+     "E-a567e34394dda40f",
+     "E-44dd65ee39f5c84a",
+     "E-24e1083bce56c830"
+    ]
+   }
+  ]
+ },
+ "tool_explain": {
+  "system": "openssh",
+  "anomaly": {
+   "anomaly_id": "A-bd751967d5c3e51c",
+   "start": "2000-12-12 04:25:00",
+   "end": "2000-12-12 04:30:00",
+   "severity": "High",
+   "reason": "D3: 602 error lines (z=3.5), 1267 lines (z=3.9)",
+   "evidence_ids": [
+    "E-efc6084ce68e40e8"
+   ]
+  },
+  "events": [
+   {
+    "event_id": "T10",
+    "name": "Failed Login Attempt",
+    "first_seen": "2000-12-12 03:25:00",
+    "during": 181,
+    "expected_during": 32.6,
+    "errors": 0
+   },
+   {
+    "event_id": "T9",
+    "name": "Authentication Failure",
+    "first_seen": "2000-12-12 03:25:00",
+    "during": 181,
+    "expected_during": 32.6,
+    "errors": 0
+   },
+   {
+    "event_id": "T7",
+    "name": "Connection Closed",
+    "first_seen": "2000-12-12 03:25:00",
+    "during": 143,
+    "expected_during": 30.1,
+    "errors": 0
+   },
+   {
+    "event_id": "T5",
+    "name": "Authentication Failure",
+    "first_seen": "2000-12-12 03:25:02",
+    "during": 120,
+    "expected_during": 2.2,
+    "errors": 0
+   },
+   {
+    "event_id": "T2",
+    "name": "Invalid User",
+    "first_seen": "2000-12-12 03:25:02",
+    "during": 120,
+    "expected_during": 2.3,
+    "errors": 0
+   },
+   {
+    "event_id": "T3",
+    "name": "Invalid User Request",
+    "first_seen": "2000-12-12 03:25:02",
+    "during": 120,
+    "expected_during": 2.3,
+    "errors": 0
+   }
+  ]
+ },
+ "tool_get_evidence": {
+  "system": "openssh",
+  "id": "A-bd751967d5c3e51c",
+  "evidence": [
+   {
+    "evidence_id": "E-efc6084ce68e40e8",
+    "kind": "window_stats",
+    "ref": "units.parquet unit_id=2000-12-12 04:25:00",
+    "summary": "1267 lines (z=3.9), 602 error lines (z=3.5), 0 new event types; split=train"
+   }
+  ]
+ },
+ "tool_causal_graph": {
+  "system": "openssh",
+  "anomaly_id": "A-bd751967d5c3e51c",
+  "method": "Granger F-test (1-min counts, 168 h before) + follow-rate lift",
+  "links": [
+   {
+    "cause": "T10",
+    "effect": "T5",
+    "cause_name": "Failed Login Attempt",
+    "effect_name": "Authentication Failure",
+    "lag_min": 1,
+    "p_value": 2.74e-21,
+    "lift": 3.95,
+    "follow_rate": 0.792,
+    "base_rate": 0.201,
+    "scope": "whole system",
+    "reads": "Failed Login Attempt precedes and predicts Authentication Failure"
+   },
+   {
+    "cause": "T7",
+    "effect": "T5",
+    "cause_name": "Connection Closed",
+    "effect_name": "Authentication Failure",
+    "lag_min": 10,
+    "p_value": 1.09e-12,
+    "lift": 3.8,
+    "follow_rate": 0.763,
+    "base_rate": 0.201,
+    "scope": "whole system",
+    "reads": "Connection Closed precedes and predicts Authentication Failure"
+   },
+   {
+    "cause": "T4",
+    "effect": "T8",
+    "cause_name": "Unknown User",
+    "effect_name": "Received Disconnect",
+    "lag_min": 1,
+    "p_value": 1.42e-48,
+    "lift": 3.82,
+    "follow_rate": 0.643,
+    "base_rate": 0.168,
+    "scope": "whole system",
+    "reads": "Unknown User precedes and predicts Received Disconnect"
+   },
+   {
+    "cause": "T6",
+    "effect": "T8",
+    "cause_name": "Invalid User Login",
+    "effect_name": "Received Disconnect",
+    "lag_min": 1,
+    "p_value": 2.61e-56,
+    "lift": 3.79,
+    "follow_rate": 0.638,
+    "base_rate": 0.168,
+    "scope": "whole system",
+    "reads": "Invalid User Login precedes and predicts Received Disconnect"
+   }
+  ],
+  "rejected": [],
+  "same_second_bursts": [
+   [
+    "T9",
+    "T10",
+    "T7"
+   ],
+   [
+    "T5",
+    "T2",
+    "T3",
+    "T4"
+   ]
+  ]
+ },
+ "tool_predict": {
+  "system": "openssh",
+  "dataset": "openssh",
+  "available": true,
+  "kind": "unsupervised risk (no labels, NOT validated)",
+  "at": "2001-01-07 17:20:00",
+  "risk": 0.6192,
+  "band": "Low"
+ },
+ "tool_search_runbooks": {
+  "system": "openssh",
+  "query": "failed password authentication",
+  "abstain": false,
+  "runbooks": [
+   {
+    "runbook_id": "RB-SSH-BRUTEFORCE",
+    "title": "SSH brute-force login attempts",
+    "score": 9.58,
+    "actions": [
+     "SSH-1: Block the top offending source IPs at the firewall for 24 h (fail2ban or iptables)",
+     "SSH-2: Disable password login and allow keys only (PasswordAuthentication no)",
+     "SSH-3: Lower MaxAuthTries to 3 and add LoginGraceTime 30",
+     "SSH-4: Check the auth log for any \"Accepted password\" from the same IPs"
+    ]
+   }
+  ]
+ },
+ "incident": {
+  "thread": "openssh:A-bd751967d5c3e51c:2db3ea",
+  "seconds": 87.1,
+  "waiting_for_human": true,
+  "steps": [
+   "Timeline tool [code]: 10 event types in whole system from 2000-12-12 03:25:00 to the end of the anomaly (nothing after it); 2 other anomalies within 6 h",
+   "Correlation agent [llm]: Proposed 4 pair(s) in 1 round(s)",
+   "Lagged-link tool [code]: Ran 4 test(s): Granger F-test + follow-rate lift",
+   "Critic [rules check]: Kept 4 link(s), rejected 0",
+   "Risk tool [code]: Risk band Low (unsupervised risk (no labels, NOT validated))",
+   "Prediction agent [llm]: Watch for T8, T6; escalate = True. Given the high severity risk and the strong correlation between the events, immediate attention from the Advisor is necessary to prevent potential security breaches or system failures.",
+   "Critic [rules check]: Watch list and escalation are supported",
+   "Route [code]: Advisor",
+   "Runbook search tool [code]: 3 quer(ies) -> 1 runbook(s) above score 5.0",
+   "Advisor agent [llm]: Proposed 3 action(s). The incident involves multiple failed login attempts and invalid user requests, indicating a potential brute-force attack. Initial steps should focus on identifying any successful logins and implementing stricter authentication measures to mitigate the risk.",
+   "Critic [rules check]: Actions come from retrieved runbooks; summary grounded"
+  ],
+  "proposals": [
+   {
+    "action_id": "SSH-4",
+    "action": "Check the auth log for any \"Accepted password\" from the same IPs",
+    "confidence": "High",
+    "impact": "tells you whether an attempt succeeded"
+   },
+   {
+    "action_id": "SSH-3",
+    "action": "Lower MaxAuthTries to 3 and add LoginGraceTime 30",
+    "confidence": "High",
+    "impact": "fewer guesses per connection"
+   },
+   {
+    "action_id": "SSH-2",
+    "action": "Disable password login and allow keys only (PasswordAuthentication no)",
+    "confidence": "High",
+    "impact": "password guessing can no longer succeed"
+   }
+  ]
+ },
+ "approval": "1 approved, 1 rejected. Nothing executes: approved actions are handed to the on-call engineer; every decision is logged.",
+ "chat": {
+  "question": "Why did the login server alert A-bd751967d5c3e51c happen, and what should we do?",
+  "answer": "The login server experienced a high severity alert due to 602 authentication failure errors and 1267 error lines, indicating potential brute-force login attempts (A-bd751967d5c3e51c). The events T5, T9, and T10 show authentication failures and failed login attempts. Next steps include blocking the top offending source IPs (SSH-1), disabling password login (SSH-2), reducing MaxAuthTries to 3 and setting LoginGraceTime to 30 (SSH-3), and checking the auth log for accepted passwords from the same IPs (SSH-4).",
+  "evidence_ids": [
+   "A-bd751967d5c3e51c",
+   "E-efc6084ce68e40e8"
+  ],
+  "answer_by": "llm",
+  "tools_chosen_by": "llm",
+  "gate": "passed",
+  "calls": [
+   {
+    "tool": "explain_anomaly",
+    "dataset": "openssh",
+    "arg": "A-bd751967d5c3e51c",
+    "by": "llm"
+   },
+   {
+    "tool": "find_runbook",
+    "dataset": "openssh",
+    "arg": "High severity login failure and authentication issues",
+    "by": "llm"
+   }
+  ]
+ },
+ "mcp": {
+  "tools": [
+   "risk_overview",
+   "profile",
+   "detect",
+   "get_evidence",
+   "explain",
+   "causal_graph",
+   "predict",
+   "search_runbooks",
+   "investigate_incident"
+  ],
+  "risk_overview": {
+   "systems": [
+    {
+     "system": "bgl",
+     "risk_band_now": "Incident now",
+     "risk_kind": "supervised (labelled alerts)",
+     "high_anomalies_last_day_of_log": 1,
+     "high_per_day_usual": 1.6,
+     "vs_usual": 0.62
+    },
+    {
+     "system": "proxifier",
+     "risk_band_now": "High",
+     "risk_kind": "unsupervised risk (no labels, NOT validated)",
+     "high_anomalies_last_day_of_log": 1,
+     "high_per_day_usual": 0.0,
+     "vs_usual": 24.04
+    },
+    {
+     "system": "windows",
+     "risk_band_now": "Low",
+     "risk_kind": "unsupervised risk (no labels, NOT validated)",
+     "high_anomalies_last_day_of_log": 6,
+     "high_per_day_usual": 0.2,
+     "vs_usual": 27.42
+    },
+    {
+     "system": "healthapp",
+     "risk_band_now": "Low",
+     "risk_kind": "unsupervised risk (no labels, NOT validated)",
+     "high_anomalies_last_day_of_log": 6,
+     "high_per_day_usual": 1.7,
+     "vs_usual": 3.51
+    },
+    {
+     "system": "openssh",
+     "risk_band_now": "Low",
+     "risk_kind": "unsupervised risk (no labels, NOT validated)",
+     "high_anomalies_last_day_of_log": 0,
+     "high_per_day_usual": 0.1,
+     "vs_usual": 0.0
+    },
+    {
+     "system": "hdfs",
+     "risk_band_now": "n/a",
+     "risk_kind": "sessions: no time-to-failure risk",
+     "high_anomalies_last_day_of_log": 11355,
+     "high_per_day_usual": 10659.8,
+     "vs_usual": 1.07
+    }
+   ],
+   "most_at_risk": "bgl",
+   "note": "ranked by risk band, then High anomalies in the last day vs that system's usual day; risk is validated only on BGL (real labels), other systems use an unsupervised trend"
+  }
+ },
+ "seconds_total": 138.6
+}

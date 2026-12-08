@@ -1,0 +1,466 @@
+{
+  "dataset_profile": {
+    "events": 4713493,
+    "time_from": "2005-06-03 15:42:50.363779",
+    "time_to": "2006-01-04 08:00:05.233639",
+    "time_span": "214 days, 16:17:14.869860",
+    "components": 14,
+    "unit_type": "node_window",
+    "window": "30min",
+    "templates_learned": 354,
+    "templates_new_after_freeze": 806,
+    "label_ratio_lines": 0.07393,
+    "header_split_pct": 99.274,
+    "units_per_split": {
+      "train": 53208,
+      "val": 17736,
+      "test": 17736
+    },
+    "anomaly_ratio_by_split": {
+      "test": 0.21843,
+      "val": 0.0848,
+      "train": 0.21822
+    },
+    "year_assumed": null,
+    "archive_truncated": false,
+    "sliced_at_line": null
+  },
+  "top_anomalies": [
+    {
+      "dataset": "bgl",
+      "anomaly": {
+        "anomaly_id": "A-035328ccc080bf01",
+        "unit_id": "R42-M1@2005-10-27 05:00:00",
+        "start": "2005-10-27T05:00:00",
+        "end": "2005-10-27T05:30:00",
+        "detectors": [
+          "D1",
+          "D2",
+          "D5",
+          "LGBM"
+        ],
+        "score": 0.9845,
+        "severity": "High",
+        "reason": "D1: 5 new event types; D2: event-mix distance 0.595 (limit 0.293); D5: isolation score 0.482 (limit 0.431); LGBM: incident probability 1.000 (threshold 0.008)",
+        "evidence_ids": [
+          "E-03c0166f30007718",
+          "E-6b2a10b5f76f4b29",
+          "E-913490820be50dbe",
+          "E-789d26ec5b211e25",
+          "E-32e317e2d6f8cc05"
+        ]
+      },
+      "evidence": [
+        {
+          "evidence_id": "E-03c0166f30007718",
+          "kind": "window_stats",
+          "ref": "units.parquet unit_id=R42-M1@2005-10-27 05:00:00",
+          "summary": "128 lines (z=2.2), 124 error lines (z=2.3), 5 new event types; split=val"
+        },
+        {
+          "evidence_id": "E-6b2a10b5f76f4b29",
+          "kind": "log_lines",
+          "ref": "BGL.log lines 3657397-3657682",
+          "summary": "3657653: - 1130414819 2005.10.27 R42-M1-N3-C:J17-U11 2005-10-27-05.06.59.287737 R42-M1-N3-C:J17-U11 RAS KERNEL FATAL capture valid.........0 | 3657670: - 1130414823 2005.10.27 R42-M1-N3-C:J17-U11 2005-10-27-05.07.03.703097 R42-M1-N3-C:J17-U11 RAS KERNEL FATAL 8:ffffffc0 9:00000001 10:ffffffff 11:00146df4 | 3657671: - 1130414823 2005.10.27 R42-M1-N3-C:J17-U11 2005-10-27-05.07.03.971161 R42-M1-N3-C:J17-U11 RAS KERNEL FATAL 12:002580c0 13:1eeeeeee 14:00036f34 15:0fee0fbc | 3657673: - 1130414824 2005.10.27 R42-M1-N3-C:J17-U11 2005-10-27-05.07.04.526780 R42-M1-N3-C:J17-U11 RAS KERNEL FATAL 20:00000070 21:0fee0710 22:09de9dd0 23:027d6c20 | 3657674: - 1130414824 2005.10.27 R42-M1-N3-C:J17-U11 2005-10-27-05.07.04.779813 R42-M1-N3-C:J17-U11 RAS KERNEL FATAL 24:01cdf820 25:01cde9e0 26:027d6500 27:00336700"
+        },
+        {
+          "evidence_id": "E-913490820be50dbe",
+          "kind": "template",
+          "ref": "counts.parquet unit_id=R42-M1@2005-10-27 05:00:00 top templates",
+          "summary": "T89 x6 (expected 0.0) [capture first error address]: capture first <*> <*> error address..0; T78 x4 (expected 0.0) [start]: start <*>; T104 x4 (expected 0.0) [memory manager]: memory manager <*> <*> <*>"
+        },
+        {
+          "evidence_id": "E-789d26ec5b211e25",
+          "kind": "shap",
+          "ref": "LGBM SHAP unit_id=R42-M1@2005-10-27 05:00:00",
+          "summary": "error_rate +3.506, p_T55 +3.434, p_T19 +2.715, p_T76 +2.402, p_T6 +1.032"
+        },
+        {
+          "evidence_id": "E-32e317e2d6f8cc05",
+          "kind": "counterfactual",
+          "ref": "LGBM counterfactual unit_id=R42-M1@2005-10-27 05:00:00",
+          "summary": "set error_rate from 0.96875 to the training median 0.66667 -> score 0.99978 vs threshold 0.00775: still flagged"
+        }
+      ],
+      "shap_top_k": [
+        {
+          "feature": "error_rate",
+          "value": 3.50594
+        },
+        {
+          "feature": "p_T55",
+          "value": 3.43381
+        },
+        {
+          "feature": "p_T19",
+          "value": 2.71542
+        },
+        {
+          "feature": "p_T76",
+          "value": 2.40212
+        },
+        {
+          "feature": "p_T6",
+          "value": 1.03165
+        }
+      ],
+      "counterfactual": {
+        "feature": "error_rate",
+        "from_value": 0.96875,
+        "to_value": 0.66667,
+        "flips_to_normal": false
+      }
+    },
+    {
+      "dataset": "bgl",
+      "anomaly": {
+        "anomaly_id": "A-2d006494669b553e",
+        "unit_id": "R21-M1@2005-12-03 18:30:00",
+        "start": "2005-12-03T18:30:00",
+        "end": "2005-12-03T19:00:00",
+        "detectors": [
+          "D1",
+          "D2",
+          "D5",
+          "LGBM"
+        ],
+        "score": 0.9845,
+        "severity": "High",
+        "reason": "D1: 48 new event types; D2: event-mix distance 0.371 (limit 0.293); D5: isolation score 0.466 (limit 0.431); LGBM: incident probability 0.890 (threshold 0.008)",
+        "evidence_ids": [
+          "E-bdb975ae5c2c50a9",
+          "E-4b2908a57602edff",
+          "E-7c8ee60fc8eededf",
+          "E-0f524a1dc0b0b088",
+          "E-00439f39d6eda7cd"
+        ]
+      },
+      "evidence": [
+        {
+          "evidence_id": "E-bdb975ae5c2c50a9",
+          "kind": "window_stats",
+          "ref": "units.parquet unit_id=R21-M1@2005-12-03 18:30:00",
+          "summary": "457 lines (z=3.3), 418 error lines (z=3.0), 48 new event types; split=test"
+        },
+        {
+          "evidence_id": "E-4b2908a57602edff",
+          "kind": "log_lines",
+          "ref": "BGL.log lines 4607954-4608410",
+          "summary": "4607954: - 1133663792 2005.12.03 R21-M1-N7-C:J10-U11 2005-12-03-18.36.32.615651 R21-M1-N7-C:J10-U11 RAS KERNEL FATAL Machine Check Status Register: 0xa0800000 | 4607964: - 1133663794 2005.12.03 R21-M1-N7-C:J10-U11 2005-12-03-18.36.34.290377 R21-M1-N7-C:J10-U11 RAS KERNEL FATAL Machine State Register: 0x00003000 | 4607977: - 1133663796 2005.12.03 R21-M1-N7-C:J10-U11 2005-12-03-18.36.36.491990 R21-M1-N7-C:J10-U11 RAS KERNEL FATAL Core Configuration Register 0: 0x00002000 | 4608048: - 1133663808 2005.12.03 R21-M1-N7-C:J10-U11 2005-12-03-18.36.48.275174 R21-M1-N7-C:J10-U11 RAS KERNEL FATAL DDR failing info register: DDR Fail Info Register: 0 | 4608049: - 1133663808 2005.12.03 R21-M1-N7-C:J10-U11 2005-12-03-18.36.48.432390 R21-M1-N7-C:J10-U11 RAS KERNEL FATAL capture valid.........0"
+        },
+        {
+          "evidence_id": "E-7c8ee60fc8eededf",
+          "kind": "template",
+          "ref": "counts.parquet unit_id=R21-M1@2005-12-03 18:30:00 top templates",
+          "summary": "T100412 x64 (expected 0.0) [ffffffff ffffffff ffffffff]: <*> ffffffff ffffffff ffffffff; T100414 x16 (expected 0.0) [PrepareForService shutting down mIp mType as]: PrepareForService shutting down <*> <*> <*> <*> mIp(<IP>), mType(<NUM>)) as part of Servic; T126 x14 (expected 2.0) [Missing Node Card Info]: Can not get assembly information for node card"
+        },
+        {
+          "evidence_id": "E-0f524a1dc0b0b088",
+          "kind": "shap",
+          "ref": "LGBM SHAP unit_id=R21-M1@2005-12-03 18:30:00",
+          "summary": "error_rate +4.208, p_T55 +3.292, p_T6 +1.007, p_T4 +0.696, p_T10 +0.447"
+        },
+        {
+          "evidence_id": "E-00439f39d6eda7cd",
+          "kind": "counterfactual",
+          "ref": "LGBM counterfactual unit_id=R21-M1@2005-12-03 18:30:00",
+          "summary": "set error_rate from 0.91466 to the training median 0.66667 -> score 0.44494 vs threshold 0.00775: still flagged"
+        }
+      ],
+      "shap_top_k": [
+        {
+          "feature": "error_rate",
+          "value": 4.20823
+        },
+        {
+          "feature": "p_T55",
+          "value": 3.29184
+        },
+        {
+          "feature": "p_T6",
+          "value": 1.00677
+        },
+        {
+          "feature": "p_T4",
+          "value": 0.69576
+        },
+        {
+          "feature": "p_T10",
+          "value": 0.44713
+        }
+      ],
+      "counterfactual": {
+        "feature": "error_rate",
+        "from_value": 0.91466,
+        "to_value": 0.66667,
+        "flips_to_normal": false
+      }
+    },
+    {
+      "dataset": "bgl",
+      "anomaly": {
+        "anomaly_id": "A-47ea17078cdd0802",
+        "unit_id": "R21-M0@2005-10-22 04:30:00",
+        "start": "2005-10-22T04:30:00",
+        "end": "2005-10-22T05:00:00",
+        "detectors": [
+          "D1",
+          "D5",
+          "LGBM"
+        ],
+        "score": 0.981,
+        "severity": "High",
+        "reason": "D1: 5 new event types; D5: isolation score 0.479 (limit 0.431); LGBM: incident probability 1.000 (threshold 0.008)",
+        "evidence_ids": [
+          "E-24f24bfdf939944b",
+          "E-0e081027164832e6",
+          "E-d03d081f75debed8",
+          "E-6f754d86b4426b46",
+          "E-c5f89537d325cd04"
+        ]
+      },
+      "evidence": [
+        {
+          "evidence_id": "E-24f24bfdf939944b",
+          "kind": "window_stats",
+          "ref": "units.parquet unit_id=R21-M0@2005-10-22 04:30:00",
+          "summary": "46 lines (z=1.4), 46 error lines (z=1.7), 5 new event types; split=val"
+        },
+        {
+          "evidence_id": "E-0e081027164832e6",
+          "kind": "log_lines",
+          "ref": "BGL.log lines 3639040-3639271",
+          "summary": "3639236: - 1129981053 2005.10.22 R21-M0-N0-C:J14-U01 2005-10-22-04.37.33.456767 R21-M0-N0-C:J14-U01 RAS KERNEL FATAL 4:00000000 5:01003ec0 6:08f6c860 7:0fea0520 | 3639248: - 1129981054 2005.10.22 R21-M0-N0-C:J14-U01 2005-10-22-04.37.34.876139 R21-M0-N0-C:J14-U01 RAS KERNEL FATAL 16:00000026 17:0000008e 18:0000008f 19:0fea06f0 | 3639252: - 1129981055 2005.10.22 R21-M0-N0-C:J14-U01 2005-10-22-04.37.35.295666 R21-M0-N0-C:J14-U01 RAS KERNEL FATAL 20:00000040 21:0fee06f0 22:08f6c840 23:00f4eaf0 | 3639256: - 1129981055 2005.10.22 R21-M0-N0-C:J14-U01 2005-10-22-04.37.35.791414 R21-M0-N0-C:J14-U01 RAS KERNEL FATAL 24:01003df0 25:003682a0 26:00f71030 27:08f7a800 | 3639260: - 1129981056 2005.10.22 R21-M0-N0-C:J14-U01 2005-10-22-04.37.36.251296 R21-M0-N0-C:J14-U01 RAS KERNEL FATAL 28:00f4ddf0 29:08f6c840 30:00000008 31:00f4eb80"
+        },
+        {
+          "evidence_id": "E-d03d081f75debed8",
+          "kind": "template",
+          "ref": "counts.parquet unit_id=R21-M0@2005-10-22 04:30:00 top templates",
+          "summary": "T44 x2 (expected 0.1) [guaranteed cache block]: guaranteed <*> cache block <*>; T24 x2 (expected 0.0) [data plb]: data <*> plb <*>; T35 x2 (expected 0.2) [Floating Point Mode Error]: floating pt ex mode <NUM> <*>"
+        },
+        {
+          "evidence_id": "E-6f754d86b4426b46",
+          "kind": "shap",
+          "ref": "LGBM SHAP unit_id=R21-M0@2005-10-22 04:30:00",
+          "summary": "p_T55 +4.575, error_rate +4.259, p_T19 +3.207, p_T21 +1.786, p_T4 +0.786"
+        },
+        {
+          "evidence_id": "E-c5f89537d325cd04",
+          "kind": "counterfactual",
+          "ref": "LGBM counterfactual unit_id=R21-M0@2005-10-22 04:30:00",
+          "summary": "set p_T55 from 0.02174 to the training median 0.0 -> score 0.99934 vs threshold 0.00775: still flagged"
+        }
+      ],
+      "shap_top_k": [
+        {
+          "feature": "p_T55",
+          "value": 4.57533
+        },
+        {
+          "feature": "error_rate",
+          "value": 4.2587
+        },
+        {
+          "feature": "p_T19",
+          "value": 3.20689
+        },
+        {
+          "feature": "p_T21",
+          "value": 1.78569
+        },
+        {
+          "feature": "p_T4",
+          "value": 0.78557
+        }
+      ],
+      "counterfactual": {
+        "feature": "p_T55",
+        "from_value": 0.02174,
+        "to_value": 0.0,
+        "flips_to_normal": false
+      }
+    },
+    {
+      "dataset": "bgl",
+      "anomaly": {
+        "anomaly_id": "A-6bdff502fb9bad02",
+        "unit_id": "R60-M0@2005-10-29 00:00:00",
+        "start": "2005-10-29T00:00:00",
+        "end": "2005-10-29T00:30:00",
+        "detectors": [
+          "D1",
+          "D5",
+          "LGBM"
+        ],
+        "score": 0.981,
+        "severity": "High",
+        "reason": "D1: 7 new event types; D5: isolation score 0.441 (limit 0.431); LGBM: incident probability 0.041 (threshold 0.008)",
+        "evidence_ids": [
+          "E-5dfd04737b8719f6",
+          "E-2d22d47e865c0834",
+          "E-73b0aad7e08443fe",
+          "E-c897bef336bc5f95",
+          "E-be75374996c7d682"
+        ]
+      },
+      "evidence": [
+        {
+          "evidence_id": "E-5dfd04737b8719f6",
+          "kind": "window_stats",
+          "ref": "units.parquet unit_id=R60-M0@2005-10-29 00:00:00",
+          "summary": "256 lines (z=2.8), 72 error lines (z=2.0), 7 new event types; split=val"
+        },
+        {
+          "evidence_id": "E-2d22d47e865c0834",
+          "kind": "log_lines",
+          "ref": "BGL.log lines 3664011-3664435",
+          "summary": "3664065: - 1130570471 2005.10.29 R60-M0-N9-C:J11-U01 2005-10-29-00.21.11.610698 R60-M0-N9-C:J11-U01 RAS KERNEL FATAL 0:00000cc8 1:1feaa2a0 2:1eeeeeee 3:0000018b | 3664067: - 1130570471 2005.10.29 R60-M0-N9-C:J11-U01 2005-10-29-00.21.11.840536 R60-M0-N9-C:J11-U01 RAS KERNEL FATAL 4:018bcb08 5:018b8b08 6:0150b738 7:018b0b38 | 3664069: - 1130570472 2005.10.29 R60-M0-N9-C:J11-U01 2005-10-29-00.21.12.054284 R60-M0-N9-C:J11-U01 RAS KERNEL FATAL 8:018bcb38 9:05755228 10:015011c0 11:0595b4a0 | 3664071: - 1130570472 2005.10.29 R60-M0-N9-C:J11-U01 2005-10-29-00.21.12.254107 R60-M0-N9-C:J11-U01 RAS KERNEL FATAL 12:0596b4a0 13:1eeeeeee 14:0598b4a0 15:059841d8 | 3664075: - 1130570472 2005.10.29 R60-M0-N9-C:J11-U01 2005-10-29-00.21.12.512566 R60-M0-N9-C:J11-U01 RAS KERNEL FATAL 20:059e4e60 21:014ecaf8 22:00009c40 23:002d8a78"
+        },
+        {
+          "evidence_id": "E-73b0aad7e08443fe",
+          "kind": "template",
+          "ref": "counts.parquet unit_id=R60-M0@2005-10-29 00:00:00 top templates",
+          "summary": "T6 x184 (expected 8.9) [CE Sym Error]: CE sym <NUM>, at <HEX>, mask <HEX>; T16 x24 (expected 2.7) [Login Failed Error]: ciod: LOGIN <*> failed: No such file or directory; T27 x2 (expected 0.0) [d-cache parity]: d-cache <*> parity <*>"
+        },
+        {
+          "evidence_id": "E-c897bef336bc5f95",
+          "kind": "shap",
+          "ref": "LGBM SHAP unit_id=R60-M0@2005-10-29 00:00:00",
+          "summary": "p_T55 +3.095, p_T21 +1.125, p_T4 +0.840, p_T19 +0.632, p_T7 +0.140"
+        },
+        {
+          "evidence_id": "E-be75374996c7d682",
+          "kind": "counterfactual",
+          "ref": "LGBM counterfactual unit_id=R60-M0@2005-10-29 00:00:00",
+          "summary": "set p_T55 from 0.00391 to the training median 0.0 -> score 0.00047 vs threshold 0.00775: back to normal"
+        }
+      ],
+      "shap_top_k": [
+        {
+          "feature": "p_T55",
+          "value": 3.09484
+        },
+        {
+          "feature": "p_T21",
+          "value": 1.12512
+        },
+        {
+          "feature": "p_T4",
+          "value": 0.84033
+        },
+        {
+          "feature": "p_T19",
+          "value": 0.63241
+        },
+        {
+          "feature": "p_T7",
+          "value": 0.13968
+        }
+      ],
+      "counterfactual": {
+        "feature": "p_T55",
+        "from_value": 0.00391,
+        "to_value": 0.0,
+        "flips_to_normal": true
+      }
+    }
+  ],
+  "early_signals": [
+    "T100142 (<NUM>:ffffffe0 <*> <*> <NUM>:<NUM>) is 455.6x more frequent inside flagged units High anomalies (4 of 157)",
+    "T178 (symbol................0) is 439.3x more frequent inside flagged units High anomalies (14 of 157)",
+    "T100025 (capture valid.........0) is 438.1x more frequent inside flagged units High anomalies (12 of 157)"
+  ],
+  "affected_components": [
+    "KERNEL: 1535 error lines, 1535 lines",
+    "DISCOVERY: 88 error lines, 156 lines",
+    "HARDWARE: 0 error lines, 61 lines"
+  ],
+  "evaluation": {
+    "dataset": "bgl",
+    "kind": "labelled",
+    "test_units": 17736,
+    "test_days": 40.6,
+    "anomaly_ratio_test": 0.2184,
+    "detectors": {
+      "D1": {
+        "precision": 0.5361,
+        "recall": 0.0134,
+        "f1": 0.0262,
+        "mcc": 0.057,
+        "flagged": 97,
+        "true_anomalies": 3874,
+        "false_alarms_per_day": 1.1083,
+        "pr_auc": 0.2274
+      },
+      "D2": {
+        "precision": 0.24,
+        "recall": 0.8121,
+        "f1": 0.3705,
+        "mcc": 0.0878,
+        "flagged": 13110,
+        "true_anomalies": 3874,
+        "false_alarms_per_day": 245.3935,
+        "pr_auc": 0.2348
+      },
+      "D3": {
+        "precision": 0.0952,
+        "recall": 0.0005,
+        "f1": 0.001,
+        "mcc": -0.0103,
+        "flagged": 21,
+        "true_anomalies": 3874,
+        "false_alarms_per_day": 0.4679,
+        "pr_auc": 0.2871
+      },
+      "D5": {
+        "precision": 1.0,
+        "recall": 0.0008,
+        "f1": 0.0015,
+        "mcc": 0.0246,
+        "flagged": 3,
+        "true_anomalies": 3874,
+        "false_alarms_per_day": 0.0,
+        "pr_auc": 0.1907
+      },
+      "LGBM": {
+        "precision": 0.381,
+        "recall": 0.9688,
+        "f1": 0.5469,
+        "mcc": 0.4398,
+        "flagged": 9850,
+        "true_anomalies": 3874,
+        "false_alarms_per_day": 150.157,
+        "pr_auc": 0.428
+      }
+    },
+    "ensemble_any": {
+      "precision": 0.2723,
+      "recall": 0.9752,
+      "f1": 0.4257,
+      "mcc": 0.2472,
+      "flagged": 13874,
+      "true_anomalies": 3874,
+      "false_alarms_per_day": 248.6444,
+      "pr_auc": 0.3499
+    },
+    "ensemble_medium_up": {
+      "precision": 0.3805,
+      "recall": 0.9698,
+      "f1": 0.5466,
+      "mcc": 0.4396,
+      "flagged": 9873,
+      "true_anomalies": 3874,
+      "false_alarms_per_day": 150.6249
+    },
+    "ensemble_high": {
+      "precision": 0.6076,
+      "recall": 0.0124,
+      "f1": 0.0243,
+      "mcc": 0.063,
+      "flagged": 79,
+      "true_anomalies": 3874,
+      "false_alarms_per_day": 0.7635
+    }
+  },
+  "generated_by": "llm"
+}

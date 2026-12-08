@@ -1,0 +1,331 @@
+{
+  "dataset_profile": {
+    "events": 21320,
+    "time_from": "2000-07-26 13:30:34",
+    "time_to": "2000-10-30 21:21:48",
+    "time_span": "96 days, 7:51:14",
+    "components": 51,
+    "unit_type": "window",
+    "window": "1min",
+    "templates_learned": 23,
+    "templates_new_after_freeze": 17,
+    "header_split_pct": 99.958,
+    "units_per_split": {
+      "train": 514,
+      "test": 172,
+      "val": 171
+    },
+    "year_assumed": 2000,
+    "archive_truncated": false,
+    "sliced_at_line": null
+  },
+  "top_anomalies": [
+    {
+      "dataset": "proxifier",
+      "anomaly": {
+        "anomaly_id": "A-85a1cda84516ded8",
+        "unit_id": "2000-10-30 20:59:00",
+        "start": "2000-10-30T20:59:00",
+        "end": "2000-10-30T21:00:00",
+        "detectors": [
+          "D2"
+        ],
+        "score": 1.2816,
+        "severity": "Medium",
+        "reason": "D2: event-mix distance 0.606 (limit 0.215)",
+        "evidence_ids": [
+          "E-f39305a671298a59",
+          "E-89e9636fe2f4226c",
+          "E-9f15df35ed2bb020"
+        ]
+      },
+      "evidence": [
+        {
+          "evidence_id": "E-f39305a671298a59",
+          "kind": "window_stats",
+          "ref": "units.parquet unit_id=2000-10-30 20:59:00",
+          "summary": "9 lines (z=0.2), 8 error lines (z=8.0), 0 new event types; split=test"
+        },
+        {
+          "evidence_id": "E-89e9636fe2f4226c",
+          "kind": "log_lines",
+          "ref": "Proxifier.log lines 8848-8856",
+          "summary": "8848: [10.30 20:59:26] YodaoDict.exe - oimagea5.ydstatic.com:80 error : A connection request was canceled before the completion.  | 8849: [10.30 20:59:26] YodaoDict.exe - oimagea5.ydstatic.com:80 error : A connection request was canceled before the completion.  | 8850: [10.30 20:59:26] YodaoDict.exe - oimagea5.ydstatic.com:80 error : A connection request was canceled before the completion.  | 8851: [10.30 20:59:26] YodaoDict.exe - oimagea5.ydstatic.com:80 error : A connection request was canceled before the completion.  | 8852: [10.30 20:59:47] YodaoDict.exe - oimagea5.ydstatic.com:80 error : A connection request was canceled before the completion. "
+        },
+        {
+          "evidence_id": "E-9f15df35ed2bb020",
+          "kind": "template",
+          "ref": "counts.parquet unit_id=2000-10-30 20:59:00 top templates",
+          "summary": "T9 x8 (expected 0.0) [Proxy Connection Error]: <HOST> error : A connection request was canceled before the completion.; T3 x1 (expected 4.1) [Proxy Connection Established]: <HOST> open through proxy <HOST> HTTPS"
+        }
+      ],
+      "shap_top_k": [],
+      "counterfactual": null
+    },
+    {
+      "dataset": "proxifier",
+      "anomaly": {
+        "anomaly_id": "A-2774dd02ed18a3fe",
+        "unit_id": "2000-10-30 21:17:00",
+        "start": "2000-10-30T21:17:00",
+        "end": "2000-10-30T21:18:00",
+        "detectors": [
+          "D2"
+        ],
+        "score": 1.259,
+        "severity": "Medium",
+        "reason": "D2: event-mix distance 0.558 (limit 0.215)",
+        "evidence_ids": [
+          "E-70f279d28f80512f",
+          "E-f966bf3d3aa788ef",
+          "E-b686ab7f093bedce"
+        ]
+      },
+      "evidence": [
+        {
+          "evidence_id": "E-70f279d28f80512f",
+          "kind": "window_stats",
+          "ref": "units.parquet unit_id=2000-10-30 21:17:00",
+          "summary": "20 lines (z=0.8), 16 error lines (z=10.3), 0 new event types; split=test"
+        },
+        {
+          "evidence_id": "E-f966bf3d3aa788ef",
+          "kind": "log_lines",
+          "ref": "Proxifier.log lines 9700-9719",
+          "summary": "9702: [10.30 21:17:51] YodaoDict.exe - oimagea5.ydstatic.com:80 error : A connection request was canceled before the completion.  | 9703: [10.30 21:17:51] YodaoDict.exe - oimageb8.ydstatic.com:80 error : A connection request was canceled before the completion.  | 9704: [10.30 21:17:51] YodaoDict.exe - oimagea5.ydstatic.com:80 error : A connection request was canceled before the completion.  | 9705: [10.30 21:17:51] YodaoDict.exe - oimagea5.ydstatic.com:80 error : A connection request was canceled before the completion.  | 9706: [10.30 21:17:51] YodaoDict.exe - oimageb8.ydstatic.com:80 error : A connection request was canceled before the completion. "
+        },
+        {
+          "evidence_id": "E-b686ab7f093bedce",
+          "kind": "template",
+          "ref": "counts.parquet unit_id=2000-10-30 21:17:00 top templates",
+          "summary": "T9 x16 (expected 0.1) [Proxy Connection Error]: <HOST> error : A connection request was canceled before the completion.; T3 x3 (expected 9.1) [Proxy Connection Established]: <HOST> open through proxy <HOST> HTTPS; T6 x1 (expected 2.6) [Proxy Connection Closed with Detailed Bytes]: <HOST> close, <NUM> bytes <*> <*> <*> <*> <*> received, lifetime <NUM>:<NUM>"
+        }
+      ],
+      "shap_top_k": [],
+      "counterfactual": null
+    },
+    {
+      "dataset": "proxifier",
+      "anomaly": {
+        "anomaly_id": "A-85379dfa5929c91e",
+        "unit_id": "2000-10-30 21:16:00",
+        "start": "2000-10-30T21:16:00",
+        "end": "2000-10-30T21:17:00",
+        "detectors": [
+          "D2"
+        ],
+        "score": 1.2531,
+        "severity": "Medium",
+        "reason": "D2: event-mix distance 0.545 (limit 0.215)",
+        "evidence_ids": [
+          "E-88843260d93326d4",
+          "E-99cf8c833aa99b12",
+          "E-7cc59e9033435518"
+        ]
+      },
+      "evidence": [
+        {
+          "evidence_id": "E-88843260d93326d4",
+          "kind": "window_stats",
+          "ref": "units.parquet unit_id=2000-10-30 21:16:00",
+          "summary": "35 lines (z=1.3), 26 error lines (z=12.0), 0 new event types; split=test"
+        },
+        {
+          "evidence_id": "E-99cf8c833aa99b12",
+          "kind": "log_lines",
+          "ref": "Proxifier.log lines 9665-9699",
+          "summary": "9672: [10.30 21:16:41] YodaoDict.exe - oimagea5.ydstatic.com:80 error : A connection request was canceled before the completion.  | 9673: [10.30 21:16:41] YodaoDict.exe - oimagea5.ydstatic.com:80 error : A connection request was canceled before the completion.  | 9674: [10.30 21:16:41] YodaoDict.exe - oimagea5.ydstatic.com:80 error : A connection request was canceled before the completion.  | 9675: [10.30 21:16:41] YodaoDict.exe - oimageb8.ydstatic.com:80 error : A connection request was canceled before the completion.  | 9676: [10.30 21:16:41] YodaoDict.exe - oimagea5.ydstatic.com:80 error : A connection request was canceled before the completion. "
+        },
+        {
+          "evidence_id": "E-7cc59e9033435518",
+          "kind": "template",
+          "ref": "counts.parquet unit_id=2000-10-30 21:16:00 top templates",
+          "summary": "T9 x26 (expected 0.2) [Proxy Connection Error]: <HOST> error : A connection request was canceled before the completion.; T3 x4 (expected 16.0) [Proxy Connection Established]: <HOST> open through proxy <HOST> HTTPS; T7 x4 (expected 5.1) [Proxy Connection Closed]: <HOST> close, <NUM> bytes (<NUM> <*> sent, <NUM> bytes (<NUM> <*> received, lifetime <*>"
+        }
+      ],
+      "shap_top_k": [],
+      "counterfactual": null
+    },
+    {
+      "dataset": "proxifier",
+      "anomaly": {
+        "anomaly_id": "A-d7117daad66e8104",
+        "unit_id": "2000-10-30 21:14:00",
+        "start": "2000-10-30T21:14:00",
+        "end": "2000-10-30T21:15:00",
+        "detectors": [
+          "D2"
+        ],
+        "score": 1.1986,
+        "severity": "Medium",
+        "reason": "D2: event-mix distance 0.428 (limit 0.215)",
+        "evidence_ids": [
+          "E-ed2141c081ad67c5",
+          "E-e573951c476596d7",
+          "E-825b151e4bd653d3"
+        ]
+      },
+      "evidence": [
+        {
+          "evidence_id": "E-ed2141c081ad67c5",
+          "kind": "window_stats",
+          "ref": "units.parquet unit_id=2000-10-30 21:14:00",
+          "summary": "64 lines (z=1.8), 36 error lines (z=13.1), 0 new event types; split=test"
+        },
+        {
+          "evidence_id": "E-e573951c476596d7",
+          "kind": "log_lines",
+          "ref": "Proxifier.log lines 9593-9656",
+          "summary": "9595: [10.30 21:14:05] YodaoDict.exe - oimagea2.ydstatic.com:80 error : A connection request was canceled before the completion.  | 9596: [10.30 21:14:05] YodaoDict.exe - oimagea2.ydstatic.com:80 error : A connection request was canceled before the completion.  | 9598: [10.30 21:14:05] YodaoDict.exe - oimageb2.ydstatic.com:80 error : A connection request was canceled before the completion.  | 9599: [10.30 21:14:05] YodaoDict.exe - oimageb6.ydstatic.com:80 error : A connection request was canceled before the completion.  | 9600: [10.30 21:14:05] YodaoDict.exe - oimageb6.ydstatic.com:80 error : A connection request was canceled before the completion. "
+        },
+        {
+          "evidence_id": "E-825b151e4bd653d3",
+          "kind": "template",
+          "ref": "counts.parquet unit_id=2000-10-30 21:14:00 top templates",
+          "summary": "T9 x36 (expected 0.3) [Proxy Connection Error]: <HOST> error : A connection request was canceled before the completion.; T3 x14 (expected 29.2) [Proxy Connection Established]: <HOST> open through proxy <HOST> HTTPS; T6 x9 (expected 8.2) [Proxy Connection Closed with Detailed Bytes]: <HOST> close, <NUM> bytes <*> <*> <*> <*> <*> received, lifetime <NUM>:<NUM>"
+        }
+      ],
+      "shap_top_k": [],
+      "counterfactual": null
+    },
+    {
+      "dataset": "proxifier",
+      "anomaly": {
+        "anomaly_id": "A-f86b4a33ab933afc",
+        "unit_id": "2000-10-30 18:03:00",
+        "start": "2000-10-30T18:03:00",
+        "end": "2000-10-30T18:04:00",
+        "detectors": [
+          "D1",
+          "D5"
+        ],
+        "score": 2.1177,
+        "severity": "High",
+        "reason": "D1: 1 new event types; D5: isolation score 0.648 (limit 0.550)",
+        "evidence_ids": [
+          "E-f7e0edcf4136c49b",
+          "E-86a15a80bac04199",
+          "E-99226b20f14a3f89",
+          "E-3dd0b204107c36e2",
+          "E-05f5edb2fc8347c8"
+        ]
+      },
+      "evidence": [
+        {
+          "evidence_id": "E-f7e0edcf4136c49b",
+          "kind": "window_stats",
+          "ref": "units.parquet unit_id=2000-10-30 18:03:00",
+          "summary": "219 lines (z=2.8), 7 error lines (z=7.5), 1 new event types; split=test"
+        },
+        {
+          "evidence_id": "E-86a15a80bac04199",
+          "kind": "log_lines",
+          "ref": "Proxifier.log lines 4859-5077",
+          "summary": "4864: [10.30 18:03:06] Skype.exe - 101.0.12.7.0.rst8.r.skype.net:12350 error : Could not connect through proxy proxy.cse.cuhk.edu.hk:5070 - Proxy server cannot establ | 4865: [10.30 18:03:06] Skype.exe - 91.190.218.125:12350 error : Could not connect through proxy proxy.cse.cuhk.edu.hk:5070 - Proxy server cannot establish a connectio | 4866: [10.30 18:03:06] Skype.exe - 91.190.216.212:13392 error : Could not connect through proxy proxy.cse.cuhk.edu.hk:5070 - Proxy server cannot establish a connectio | 4871: [10.30 18:03:07] Skype.exe - 91.190.216.212:13392 error : Could not connect through proxy proxy.cse.cuhk.edu.hk:5070 - Proxy server cannot establish a connectio | 4872: [10.30 18:03:07] Skype.exe - 91.190.218.125:12350 error : Could not connect through proxy proxy.cse.cuhk.edu.hk:5070 - Proxy server cannot establish a connectio"
+        },
+        {
+          "evidence_id": "E-99226b20f14a3f89",
+          "kind": "template",
+          "ref": "counts.parquet unit_id=2000-10-30 18:03:00 top templates",
+          "summary": "T3 x110 (expected 100.0) [Proxy Connection Established]: <HOST> open through proxy <HOST> HTTPS; T7 x37 (expected 32.2) [Proxy Connection Closed]: <HOST> close, <NUM> bytes (<NUM> <*> sent, <NUM> bytes (<NUM> <*> received, lifetime <*>; T4 x12 (expected 26.3) [Proxy Connection Closed with Bytes]: <HOST> close, <NUM> bytes sent, <NUM> bytes received, lifetime <NUM>:<NUM>"
+        },
+        {
+          "evidence_id": "E-3dd0b204107c36e2",
+          "kind": "shap",
+          "ref": "D5 SHAP unit_id=2000-10-30 18:03:00",
+          "summary": "c_T11 +0.826, c_T18 +0.779, c_T5 +0.764, p_T5 +0.732, c_T8 +0.690"
+        },
+        {
+          "evidence_id": "E-05f5edb2fc8347c8",
+          "kind": "counterfactual",
+          "ref": "D5 counterfactual unit_id=2000-10-30 18:03:00",
+          "summary": "set c_T11 from 1.09861 to the training median 0.0 -> score 0.62988 vs threshold 0.55036: still flagged"
+        }
+      ],
+      "shap_top_k": [
+        {
+          "feature": "c_T11",
+          "value": 0.82565
+        },
+        {
+          "feature": "c_T18",
+          "value": 0.77874
+        },
+        {
+          "feature": "c_T5",
+          "value": 0.76366
+        },
+        {
+          "feature": "p_T5",
+          "value": 0.73171
+        },
+        {
+          "feature": "c_T8",
+          "value": 0.6901
+        }
+      ],
+      "counterfactual": {
+        "feature": "c_T11",
+        "from_value": 1.09861,
+        "to_value": 0.0,
+        "flips_to_normal": false
+      }
+    }
+  ],
+  "early_signals": [],
+  "affected_components": [
+    "YodaoDict.exe: 65 error lines, 70 lines",
+    "Skype.exe: 7 error lines, 156 lines",
+    "spoolsv.exe *64: 5 error lines, 5 lines",
+    "firefox.exe: 0 error lines, 58 lines",
+    "chrome.exe: 0 error lines, 19 lines"
+  ],
+  "evaluation": {
+    "dataset": "proxifier",
+    "kind": "synthetic_injection",
+    "synthetic": true,
+    "test_units": 172,
+    "false_positive_rate": 0.0698,
+    "false_positive_rate_by_detector": {
+      "D1": 0.0116,
+      "D2": 0.0523,
+      "D3": 0.0,
+      "D5": 0.0116
+    },
+    "error_template": "p_T9",
+    "rare_template": "p_T100012",
+    "injected_per_type": 50,
+    "types": {
+      "error_burst": {
+        "D1": 0.0,
+        "D2": 1.0,
+        "D3": 0.56,
+        "D5": 0.08,
+        "ensemble": 1.0
+      },
+      "new_event": {
+        "D1": 1.0,
+        "D2": 0.0,
+        "D3": 0.0,
+        "D5": 0.0,
+        "ensemble": 1.0
+      },
+      "volume_spike": {
+        "D1": 0.0,
+        "D2": 0.0,
+        "D3": 0.1,
+        "D5": 0.08,
+        "ensemble": 0.14
+      },
+      "mix_shift": {
+        "D1": 0.0,
+        "D2": 1.0,
+        "D3": 0.0,
+        "D5": 0.0,
+        "ensemble": 1.0
+      }
+    },
+    "mean_detection_rate": 0.785
+  },
+  "generated_by": "llm"
+}

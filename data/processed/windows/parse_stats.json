@@ -1,0 +1,21 @@
+{
+  "dataset": "windows",
+  "total_lines_in_file": 2000000,
+  "lines_read": 2000000,
+  "parsed": 1996275,
+  "unparsed": 0,
+  "continuation": 3725,
+  "header_split_pct": 100.0,
+  "seconds": 71.3,
+  "lines_per_sec": 28045,
+  "learn_until_line": 1200000,
+  "templates_learned": 363,
+  "templates_new_after_freeze": 53,
+  "projected_minutes": 1.2,
+  "sliced_at_line": null,
+  "archive_truncated": false,
+  "max_lines": 6000000,
+  "year_assumed": null,
+  "layout_source": "builtin",
+  "parts": 10
+}

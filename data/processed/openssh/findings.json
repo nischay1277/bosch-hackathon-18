@@ -1,0 +1,281 @@
+{
+  "dataset_profile": {
+    "events": 655147,
+    "time_from": "2000-12-10 06:55:46",
+    "time_to": "2001-01-07 17:22:01",
+    "time_span": "28 days, 10:26:15",
+    "components": 1,
+    "unit_type": "window",
+    "window": "5min",
+    "templates_learned": 43,
+    "templates_new_after_freeze": 5,
+    "header_split_pct": 100.0,
+    "units_per_split": {
+      "train": 2626,
+      "test": 876,
+      "val": 875
+    },
+    "year_assumed": 2000,
+    "archive_truncated": false,
+    "sliced_at_line": null
+  },
+  "top_anomalies": [
+    {
+      "dataset": "openssh",
+      "anomaly": {
+        "anomaly_id": "A-556cc887c3b081ba",
+        "unit_id": "2001-01-02 09:25:00",
+        "start": "2001-01-02T09:25:00",
+        "end": "2001-01-02T09:30:00",
+        "detectors": [
+          "D3"
+        ],
+        "score": 1.1056,
+        "severity": "High",
+        "reason": "D3: 600 error lines (z=3.5), 974 lines (z=3.7)",
+        "evidence_ids": [
+          "E-a567e34394dda40f",
+          "E-44dd65ee39f5c84a",
+          "E-24e1083bce56c830"
+        ]
+      },
+      "evidence": [
+        {
+          "evidence_id": "E-a567e34394dda40f",
+          "kind": "window_stats",
+          "ref": "units.parquet unit_id=2001-01-02 09:25:00",
+          "summary": "974 lines (z=3.7), 600 error lines (z=3.5), 0 new event types; split=val"
+        },
+        {
+          "evidence_id": "E-44dd65ee39f5c84a",
+          "kind": "log_lines",
+          "ref": "SSH.log lines 386976-387949",
+          "summary": "386976: Jan  2 09:25:00 LabSZ sshd[32166]: Failed password for root from 139.219.239.13 port 21136 ssh2 | 386978: Jan  2 09:25:01 LabSZ sshd[32172]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=139.219.239.13  user=root | 386979: Jan  2 09:25:01 LabSZ sshd[32167]: Failed password for root from 218.31.113.113 port 47650 ssh2 | 386981: Jan  2 09:25:02 LabSZ sshd[32170]: Failed password for root from 58.242.83.25 port 48597 ssh2 | 386982: Jan  2 09:25:02 LabSZ sshd[32175]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=218.31.113.113  user=root"
+        },
+        {
+          "evidence_id": "E-24e1083bce56c830",
+          "kind": "template",
+          "ref": "counts.parquet unit_id=2001-01-02 09:25:00 top templates",
+          "summary": "T10 x265 (expected 248.7) [Failed Login Attempt]: Failed password for <*> from <IP> port <NUM> ssh2; T9 x263 (expected 248.6) [Authentication Failure]: pam_unix(sshd:auth): authentication failure; logname= uid=<NUM> euid=<NUM> tty=ssh ruser= ; T8 x211 (expected 131.2) [Received Disconnect]: Received disconnect from <IP>: <NUM>: <*> <*> <*>"
+        }
+      ],
+      "shap_top_k": [],
+      "counterfactual": null
+    },
+    {
+      "dataset": "openssh",
+      "anomaly": {
+        "anomaly_id": "A-c04cced40b808526",
+        "unit_id": "2001-01-05 21:30:00",
+        "start": "2001-01-05T21:30:00",
+        "end": "2001-01-05T21:35:00",
+        "detectors": [
+          "D2"
+        ],
+        "score": 1.2303,
+        "severity": "Low",
+        "reason": "D2: event-mix distance 0.423 (limit 0.184) | triage: downgrade from Medium: z_error > -1.5, z_lines > -1.0, error_lines > 0, lines > 4, below_expected: Authentication Failure, Failed Login Attempt, Connection Closed",
+        "evidence_ids": [
+          "E-d01bbe04e935ce3a",
+          "E-a8b8a3cbc4369e38",
+          "E-9d98eac8f3f0e0ff"
+        ]
+      },
+      "evidence": [
+        {
+          "evidence_id": "E-d01bbe04e935ce3a",
+          "kind": "window_stats",
+          "ref": "units.parquet unit_id=2001-01-05 21:30:00",
+          "summary": "4 lines (z=-1.0), 0 error lines (z=-1.5), 0 new event types; split=test"
+        },
+        {
+          "evidence_id": "E-a8b8a3cbc4369e38",
+          "kind": "log_lines",
+          "ref": "SSH.log lines 642326-642329",
+          "summary": "642326: Jan  5 21:30:24 LabSZ sshd[20596]: Bad protocol version identification '\\026\\003\\001\\001\"\\001' from 123.59.60.110 port 37667 | 642327: Jan  5 21:30:30 LabSZ sshd[20597]: Bad protocol version identification '\\377\\375\\001SSH-2.0-OpenSSH_6.2' from 123.59.60.110 port 32792 | 642328: Jan  5 21:33:06 LabSZ sshd[20598]: Accepted password for hxu from 111.222.107.90 port 14689 ssh2 | 642329: Jan  5 21:33:06 LabSZ sshd[20598]: pam_unix(sshd:session): session opened for user hxu by (uid=0)"
+        },
+        {
+          "evidence_id": "E-9d98eac8f3f0e0ff",
+          "kind": "template",
+          "ref": "counts.parquet unit_id=2001-01-05 21:30:00 top templates",
+          "summary": "T31 x2 (expected 0.0) [Bad Protocol Version]: Bad protocol version identification <*> from <IP> port <NUM>; T20 x1 (expected 0.0) [Password Accepted]: Accepted password for <*> from <IP> port <NUM> ssh2; T21 x1 (expected 0.0) [User Session Opened]: pam_unix(sshd:session): session opened for user <*> by (uid=<NUM>)"
+        }
+      ],
+      "shap_top_k": [],
+      "counterfactual": null
+    },
+    {
+      "dataset": "openssh",
+      "anomaly": {
+        "anomaly_id": "A-68ab0416242eeb8d",
+        "unit_id": "2000-12-31 00:00:00",
+        "start": "2000-12-31T00:00:00",
+        "end": "2000-12-31T00:05:00",
+        "detectors": [
+          "D2"
+        ],
+        "score": 1.1596,
+        "severity": "Medium",
+        "reason": "D2: event-mix distance 0.293 (limit 0.184)",
+        "evidence_ids": [
+          "E-162b38357fa24052",
+          "E-27ff60ed258c99a4",
+          "E-78e6d2547fa80d8c"
+        ]
+      },
+      "evidence": [
+        {
+          "evidence_id": "E-162b38357fa24052",
+          "kind": "window_stats",
+          "ref": "units.parquet unit_id=2000-12-31 00:00:00",
+          "summary": "2 lines (z=-1.4), 1 error lines (z=-1.0), 0 new event types; split=val"
+        },
+        {
+          "evidence_id": "E-27ff60ed258c99a4",
+          "kind": "log_lines",
+          "ref": "SSH.log lines 287082-287083",
+          "summary": "287082: Dec 31 00:00:00 LabSZ sshd[29770]: Failed password for invalid user support from 103.207.39.212 port 60305 ssh2 | 287083: Dec 31 00:00:00 LabSZ sshd[29770]: Received disconnect from 103.207.39.212: 11: Closed due to user request. [preauth]"
+        },
+        {
+          "evidence_id": "E-78e6d2547fa80d8c",
+          "kind": "template",
+          "ref": "counts.parquet unit_id=2000-12-31 00:00:00 top templates",
+          "summary": "T6 x1 (expected 0.1) [Invalid User Login]: Failed <*> for invalid user <*> from <IP> port <NUM> ssh2; T17 x1 (expected 0.0) [Closed Due to User Request]: Received disconnect from <IP>: <NUM>: Closed due to user request. [preauth]"
+        }
+      ],
+      "shap_top_k": [],
+      "counterfactual": null
+    },
+    {
+      "dataset": "openssh",
+      "anomaly": {
+        "anomaly_id": "A-36bde8e57f2194ad",
+        "unit_id": "2001-01-06 12:35:00",
+        "start": "2001-01-06T12:35:00",
+        "end": "2001-01-06T12:40:00",
+        "detectors": [
+          "D2"
+        ],
+        "score": 1.1362,
+        "severity": "Medium",
+        "reason": "D2: event-mix distance 0.250 (limit 0.184)",
+        "evidence_ids": [
+          "E-7d9cbf926b6cea67",
+          "E-fd0769b5ec4a2136",
+          "E-b055a86c7d69f8b4"
+        ]
+      },
+      "evidence": [
+        {
+          "evidence_id": "E-7d9cbf926b6cea67",
+          "kind": "window_stats",
+          "ref": "units.parquet unit_id=2001-01-06 12:35:00",
+          "summary": "6 lines (z=-0.7), 3 error lines (z=-0.4), 0 new event types; split=test"
+        },
+        {
+          "evidence_id": "E-fd0769b5ec4a2136",
+          "kind": "log_lines",
+          "ref": "SSH.log lines 645834-645839",
+          "summary": "645835: Jan  6 12:36:20 LabSZ sshd[23822]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=180.153.67.7  user=root | 645836: Jan  6 12:36:23 LabSZ sshd[23822]: Failed password for root from 180.153.67.7 port 60193 ssh2 | 645837: Jan  6 12:36:25 LabSZ sshd[23822]: Failed password for root from 180.153.67.7 port 60193 ssh2 | 645834: Jan  6 12:35:06 LabSZ sshd[23593]: pam_unix(sshd:session): session closed for user suyuxin | 645838: Jan  6 12:36:25 LabSZ sshd[23822]: Received disconnect from 180.153.67.7: 11: disconnected by user [preauth]"
+        },
+        {
+          "evidence_id": "E-b055a86c7d69f8b4",
+          "kind": "template",
+          "ref": "counts.parquet unit_id=2001-01-06 12:35:00 top templates",
+          "summary": "T10 x2 (expected 1.5) [Failed Login Attempt]: Failed password for <*> from <IP> port <NUM> ssh2; T9 x1 (expected 1.5) [Authentication Failure]: pam_unix(sshd:auth): authentication failure; logname= uid=<NUM> euid=<NUM> tty=ssh ruser= ; T13 x1 (expected 0.0) [PAM Authentication Failure]: PAM <NUM> more authentication <*> logname= uid=<NUM> euid=<NUM> tty=ssh ruser= <*> <*>"
+        }
+      ],
+      "shap_top_k": [],
+      "counterfactual": null
+    },
+    {
+      "dataset": "openssh",
+      "anomaly": {
+        "anomaly_id": "A-5e774baf7957a109",
+        "unit_id": "2001-01-04 03:15:00",
+        "start": "2001-01-04T03:15:00",
+        "end": "2001-01-04T03:20:00",
+        "detectors": [
+          "D3"
+        ],
+        "score": 1.1046,
+        "severity": "Medium",
+        "reason": "D3: 384 error lines (z=3.2), 938 lines (z=3.7)",
+        "evidence_ids": [
+          "E-3367f8853f67fe92",
+          "E-56fccaf01e2a25c6",
+          "E-8a5afc5cda0478d3"
+        ]
+      },
+      "evidence": [
+        {
+          "evidence_id": "E-3367f8853f67fe92",
+          "kind": "window_stats",
+          "ref": "units.parquet unit_id=2001-01-04 03:15:00",
+          "summary": "938 lines (z=3.7), 384 error lines (z=3.2), 0 new event types; split=test"
+        },
+        {
+          "evidence_id": "E-56fccaf01e2a25c6",
+          "kind": "log_lines",
+          "ref": "SSH.log lines 542196-543133",
+          "summary": "542196: Jan  4 03:15:00 LabSZ sshd[14768]: Failed password for invalid user hadoop from 202.107.207.123 port 37696 ssh2 | 542201: Jan  4 03:15:01 LabSZ sshd[14770]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=202.107.207.123  | 542202: Jan  4 03:15:03 LabSZ sshd[14770]: Failed password for invalid user hadoop from 202.107.207.123 port 41896 ssh2 | 542207: Jan  4 03:15:03 LabSZ sshd[14772]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=202.107.207.123  | 542208: Jan  4 03:15:04 LabSZ sshd[14758]: message repeated 5 times: [ Failed password for root from 59.63.188.30 port 40573 ssh2]"
+        },
+        {
+          "evidence_id": "E-8a5afc5cda0478d3",
+          "kind": "template",
+          "ref": "counts.parquet unit_id=2001-01-04 03:15:00 top templates",
+          "summary": "T8 x110 (expected 126.4) [Received Disconnect]: Received disconnect from <IP>: <NUM>: <*> <*> <*>; T6 x94 (expected 40.2) [Invalid User Login]: Failed <*> for invalid user <*> from <IP> port <NUM> ssh2; T2 x93 (expected 29.4) [Invalid User]: Invalid user <*> from <IP>"
+        }
+      ],
+      "shap_top_k": [],
+      "counterfactual": null
+    }
+  ],
+  "early_signals": [],
+  "affected_components": [
+    "sshd: 607 error lines, 992 lines"
+  ],
+  "evaluation": {
+    "dataset": "openssh",
+    "kind": "synthetic_injection",
+    "synthetic": true,
+    "test_units": 876,
+    "false_positive_rate": 0.0263,
+    "false_positive_rate_by_detector": {
+      "D1": 0.0148,
+      "D2": 0.0046,
+      "D3": 0.0068
+    },
+    "error_template": "p_T10",
+    "rare_template": "p_T23",
+    "injected_per_type": 50,
+    "types": {
+      "error_burst": {
+        "D1": 0.0,
+        "D2": 1.0,
+        "D3": 0.36,
+        "ensemble": 1.0
+      },
+      "new_event": {
+        "D1": 1.0,
+        "D2": 0.0,
+        "D3": 0.0,
+        "ensemble": 1.0
+      },
+      "volume_spike": {
+        "D1": 0.0,
+        "D2": 0.0,
+        "D3": 0.64,
+        "ensemble": 0.64
+      },
+      "mix_shift": {
+        "D1": 0.0,
+        "D2": 1.0,
+        "D3": 0.0,
+        "ensemble": 1.0
+      }
+    },
+    "mean_detection_rate": 0.91
+  },
+  "generated_by": "llm"
+}

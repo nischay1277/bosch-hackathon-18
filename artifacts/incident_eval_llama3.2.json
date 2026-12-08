@@ -1,0 +1,1209 @@
+{
+  "model": "ollama:llama3.2",
+  "n_per_dataset": 6,
+  "datasets": {
+    "openssh": {
+      "rules": {
+        "incidents": 6,
+        "median_seconds": 0.9,
+        "links_proposed": 24,
+        "links_accepted": 13,
+        "acceptance": 0.542,
+        "incidents_with_chain": 4,
+        "watch_items": 18,
+        "watch_hit_rate": 0.833,
+        "watch_base_rate": 0.588,
+        "critic_fixes": 0,
+        "escalated": 4,
+        "advisor_runs": 4,
+        "abstained": 0,
+        "llm_steps_fell_back": 16
+      },
+      "llm": {
+        "incidents": 6,
+        "median_seconds": 17.950000000000003,
+        "links_proposed": 24,
+        "links_accepted": 18,
+        "acceptance": 0.75,
+        "incidents_with_chain": 6,
+        "watch_items": 18,
+        "watch_hit_rate": 0.833,
+        "watch_base_rate": 0.565,
+        "critic_fixes": 2,
+        "escalated": 0,
+        "advisor_runs": 0,
+        "abstained": 0,
+        "llm_steps_fell_back": 0
+      },
+      "runs": {
+        "rules": [
+          {
+            "anomaly_id": "A-5e774baf7957a109",
+            "seconds": 1.4,
+            "by": [
+              "rules",
+              "rules",
+              "rules"
+            ],
+            "links_proposed": 4,
+            "links_accepted": 4,
+            "links_rejected": 0,
+            "rounds": 1,
+            "watch": 3,
+            "watch_hits": 0,
+            "watch_base": 1.389,
+            "escalate": true,
+            "route": "advise",
+            "critic_fixes": 0,
+            "proposals": 2,
+            "abstained": false,
+            "withheld": 0
+          },
+          {
+            "anomaly_id": "A-d3000835fc3a64ab",
+            "seconds": 0.8,
+            "by": [
+              "rules",
+              "rules",
+              "rules"
+            ],
+            "links_proposed": 4,
+            "links_accepted": 2,
+            "links_rejected": 2,
+            "rounds": 1,
+            "watch": 3,
+            "watch_hits": 3,
+            "watch_base": 2.065,
+            "escalate": true,
+            "route": "advise",
+            "critic_fixes": 0,
+            "proposals": 2,
+            "abstained": false,
+            "withheld": 0
+          },
+          {
+            "anomaly_id": "A-d7bb28d7fae4c05e",
+            "seconds": 0.8,
+            "by": [
+              "rules",
+              "rules",
+              "rules"
+            ],
+            "links_proposed": 4,
+            "links_accepted": 4,
+            "links_rejected": 0,
+            "rounds": 1,
+            "watch": 3,
+            "watch_hits": 3,
+            "watch_base": 1.127,
+            "escalate": true,
+            "route": "advise",
+            "critic_fixes": 0,
+            "proposals": 2,
+            "abstained": false,
+            "withheld": 0
+          },
+          {
+            "anomaly_id": "A-acd25095561ed4ee",
+            "seconds": 0.9,
+            "by": [
+              "rules",
+              "rules",
+              "rules"
+            ],
+            "links_proposed": 4,
+            "links_accepted": 3,
+            "links_rejected": 1,
+            "rounds": 1,
+            "watch": 3,
+            "watch_hits": 3,
+            "watch_base": 1.5430000000000001,
+            "escalate": true,
+            "route": "advise",
+            "critic_fixes": 0,
+            "proposals": 2,
+            "abstained": false,
+            "withheld": 0
+          },
+          {
+            "anomaly_id": "A-36bde8e57f2194ad",
+            "seconds": 0.9,
+            "by": [
+              "rules",
+              "rules"
+            ],
+            "links_proposed": 4,
+            "links_accepted": 0,
+            "links_rejected": 4,
+            "rounds": 1,
+            "watch": 3,
+            "watch_hits": 3,
+            "watch_base": 2.099,
+            "escalate": false,
+            "route": "watch",
+            "critic_fixes": 0,
+            "proposals": 0,
+            "abstained": false,
+            "withheld": 0
+          },
+          {
+            "anomaly_id": "A-d272d2ff4b7c9070",
+            "seconds": 0.9,
+            "by": [
+              "rules",
+              "rules"
+            ],
+            "links_proposed": 4,
+            "links_accepted": 0,
+            "links_rejected": 4,
+            "rounds": 1,
+            "watch": 3,
+            "watch_hits": 3,
+            "watch_base": 2.367,
+            "escalate": false,
+            "route": "watch",
+            "critic_fixes": 0,
+            "proposals": 0,
+            "abstained": false,
+            "withheld": 0
+          }
+        ],
+        "llm": [
+          {
+            "anomaly_id": "A-5e774baf7957a109",
+            "seconds": 29.1,
+            "by": [
+              "llm",
+              "llm"
+            ],
+            "links_proposed": 4,
+            "links_accepted": 4,
+            "links_rejected": 0,
+            "rounds": 1,
+            "watch": 3,
+            "watch_hits": 0,
+            "watch_base": 1.431,
+            "escalate": false,
+            "route": "watch",
+            "critic_fixes": 0,
+            "proposals": 0,
+            "abstained": false,
+            "withheld": 0
+          },
+          {
+            "anomaly_id": "A-d3000835fc3a64ab",
+            "seconds": 13.0,
+            "by": [
+              "llm",
+              "llm"
+            ],
+            "links_proposed": 4,
+            "links_accepted": 4,
+            "links_rejected": 0,
+            "rounds": 1,
+            "watch": 3,
+            "watch_hits": 3,
+            "watch_base": 1.3319999999999999,
+            "escalate": false,
+            "route": "watch",
+            "critic_fixes": 0,
+            "proposals": 0,
+            "abstained": false,
+            "withheld": 0
+          },
+          {
+            "anomaly_id": "A-d7bb28d7fae4c05e",
+            "seconds": 22.4,
+            "by": [
+              "llm",
+              "llm"
+            ],
+            "links_proposed": 4,
+            "links_accepted": 4,
+            "links_rejected": 0,
+            "rounds": 1,
+            "watch": 3,
+            "watch_hits": 3,
+            "watch_base": 1.455,
+            "escalate": false,
+            "route": "watch",
+            "critic_fixes": 1,
+            "proposals": 0,
+            "abstained": false,
+            "withheld": 0
+          },
+          {
+            "anomaly_id": "A-acd25095561ed4ee",
+            "seconds": 15.8,
+            "by": [
+              "llm",
+              "llm"
+            ],
+            "links_proposed": 4,
+            "links_accepted": 4,
+            "links_rejected": 0,
+            "rounds": 1,
+            "watch": 3,
+            "watch_hits": 3,
+            "watch_base": 1.4849999999999999,
+            "escalate": false,
+            "route": "watch",
+            "critic_fixes": 1,
+            "proposals": 0,
+            "abstained": false,
+            "withheld": 0
+          },
+          {
+            "anomaly_id": "A-36bde8e57f2194ad",
+            "seconds": 15.1,
+            "by": [
+              "llm",
+              "llm"
+            ],
+            "links_proposed": 4,
+            "links_accepted": 1,
+            "links_rejected": 3,
+            "rounds": 1,
+            "watch": 3,
+            "watch_hits": 3,
+            "watch_base": 2.099,
+            "escalate": false,
+            "route": "watch",
+            "critic_fixes": 0,
+            "proposals": 0,
+            "abstained": false,
+            "withheld": 0
+          },
+          {
+            "anomaly_id": "A-d272d2ff4b7c9070",
+            "seconds": 20.1,
+            "by": [
+              "llm",
+              "llm"
+            ],
+            "links_proposed": 4,
+            "links_accepted": 1,
+            "links_rejected": 3,
+            "rounds": 1,
+            "watch": 3,
+            "watch_hits": 3,
+            "watch_base": 2.367,
+            "escalate": false,
+            "route": "watch",
+            "critic_fixes": 0,
+            "proposals": 0,
+            "abstained": false,
+            "withheld": 0
+          }
+        ]
+      }
+    },
+    "proxifier": {
+      "rules": {
+        "incidents": 6,
+        "median_seconds": 0.8,
+        "links_proposed": 24,
+        "links_accepted": 22,
+        "acceptance": 0.917,
+        "incidents_with_chain": 6,
+        "watch_items": 18,
+        "watch_hit_rate": 0.722,
+        "watch_base_rate": 0.015,
+        "critic_fixes": 0,
+        "escalated": 6,
+        "advisor_runs": 6,
+        "abstained": 0,
+        "llm_steps_fell_back": 18
+      },
+      "llm": {
+        "incidents": 6,
+        "median_seconds": 44.650000000000006,
+        "links_proposed": 24,
+        "links_accepted": 23,
+        "acceptance": 0.958,
+        "incidents_with_chain": 6,
+        "watch_items": 13,
+        "watch_hit_rate": 0.923,
+        "watch_base_rate": 0.017,
+        "critic_fixes": 0,
+        "escalated": 1,
+        "advisor_runs": 1,
+        "abstained": 0,
+        "llm_steps_fell_back": 1
+      },
+      "runs": {
+        "rules": [
+          {
+            "anomaly_id": "A-b8e65845ccab42cf",
+            "seconds": 0.7,
+            "by": [
+              "rules",
+              "rules",
+              "rules"
+            ],
+            "links_proposed": 4,
+            "links_accepted": 2,
+            "links_rejected": 2,
+            "rounds": 1,
+            "watch": 3,
+            "watch_hits": 3,
+            "watch_base": 0.037000000000000005,
+            "escalate": true,
+            "route": "advise",
+            "critic_fixes": 0,
+            "proposals": 2,
+            "abstained": false,
+            "withheld": 0
+          },
+          {
+            "anomaly_id": "A-13b87d25e8d986cc",
+            "seconds": 0.8,
+            "by": [
+              "rules",
+              "rules",
+              "rules"
+            ],
+            "links_proposed": 4,
+            "links_accepted": 4,
+            "links_rejected": 0,
+            "rounds": 1,
+            "watch": 3,
+            "watch_hits": 3,
+            "watch_base": 0.056,
+            "escalate": true,
+            "route": "advise",
+            "critic_fixes": 0,
+            "proposals": 2,
+            "abstained": false,
+            "withheld": 0
+          },
+          {
+            "anomaly_id": "A-9db57dea00541d15",
+            "seconds": 0.8,
+            "by": [
+              "rules",
+              "rules",
+              "rules"
+            ],
+            "links_proposed": 4,
+            "links_accepted": 4,
+            "links_rejected": 0,
+            "rounds": 1,
+            "watch": 3,
+            "watch_hits": 3,
+            "watch_base": 0.05499999999999999,
+            "escalate": true,
+            "route": "advise",
+            "critic_fixes": 0,
+            "proposals": 2,
+            "abstained": false,
+            "withheld": 0
+          },
+          {
+            "anomaly_id": "A-950bc6688495294e",
+            "seconds": 0.8,
+            "by": [
+              "rules",
+              "rules",
+              "rules"
+            ],
+            "links_proposed": 4,
+            "links_accepted": 4,
+            "links_rejected": 0,
+            "rounds": 1,
+            "watch": 3,
+            "watch_hits": 3,
+            "watch_base": 0.036000000000000004,
+            "escalate": true,
+            "route": "advise",
+            "critic_fixes": 0,
+            "proposals": 2,
+            "abstained": false,
+            "withheld": 0
+          },
+          {
+            "anomaly_id": "A-d7117daad66e8104",
+            "seconds": 0.8,
+            "by": [
+              "rules",
+              "rules",
+              "rules"
+            ],
+            "links_proposed": 4,
+            "links_accepted": 4,
+            "links_rejected": 0,
+            "rounds": 1,
+            "watch": 3,
+            "watch_hits": 1,
+            "watch_base": 0.041,
+            "escalate": true,
+            "route": "advise",
+            "critic_fixes": 0,
+            "proposals": 2,
+            "abstained": false,
+            "withheld": 0
+          },
+          {
+            "anomaly_id": "A-2774dd02ed18a3fe",
+            "seconds": 0.8,
+            "by": [
+              "rules",
+              "rules",
+              "rules"
+            ],
+            "links_proposed": 4,
+            "links_accepted": 4,
+            "links_rejected": 0,
+            "rounds": 1,
+            "watch": 3,
+            "watch_hits": 0,
+            "watch_base": 0.045000000000000005,
+            "escalate": true,
+            "route": "advise",
+            "critic_fixes": 0,
+            "proposals": 2,
+            "abstained": false,
+            "withheld": 0
+          }
+        ],
+        "llm": [
+          {
+            "anomaly_id": "A-b8e65845ccab42cf",
+            "seconds": 34.7,
+            "by": [
+              "llm",
+              "rules",
+              "llm"
+            ],
+            "links_proposed": 4,
+            "links_accepted": 3,
+            "links_rejected": 1,
+            "rounds": 1,
+            "watch": 3,
+            "watch_hits": 3,
+            "watch_base": 0.036000000000000004,
+            "escalate": true,
+            "route": "advise",
+            "critic_fixes": 0,
+            "proposals": 3,
+            "abstained": false,
+            "withheld": 0
+          },
+          {
+            "anomaly_id": "A-13b87d25e8d986cc",
+            "seconds": 11.0,
+            "by": [
+              "llm",
+              "llm"
+            ],
+            "links_proposed": 4,
+            "links_accepted": 4,
+            "links_rejected": 0,
+            "rounds": 1,
+            "watch": 3,
+            "watch_hits": 3,
+            "watch_base": 0.054,
+            "escalate": false,
+            "route": "watch",
+            "critic_fixes": 0,
+            "proposals": 0,
+            "abstained": false,
+            "withheld": 0
+          },
+          {
+            "anomaly_id": "A-9db57dea00541d15",
+            "seconds": 13.4,
+            "by": [
+              "llm",
+              "llm"
+            ],
+            "links_proposed": 4,
+            "links_accepted": 4,
+            "links_rejected": 0,
+            "rounds": 1,
+            "watch": 3,
+            "watch_hits": 3,
+            "watch_base": 0.063,
+            "escalate": false,
+            "route": "watch",
+            "critic_fixes": 0,
+            "proposals": 0,
+            "abstained": false,
+            "withheld": 0
+          },
+          {
+            "anomaly_id": "A-950bc6688495294e",
+            "seconds": 55.4,
+            "by": [
+              "llm",
+              "llm"
+            ],
+            "links_proposed": 4,
+            "links_accepted": 4,
+            "links_rejected": 0,
+            "rounds": 1,
+            "watch": 2,
+            "watch_hits": 2,
+            "watch_base": 0.033,
+            "escalate": false,
+            "route": "watch",
+            "critic_fixes": 0,
+            "proposals": 0,
+            "abstained": false,
+            "withheld": 0
+          },
+          {
+            "anomaly_id": "A-d7117daad66e8104",
+            "seconds": 61.9,
+            "by": [
+              "llm",
+              "llm"
+            ],
+            "links_proposed": 4,
+            "links_accepted": 4,
+            "links_rejected": 0,
+            "rounds": 1,
+            "watch": 1,
+            "watch_hits": 1,
+            "watch_base": 0.017,
+            "escalate": false,
+            "route": "watch",
+            "critic_fixes": 0,
+            "proposals": 0,
+            "abstained": false,
+            "withheld": 0
+          },
+          {
+            "anomaly_id": "A-2774dd02ed18a3fe",
+            "seconds": 54.6,
+            "by": [
+              "llm",
+              "llm"
+            ],
+            "links_proposed": 4,
+            "links_accepted": 4,
+            "links_rejected": 0,
+            "rounds": 1,
+            "watch": 1,
+            "watch_hits": 0,
+            "watch_base": 0.018,
+            "escalate": false,
+            "route": "watch",
+            "critic_fixes": 0,
+            "proposals": 0,
+            "abstained": false,
+            "withheld": 0
+          }
+        ]
+      }
+    },
+    "healthapp": {
+      "rules": {
+        "incidents": 6,
+        "median_seconds": 0.8,
+        "links_proposed": 24,
+        "links_accepted": 13,
+        "acceptance": 0.542,
+        "incidents_with_chain": 4,
+        "watch_items": 18,
+        "watch_hit_rate": 0.833,
+        "watch_base_rate": 0.308,
+        "critic_fixes": 0,
+        "escalated": 6,
+        "advisor_runs": 6,
+        "abstained": 2,
+        "llm_steps_fell_back": 18
+      },
+      "llm": {
+        "incidents": 6,
+        "median_seconds": 22.65,
+        "links_proposed": 28,
+        "links_accepted": 12,
+        "acceptance": 0.429,
+        "incidents_with_chain": 4,
+        "watch_items": 15,
+        "watch_hit_rate": 0.8,
+        "watch_base_rate": 0.261,
+        "critic_fixes": 7,
+        "escalated": 5,
+        "advisor_runs": 6,
+        "abstained": 4,
+        "llm_steps_fell_back": 0
+      },
+      "runs": {
+        "rules": [
+          {
+            "anomaly_id": "A-23ba1de1c0ec2a8e",
+            "seconds": 0.8,
+            "by": [
+              "rules",
+              "rules",
+              "rules"
+            ],
+            "links_proposed": 4,
+            "links_accepted": 3,
+            "links_rejected": 1,
+            "rounds": 1,
+            "watch": 3,
+            "watch_hits": 0,
+            "watch_base": 0.6779999999999999,
+            "escalate": true,
+            "route": "advise",
+            "critic_fixes": 0,
+            "proposals": 2,
+            "abstained": false,
+            "withheld": 0
+          },
+          {
+            "anomaly_id": "A-459327f753e0042b",
+            "seconds": 0.9,
+            "by": [
+              "rules",
+              "rules",
+              "rules"
+            ],
+            "links_proposed": 4,
+            "links_accepted": 3,
+            "links_rejected": 1,
+            "rounds": 1,
+            "watch": 3,
+            "watch_hits": 3,
+            "watch_base": 0.625,
+            "escalate": true,
+            "route": "advise",
+            "critic_fixes": 0,
+            "proposals": 2,
+            "abstained": false,
+            "withheld": 0
+          },
+          {
+            "anomaly_id": "A-52801925cce0e3ec",
+            "seconds": 0.9,
+            "by": [
+              "rules",
+              "rules",
+              "rules"
+            ],
+            "links_proposed": 4,
+            "links_accepted": 3,
+            "links_rejected": 1,
+            "rounds": 1,
+            "watch": 3,
+            "watch_hits": 3,
+            "watch_base": 1.81,
+            "escalate": true,
+            "route": "advise",
+            "critic_fixes": 0,
+            "proposals": 2,
+            "abstained": false,
+            "withheld": 0
+          },
+          {
+            "anomaly_id": "A-d5ecfa4e83b09be4",
+            "seconds": 0.3,
+            "by": [
+              "rules",
+              "rules",
+              "rules"
+            ],
+            "links_proposed": 4,
+            "links_accepted": 0,
+            "links_rejected": 4,
+            "rounds": 1,
+            "watch": 3,
+            "watch_hits": 3,
+            "watch_base": 0.336,
+            "escalate": true,
+            "route": "advise",
+            "critic_fixes": 0,
+            "proposals": 0,
+            "abstained": true,
+            "withheld": 0
+          },
+          {
+            "anomaly_id": "A-8c5d93f18f5583ae",
+            "seconds": 0.5,
+            "by": [
+              "rules",
+              "rules",
+              "rules"
+            ],
+            "links_proposed": 4,
+            "links_accepted": 0,
+            "links_rejected": 4,
+            "rounds": 1,
+            "watch": 3,
+            "watch_hits": 3,
+            "watch_base": 0.338,
+            "escalate": true,
+            "route": "advise",
+            "critic_fixes": 0,
+            "proposals": 0,
+            "abstained": true,
+            "withheld": 0
+          },
+          {
+            "anomaly_id": "A-9f4c26e7ec0160e2",
+            "seconds": 0.8,
+            "by": [
+              "rules",
+              "rules",
+              "rules"
+            ],
+            "links_proposed": 4,
+            "links_accepted": 4,
+            "links_rejected": 0,
+            "rounds": 1,
+            "watch": 3,
+            "watch_hits": 3,
+            "watch_base": 1.7539999999999998,
+            "escalate": true,
+            "route": "advise",
+            "critic_fixes": 0,
+            "proposals": 2,
+            "abstained": false,
+            "withheld": 0
+          }
+        ],
+        "llm": [
+          {
+            "anomaly_id": "A-23ba1de1c0ec2a8e",
+            "seconds": 96.2,
+            "by": [
+              "llm",
+              "llm",
+              "llm"
+            ],
+            "links_proposed": 4,
+            "links_accepted": 3,
+            "links_rejected": 1,
+            "rounds": 1,
+            "watch": 3,
+            "watch_hits": 0,
+            "watch_base": 0.7889999999999999,
+            "escalate": true,
+            "route": "advise",
+            "critic_fixes": 1,
+            "proposals": 0,
+            "abstained": true,
+            "withheld": 0
+          },
+          {
+            "anomaly_id": "A-459327f753e0042b",
+            "seconds": 46.1,
+            "by": [
+              "llm",
+              "llm",
+              "llm"
+            ],
+            "links_proposed": 4,
+            "links_accepted": 2,
+            "links_rejected": 2,
+            "rounds": 1,
+            "watch": 2,
+            "watch_hits": 2,
+            "watch_base": 0.368,
+            "escalate": false,
+            "route": "advise",
+            "critic_fixes": 1,
+            "proposals": 0,
+            "abstained": true,
+            "withheld": 0
+          },
+          {
+            "anomaly_id": "A-52801925cce0e3ec",
+            "seconds": 21.2,
+            "by": [
+              "llm",
+              "llm",
+              "llm"
+            ],
+            "links_proposed": 4,
+            "links_accepted": 3,
+            "links_rejected": 1,
+            "rounds": 1,
+            "watch": 1,
+            "watch_hits": 1,
+            "watch_base": 0.164,
+            "escalate": true,
+            "route": "advise",
+            "critic_fixes": 2,
+            "proposals": 3,
+            "abstained": false,
+            "withheld": 0
+          },
+          {
+            "anomaly_id": "A-d5ecfa4e83b09be4",
+            "seconds": 16.8,
+            "by": [
+              "llm",
+              "llm",
+              "llm"
+            ],
+            "links_proposed": 8,
+            "links_accepted": 0,
+            "links_rejected": 8,
+            "rounds": 2,
+            "watch": 3,
+            "watch_hits": 3,
+            "watch_base": 0.336,
+            "escalate": true,
+            "route": "advise",
+            "critic_fixes": 1,
+            "proposals": 0,
+            "abstained": true,
+            "withheld": 0
+          },
+          {
+            "anomaly_id": "A-8c5d93f18f5583ae",
+            "seconds": 19.6,
+            "by": [
+              "llm",
+              "llm",
+              "llm"
+            ],
+            "links_proposed": 4,
+            "links_accepted": 0,
+            "links_rejected": 4,
+            "rounds": 2,
+            "watch": 3,
+            "watch_hits": 3,
+            "watch_base": 0.338,
+            "escalate": true,
+            "route": "advise",
+            "critic_fixes": 1,
+            "proposals": 0,
+            "abstained": true,
+            "withheld": 0
+          },
+          {
+            "anomaly_id": "A-9f4c26e7ec0160e2",
+            "seconds": 24.1,
+            "by": [
+              "llm",
+              "llm",
+              "llm"
+            ],
+            "links_proposed": 4,
+            "links_accepted": 4,
+            "links_rejected": 0,
+            "rounds": 1,
+            "watch": 3,
+            "watch_hits": 3,
+            "watch_base": 1.918,
+            "escalate": true,
+            "route": "advise",
+            "critic_fixes": 1,
+            "proposals": 3,
+            "abstained": false,
+            "withheld": 0
+          }
+        ]
+      }
+    },
+    "bgl": {
+      "rules": {
+        "incidents": 6,
+        "median_seconds": 1.05,
+        "links_proposed": 24,
+        "links_accepted": 13,
+        "acceptance": 0.542,
+        "incidents_with_chain": 5,
+        "watch_items": 18,
+        "watch_hit_rate": 0.0,
+        "watch_base_rate": 0.043,
+        "critic_fixes": 0,
+        "escalated": 6,
+        "advisor_runs": 6,
+        "abstained": 1,
+        "llm_steps_fell_back": 18
+      },
+      "llm": {
+        "incidents": 6,
+        "median_seconds": 28.3,
+        "links_proposed": 28,
+        "links_accepted": 15,
+        "acceptance": 0.536,
+        "incidents_with_chain": 6,
+        "watch_items": 17,
+        "watch_hit_rate": 0.0,
+        "watch_base_rate": 0.031,
+        "critic_fixes": 4,
+        "escalated": 6,
+        "advisor_runs": 6,
+        "abstained": 1,
+        "llm_steps_fell_back": 0
+      },
+      "runs": {
+        "rules": [
+          {
+            "anomaly_id": "A-b079919336793552",
+            "seconds": 1.0,
+            "by": [
+              "rules",
+              "rules",
+              "rules"
+            ],
+            "links_proposed": 4,
+            "links_accepted": 4,
+            "links_rejected": 0,
+            "rounds": 1,
+            "watch": 3,
+            "watch_hits": 0,
+            "watch_base": 0.172,
+            "escalate": true,
+            "route": "advise",
+            "critic_fixes": 0,
+            "proposals": 2,
+            "abstained": false,
+            "withheld": 0
+          },
+          {
+            "anomaly_id": "A-3930d3c0a1e32865",
+            "seconds": 1.1,
+            "by": [
+              "rules",
+              "rules",
+              "rules"
+            ],
+            "links_proposed": 4,
+            "links_accepted": 4,
+            "links_rejected": 0,
+            "rounds": 1,
+            "watch": 3,
+            "watch_hits": 0,
+            "watch_base": 0.016,
+            "escalate": true,
+            "route": "advise",
+            "critic_fixes": 0,
+            "proposals": 2,
+            "abstained": false,
+            "withheld": 0
+          },
+          {
+            "anomaly_id": "A-5a66a32926fc6e45",
+            "seconds": 0.8,
+            "by": [
+              "rules",
+              "rules",
+              "rules"
+            ],
+            "links_proposed": 4,
+            "links_accepted": 1,
+            "links_rejected": 3,
+            "rounds": 1,
+            "watch": 3,
+            "watch_hits": 0,
+            "watch_base": 0.006,
+            "escalate": true,
+            "route": "advise",
+            "critic_fixes": 0,
+            "proposals": 0,
+            "abstained": true,
+            "withheld": 0
+          },
+          {
+            "anomaly_id": "A-a574fe3b538bb9fb",
+            "seconds": 1.3,
+            "by": [
+              "rules",
+              "rules",
+              "rules"
+            ],
+            "links_proposed": 4,
+            "links_accepted": 0,
+            "links_rejected": 4,
+            "rounds": 1,
+            "watch": 3,
+            "watch_hits": 0,
+            "watch_base": 0.444,
+            "escalate": true,
+            "route": "advise",
+            "critic_fixes": 0,
+            "proposals": 2,
+            "abstained": false,
+            "withheld": 0
+          },
+          {
+            "anomaly_id": "A-17f6d9d99f617195",
+            "seconds": 1.2,
+            "by": [
+              "rules",
+              "rules",
+              "rules"
+            ],
+            "links_proposed": 4,
+            "links_accepted": 3,
+            "links_rejected": 1,
+            "rounds": 1,
+            "watch": 3,
+            "watch_hits": 0,
+            "watch_base": 0.032,
+            "escalate": true,
+            "route": "advise",
+            "critic_fixes": 0,
+            "proposals": 2,
+            "abstained": false,
+            "withheld": 0
+          },
+          {
+            "anomaly_id": "A-85371c07a1fdac67",
+            "seconds": 0.9,
+            "by": [
+              "rules",
+              "rules",
+              "rules"
+            ],
+            "links_proposed": 4,
+            "links_accepted": 1,
+            "links_rejected": 3,
+            "rounds": 1,
+            "watch": 3,
+            "watch_hits": 0,
+            "watch_base": 0.112,
+            "escalate": true,
+            "route": "advise",
+            "critic_fixes": 0,
+            "proposals": 2,
+            "abstained": false,
+            "withheld": 0
+          }
+        ],
+        "llm": [
+          {
+            "anomaly_id": "A-b079919336793552",
+            "seconds": 29.6,
+            "by": [
+              "llm",
+              "llm",
+              "llm"
+            ],
+            "links_proposed": 4,
+            "links_accepted": 4,
+            "links_rejected": 0,
+            "rounds": 1,
+            "watch": 2,
+            "watch_hits": 0,
+            "watch_base": 0.08499999999999999,
+            "escalate": true,
+            "route": "advise",
+            "critic_fixes": 0,
+            "proposals": 3,
+            "abstained": false,
+            "withheld": 0
+          },
+          {
+            "anomaly_id": "A-3930d3c0a1e32865",
+            "seconds": 33.7,
+            "by": [
+              "llm",
+              "llm",
+              "llm"
+            ],
+            "links_proposed": 4,
+            "links_accepted": 4,
+            "links_rejected": 0,
+            "rounds": 1,
+            "watch": 3,
+            "watch_hits": 0,
+            "watch_base": 0.023,
+            "escalate": true,
+            "route": "advise",
+            "critic_fixes": 0,
+            "proposals": 3,
+            "abstained": false,
+            "withheld": 0
+          },
+          {
+            "anomaly_id": "A-5a66a32926fc6e45",
+            "seconds": 19.6,
+            "by": [
+              "llm",
+              "llm",
+              "llm"
+            ],
+            "links_proposed": 4,
+            "links_accepted": 1,
+            "links_rejected": 3,
+            "rounds": 1,
+            "watch": 3,
+            "watch_hits": 0,
+            "watch_base": 0.006,
+            "escalate": true,
+            "route": "advise",
+            "critic_fixes": 1,
+            "proposals": 3,
+            "abstained": false,
+            "withheld": 0
+          },
+          {
+            "anomaly_id": "A-a574fe3b538bb9fb",
+            "seconds": 32.5,
+            "by": [
+              "llm",
+              "llm",
+              "llm"
+            ],
+            "links_proposed": 8,
+            "links_accepted": 1,
+            "links_rejected": 7,
+            "rounds": 2,
+            "watch": 3,
+            "watch_hits": 0,
+            "watch_base": 0.27,
+            "escalate": true,
+            "route": "advise",
+            "critic_fixes": 1,
+            "proposals": 3,
+            "abstained": false,
+            "withheld": 0
+          },
+          {
+            "anomaly_id": "A-17f6d9d99f617195",
+            "seconds": 17.9,
+            "by": [
+              "llm",
+              "llm",
+              "llm"
+            ],
+            "links_proposed": 4,
+            "links_accepted": 3,
+            "links_rejected": 1,
+            "rounds": 1,
+            "watch": 3,
+            "watch_hits": 0,
+            "watch_base": 0.031,
+            "escalate": true,
+            "route": "advise",
+            "critic_fixes": 1,
+            "proposals": 0,
+            "abstained": true,
+            "withheld": 0
+          },
+          {
+            "anomaly_id": "A-85371c07a1fdac67",
+            "seconds": 27.0,
+            "by": [
+              "llm",
+              "llm",
+              "llm"
+            ],
+            "links_proposed": 4,
+            "links_accepted": 2,
+            "links_rejected": 2,
+            "rounds": 1,
+            "watch": 3,
+            "watch_hits": 0,
+            "watch_base": 0.10600000000000001,
+            "escalate": true,
+            "route": "advise",
+            "critic_fixes": 1,
+            "proposals": 3,
+            "abstained": false,
+            "withheld": 0
+          }
+        ]
+      }
+    }
+  }
+}

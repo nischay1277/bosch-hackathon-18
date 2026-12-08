@@ -1,0 +1,47 @@
+{
+  "dataset": "proxifier",
+  "kind": "synthetic_injection",
+  "synthetic": true,
+  "test_units": 172,
+  "false_positive_rate": 0.0698,
+  "false_positive_rate_by_detector": {
+    "D1": 0.0116,
+    "D2": 0.0523,
+    "D3": 0.0,
+    "D5": 0.0116
+  },
+  "error_template": "p_T9",
+  "rare_template": "p_T100012",
+  "injected_per_type": 50,
+  "types": {
+    "error_burst": {
+      "D1": 0.0,
+      "D2": 1.0,
+      "D3": 0.56,
+      "D5": 0.08,
+      "ensemble": 1.0
+    },
+    "new_event": {
+      "D1": 1.0,
+      "D2": 0.0,
+      "D3": 0.0,
+      "D5": 0.0,
+      "ensemble": 1.0
+    },
+    "volume_spike": {
+      "D1": 0.0,
+      "D2": 0.0,
+      "D3": 0.1,
+      "D5": 0.08,
+      "ensemble": 0.14
+    },
+    "mix_shift": {
+      "D1": 0.0,
+      "D2": 1.0,
+      "D3": 0.0,
+      "D5": 0.0,
+      "ensemble": 1.0
+    }
+  },
+  "mean_detection_rate": 0.785
+}

@@ -1,0 +1,21 @@
+{
+  "dataset": "proxifier",
+  "total_lines_in_file": 21329,
+  "lines_read": 21329,
+  "parsed": 21320,
+  "unparsed": 9,
+  "continuation": 0,
+  "header_split_pct": 99.958,
+  "seconds": 0.6,
+  "lines_per_sec": 34677,
+  "learn_until_line": 12797,
+  "templates_learned": 23,
+  "templates_new_after_freeze": 17,
+  "projected_minutes": null,
+  "sliced_at_line": null,
+  "archive_truncated": false,
+  "max_lines": null,
+  "year_assumed": 2000,
+  "layout_source": "builtin",
+  "parts": 1
+}

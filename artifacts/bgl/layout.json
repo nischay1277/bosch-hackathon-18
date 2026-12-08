@@ -1,0 +1,32 @@
+{
+  "dataset": "bgl",
+  "pattern": "^(?P<label>\\S+) (?P<epoch>\\d+) (?P<date>\\S+) (?P<node>\\S+) (?P<ts>\\d{4}-\\d{2}-\\d{2}-\\d{2}\\.\\d{2}\\.\\d{2}\\.\\d{6}) (?P<node2>\\S+) (?P<type>\\S+) (?P<component>\\S+) (?P<level>\\S+) (?P<message>.*)$",
+  "ts_format": "%Y-%m-%d-%H.%M.%S.%f",
+  "assumed_year": null,
+  "decided_by": "builtin",
+  "metrics": {
+    "lines_tested": 200000,
+    "split_pct": 100.0,
+    "ts_parse_pct": 100.0,
+    "components": 6,
+    "message_nonempty_pct": 100.0,
+    "continuation": 0,
+    "missing_groups": [],
+    "pass": true
+  },
+  "parse_quality": "ok",
+  "llm_model": "none (rules path)",
+  "attempts": [
+    {
+      "source": "builtin",
+      "lines_tested": 200000,
+      "split_pct": 100.0,
+      "ts_parse_pct": 100.0,
+      "components": 6,
+      "message_nonempty_pct": 100.0,
+      "continuation": 0,
+      "missing_groups": [],
+      "pass": true
+    }
+  ]
+}

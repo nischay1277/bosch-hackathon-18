@@ -1,0 +1,21 @@
+{
+  "dataset": "hdfs",
+  "total_lines_in_file": 11175629,
+  "lines_read": 11175629,
+  "parsed": 11175629,
+  "unparsed": 0,
+  "continuation": 0,
+  "header_split_pct": 100.0,
+  "seconds": 161.1,
+  "lines_per_sec": 69384,
+  "learn_until_line": 6705377,
+  "templates_learned": 43,
+  "templates_new_after_freeze": 3,
+  "projected_minutes": 2.8,
+  "sliced_at_line": null,
+  "archive_truncated": false,
+  "max_lines": null,
+  "year_assumed": null,
+  "layout_source": "builtin",
+  "parts": 56
+}

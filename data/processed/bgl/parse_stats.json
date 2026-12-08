@@ -1,0 +1,21 @@
+{
+  "dataset": "bgl",
+  "total_lines_in_file": 4747963,
+  "lines_read": 4747963,
+  "parsed": 4713493,
+  "unparsed": 34470,
+  "continuation": 0,
+  "header_split_pct": 99.274,
+  "seconds": 79.9,
+  "lines_per_sec": 59458,
+  "learn_until_line": 2848777,
+  "templates_learned": 354,
+  "templates_new_after_freeze": 806,
+  "projected_minutes": 1.0,
+  "sliced_at_line": null,
+  "archive_truncated": false,
+  "max_lines": null,
+  "year_assumed": null,
+  "layout_source": "builtin",
+  "parts": 24
+}

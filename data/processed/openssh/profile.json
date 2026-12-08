@@ -1,0 +1,114 @@
+{
+  "dataset": "openssh",
+  "archive": "SSH.tar.gz",
+  "file": "SSH.log",
+  "labelled": false,
+  "lines_read": 655147,
+  "total_lines_in_file": 655147,
+  "events": 655147,
+  "time_from": "2000-12-10 06:55:46",
+  "time_to": "2001-01-07 17:22:01",
+  "time_span": "28 days, 10:26:15",
+  "header_split_pct": 100.0,
+  "unparsed": 0,
+  "continuation": 0,
+  "unparsed_rate_pct": 0.0,
+  "parse_seconds": 9.4,
+  "lines_per_sec": 69961,
+  "projected_minutes": 0.2,
+  "sliced_at_line": null,
+  "archive_truncated": false,
+  "max_lines": null,
+  "year_assumed": 2000,
+  "layout_source": "builtin",
+  "components": 1,
+  "top_components": [
+    {
+      "component": "sshd",
+      "lines": 655147
+    }
+  ],
+  "levels": {
+    "n/a": 655147
+  },
+  "error_lines": 374075,
+  "warn_lines": 0,
+  "new_template_lines": 98,
+  "templates_learned": 43,
+  "templates_new_after_freeze": 5,
+  "lines_by_category": {
+    "error": 374075,
+    "other": 155645,
+    "security": 125335,
+    "restart": 92
+  },
+  "top_templates": [
+    {
+      "template_id": 10,
+      "text": "Failed password for <*> from <IP> port <NUM> ssh2",
+      "lines": 140768,
+      "category": "error"
+    },
+    {
+      "template_id": 9,
+      "text": "pam_unix(sshd:auth): authentication failure; logname= uid=<NUM> euid=<NUM> tty=ssh ruser= <*> <*>",
+      "lines": 140701,
+      "category": "error"
+    },
+    {
+      "template_id": 7,
+      "text": "Connection closed by <IP> [preauth]",
+      "lines": 68958,
+      "category": "other"
+    },
+    {
+      "template_id": 8,
+      "text": "Received disconnect from <IP>: <NUM>: <*> <*> <*>",
+      "lines": 46642,
+      "category": "other"
+    },
+    {
+      "template_id": 14,
+      "text": "PAM service(sshd) ignoring max retries; <NUM> > <NUM>",
+      "lines": 37963,
+      "category": "other"
+    },
+    {
+      "template_id": 12,
+      "text": "Disconnecting: Too many authentication failures for <*> [preauth]",
+      "lines": 37298,
+      "category": "security"
+    },
+    {
+      "template_id": 13,
+      "text": "PAM <NUM> more authentication <*> logname= uid=<NUM> euid=<NUM> tty=ssh ruser= <*> <*>",
+      "lines": 37029,
+      "category": "security"
+    },
+    {
+      "template_id": 11,
+      "text": "message repeated <NUM> times: [ Failed password for <*> from <IP> port <NUM> ssh2]",
+      "lines": 36967,
+      "category": "error"
+    },
+    {
+      "template_id": 6,
+      "text": "Failed <*> for invalid user <*> from <IP> port <NUM> ssh2",
+      "lines": 20271,
+      "category": "error"
+    },
+    {
+      "template_id": 4,
+      "text": "pam_unix(sshd:auth): check pass; user unknown",
+      "lines": 19852,
+      "category": "security"
+    }
+  ],
+  "unit_type": "window",
+  "window": "5min",
+  "units_per_split": {
+    "train": 2626,
+    "test": 876,
+    "val": 875
+  }
+}

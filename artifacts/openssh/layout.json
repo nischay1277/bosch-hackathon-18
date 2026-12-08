@@ -1,0 +1,32 @@
+{
+  "dataset": "openssh",
+  "pattern": "^(?P<ts>\\w{3}\\s+\\d{1,2} \\d{2}:\\d{2}:\\d{2}) (?P<host>\\S+) (?P<component>[^\\[:]+)(?:\\[(?P<pid>\\d+)\\])?: (?P<message>.*)$",
+  "ts_format": "%b %d %H:%M:%S",
+  "assumed_year": 2000,
+  "decided_by": "builtin",
+  "metrics": {
+    "lines_tested": 200000,
+    "split_pct": 100.0,
+    "ts_parse_pct": 100.0,
+    "components": 1,
+    "message_nonempty_pct": 100.0,
+    "continuation": 0,
+    "missing_groups": [],
+    "pass": true
+  },
+  "parse_quality": "ok",
+  "llm_model": "none (rules path)",
+  "attempts": [
+    {
+      "source": "builtin",
+      "lines_tested": 200000,
+      "split_pct": 100.0,
+      "ts_parse_pct": 100.0,
+      "components": 1,
+      "message_nonempty_pct": 100.0,
+      "continuation": 0,
+      "missing_groups": [],
+      "pass": true
+    }
+  ]
+}

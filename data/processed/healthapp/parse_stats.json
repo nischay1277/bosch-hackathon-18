@@ -1,0 +1,21 @@
+{
+  "dataset": "healthapp",
+  "total_lines_in_file": 253395,
+  "lines_read": 253395,
+  "parsed": 253394,
+  "unparsed": 1,
+  "continuation": 0,
+  "header_split_pct": 100.0,
+  "seconds": 3.1,
+  "lines_per_sec": 82801,
+  "learn_until_line": 152037,
+  "templates_learned": 172,
+  "templates_new_after_freeze": 31,
+  "projected_minutes": null,
+  "sliced_at_line": null,
+  "archive_truncated": false,
+  "max_lines": null,
+  "year_assumed": null,
+  "layout_source": "builtin",
+  "parts": 2
+}

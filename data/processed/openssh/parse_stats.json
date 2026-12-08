@@ -1,0 +1,21 @@
+{
+  "dataset": "openssh",
+  "total_lines_in_file": 655147,
+  "lines_read": 655147,
+  "parsed": 655147,
+  "unparsed": 0,
+  "continuation": 0,
+  "header_split_pct": 100.0,
+  "seconds": 9.4,
+  "lines_per_sec": 69961,
+  "learn_until_line": 393088,
+  "templates_learned": 43,
+  "templates_new_after_freeze": 5,
+  "projected_minutes": 0.2,
+  "sliced_at_line": null,
+  "archive_truncated": false,
+  "max_lines": null,
+  "year_assumed": 2000,
+  "layout_source": "builtin",
+  "parts": 4
+}

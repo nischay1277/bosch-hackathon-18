@@ -12,9 +12,9 @@ models/
 .ipynb_checkpoints/
 .streamlit/secrets.toml
 
-# outputs (pipeline-written; never commit)
-data/processed/
-artifacts/
+# pipeline outputs: runs/ stays local; data/processed/ and artifacts/ are committed
+# data/processed/ and artifacts/ are committed (Tue 8 Dec) so the app runs without re-running the pipeline
+*.bak
 runs/
 
 # React dashboard (web/)

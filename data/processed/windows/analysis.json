@@ -1,0 +1,207 @@
+{
+  "dataset": "windows",
+  "summary": "Here are 3-5 plain sentences summarizing the log anomaly facts using only numbers that appear in the facts, and 'SYNTHETIC' for injected results:\n\n1996275 events occurred. 363 templates were learned. 53 templates were new after freeze. 100 units per split. 27 days passed. 10:01:49 was the time span. 3 components were detected. 19 anomalies were found. 13 anomalies were of medium severity. 6 anomalies were of high severity. 0.7691704034805298 was the threshold for D2. 4.790548801422119 was the threshold for D3. 0.6191977959303904 was the threshold for D5.",
+  "generated_by": "llm",
+  "model": "ollama:llama3.2",
+  "rounds": 2,
+  "detectors": [
+    "D1",
+    "D2",
+    "D3",
+    "D5"
+  ],
+  "detector_choice": "D1, D2, D3 must always run. (plan check added ['D5'])",
+  "critic_issues": [
+    "A-f0a5f5d0faaec489 downgrade rejected: cannot downgrade: 0 error lines, 6 new event types",
+    "A-81d414fad9d75aaa downgrade rejected: cannot downgrade: 0 error lines, 1 new event types",
+    "A-33f213ecfb301dbb downgrade rejected: cannot downgrade: 0 error lines, 1 new event types",
+    "A-184c456c9cba482d downgrade rejected: cannot downgrade: 0 error lines, 1 new event types"
+  ],
+  "critic_history": [
+    {
+      "round": 1,
+      "verdict": "revise",
+      "issues": [
+        "A-f0a5f5d0faaec489 downgrade rejected: cannot downgrade: 0 error lines, 6 new event types",
+        "A-81d414fad9d75aaa downgrade rejected: cannot downgrade: 0 error lines, 1 new event types",
+        "A-33f213ecfb301dbb downgrade rejected: cannot downgrade: 0 error lines, 1 new event types",
+        "A-184c456c9cba482d downgrade rejected: cannot downgrade: 0 error lines, 1 new event types"
+      ],
+      "detectors": [
+        "D1",
+        "D2",
+        "D3",
+        "D5"
+      ]
+    },
+    {
+      "round": 2,
+      "verdict": "accept",
+      "issues": [
+        "A-f0a5f5d0faaec489 downgrade rejected: cannot downgrade: 0 error lines, 6 new event types",
+        "A-81d414fad9d75aaa downgrade rejected: cannot downgrade: 0 error lines, 1 new event types",
+        "A-33f213ecfb301dbb downgrade rejected: cannot downgrade: 0 error lines, 1 new event types",
+        "A-184c456c9cba482d downgrade rejected: cannot downgrade: 0 error lines, 1 new event types"
+      ],
+      "detectors": [
+        "D1",
+        "D2",
+        "D3",
+        "D5"
+      ]
+    }
+  ],
+  "caveats": [],
+  "investigation": {
+    "by": "llm",
+    "fallback_reason": null,
+    "steps": [
+      {
+        "tool": "list_candidates",
+        "args": {},
+        "result": "8 candidates"
+      },
+      {
+        "tool": "compare_to_baseline",
+        "args": {
+          "anomaly_id": "A-19d6458fc935e5dd"
+        },
+        "result": "{\"anomaly_id\": \"A-19d6458fc935e5dd\", \"severity\": \"High\", \"detectors\": [\"D1\", \"D2\"], \"lines\": 14, \"error_lines\": 1, \"new_event_types\": 11, \"above_expected\": [], \"below_expected\": [{\"event\": \"Component Update Elevation\", \"category\": \"other\", \"count\": 0, \"expected\": 4.9}, {\"event\": \"Component Self Upda"
+      },
+      {
+        "tool": "compare_to_baseline",
+        "args": {
+          "anomaly_id": "A-f0a5f5d0faaec489"
+        },
+        "result": "{\"anomaly_id\": \"A-f0a5f5d0faaec489\", \"severity\": \"High\", \"detectors\": [\"D1\", \"D2\"], \"lines\": 7, \"error_lines\": 0, \"new_event_types\": 6, \"above_expected\": [], \"below_expected\": [], \"z_error\": 0.0, \"z_lines\": -1.9, \"spike_limit\": 4.8}"
+      },
+      {
+        "tool": "compare_to_baseline",
+        "args": {
+          "anomaly_id": "A-81d414fad9d75aaa"
+        },
+        "result": "{\"anomaly_id\": \"A-81d414fad9d75aaa\", \"severity\": \"High\", \"detectors\": [\"D1\", \"D2\"], \"lines\": 2, \"error_lines\": 0, \"new_event_types\": 1, \"above_expected\": [], \"below_expected\": [], \"z_error\": 0.0, \"z_lines\": -2.6, \"spike_limit\": 4.8}"
+      },
+      {
+        "tool": "compare_to_baseline",
+        "args": {
+          "anomaly_id": "A-33f213ecfb301dbb"
+        },
+        "result": "{\"anomaly_id\": \"A-33f213ecfb301dbb\", \"severity\": \"High\", \"detectors\": [\"D1\", \"D2\"], \"lines\": 2, \"error_lines\": 0, \"new_event_types\": 1, \"above_expected\": [], \"below_expected\": [], \"z_error\": 0.0, \"z_lines\": -2.6, \"spike_limit\": 4.8}"
+      },
+      {
+        "tool": "compare_to_baseline",
+        "args": {
+          "anomaly_id": "A-184c456c9cba482d"
+        },
+        "result": "{\"anomaly_id\": \"A-184c456c9cba482d\", \"severity\": \"High\", \"detectors\": [\"D1\", \"D2\"], \"lines\": 2, \"error_lines\": 0, \"new_event_types\": 1, \"above_expected\": [], \"below_expected\": [], \"z_error\": 0.0, \"z_lines\": -2.6, \"spike_limit\": 4.8}"
+      },
+      {
+        "tool": "propose",
+        "args": {
+          "verdict": "confirm",
+          "reason": "z-scores: 0.4, z_lines: -1.5",
+          "anomaly_id": "A-19d6458fc935e5dd"
+        },
+        "result": "recorded (1 of at most 5)"
+      },
+      {
+        "tool": "propose",
+        "args": {
+          "anomaly_id": "A-f0a5f5d0faaec489",
+          "reason": "0 error lines, 6 new event types, z-scores: 0.0, z_lines: -1.9",
+          "verdict": "downgrade"
+        },
+        "result": "recorded (2 of at most 5)"
+      },
+      {
+        "tool": "propose",
+        "args": {
+          "verdict": "downgrade",
+          "anomaly_id": "A-81d414fad9d75aaa",
+          "reason": "0 error lines, 1 new event types, z-scores: 0.0, z_lines: -2.6"
+        },
+        "result": "recorded (3 of at most 5)"
+      },
+      {
+        "tool": "propose",
+        "args": {
+          "anomaly_id": "A-33f213ecfb301dbb",
+          "reason": "0 error lines, 1 new event types, z-scores: 0.0, z_lines: -2.6",
+          "verdict": "downgrade"
+        },
+        "result": "recorded (4 of at most 5)"
+      },
+      {
+        "tool": "propose",
+        "args": {
+          "anomaly_id": "A-184c456c9cba482d",
+          "reason": "0 error lines, 1 new event types, z-scores: 0.0, z_lines: -2.6",
+          "verdict": "downgrade"
+        },
+        "result": "recorded (5 of at most 5)"
+      }
+    ],
+    "triage": [
+      {
+        "anomaly_id": "A-19d6458fc935e5dd",
+        "verdict": "confirm",
+        "accepted": true,
+        "critic": "supported by the baseline comparison",
+        "old_severity": "High",
+        "final_severity": "High",
+        "reason": "z-scores: 0.4, z_lines: -1.5",
+        "reason_by": "llm",
+        "gate_blocked": []
+      },
+      {
+        "anomaly_id": "A-f0a5f5d0faaec489",
+        "verdict": "downgrade",
+        "accepted": false,
+        "critic": "cannot downgrade: 0 error lines, 6 new event types",
+        "old_severity": "High",
+        "final_severity": "High",
+        "reason": "0 error lines, 6 new event types, z-scores: 0.0, z_lines: -1.9",
+        "reason_by": "llm",
+        "gate_blocked": []
+      },
+      {
+        "anomaly_id": "A-81d414fad9d75aaa",
+        "verdict": "downgrade",
+        "accepted": false,
+        "critic": "cannot downgrade: 0 error lines, 1 new event types",
+        "old_severity": "High",
+        "final_severity": "High",
+        "reason": "0 error lines, 1 new event types, z-scores: 0.0, z_lines: -2.6",
+        "reason_by": "llm",
+        "gate_blocked": []
+      },
+      {
+        "anomaly_id": "A-33f213ecfb301dbb",
+        "verdict": "downgrade",
+        "accepted": false,
+        "critic": "cannot downgrade: 0 error lines, 1 new event types",
+        "old_severity": "High",
+        "final_severity": "High",
+        "reason": "0 error lines, 1 new event types, z-scores: 0.0, z_lines: -2.6",
+        "reason_by": "llm",
+        "gate_blocked": []
+      },
+      {
+        "anomaly_id": "A-184c456c9cba482d",
+        "verdict": "downgrade",
+        "accepted": false,
+        "critic": "cannot downgrade: 0 error lines, 1 new event types",
+        "old_severity": "High",
+        "final_severity": "High",
+        "reason": "0 error lines, 1 new event types, z-scores: 0.0, z_lines: -2.6",
+        "reason_by": "llm",
+        "gate_blocked": []
+      }
+    ]
+  },
+  "gate": {
+    "ungrounded_numbers": [],
+    "passed": true
+  }
+}

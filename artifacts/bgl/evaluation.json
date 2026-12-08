@@ -1,0 +1,87 @@
+{
+  "dataset": "bgl",
+  "kind": "labelled",
+  "test_units": 17736,
+  "test_days": 40.6,
+  "anomaly_ratio_test": 0.2184,
+  "detectors": {
+    "D1": {
+      "precision": 0.5361,
+      "recall": 0.0134,
+      "f1": 0.0262,
+      "mcc": 0.057,
+      "flagged": 97,
+      "true_anomalies": 3874,
+      "false_alarms_per_day": 1.1083,
+      "pr_auc": 0.2274
+    },
+    "D2": {
+      "precision": 0.24,
+      "recall": 0.8121,
+      "f1": 0.3705,
+      "mcc": 0.0878,
+      "flagged": 13110,
+      "true_anomalies": 3874,
+      "false_alarms_per_day": 245.3935,
+      "pr_auc": 0.2348
+    },
+    "D3": {
+      "precision": 0.0952,
+      "recall": 0.0005,
+      "f1": 0.001,
+      "mcc": -0.0103,
+      "flagged": 21,
+      "true_anomalies": 3874,
+      "false_alarms_per_day": 0.4679,
+      "pr_auc": 0.2871
+    },
+    "D5": {
+      "precision": 1.0,
+      "recall": 0.0008,
+      "f1": 0.0015,
+      "mcc": 0.0246,
+      "flagged": 3,
+      "true_anomalies": 3874,
+      "false_alarms_per_day": 0.0,
+      "pr_auc": 0.1907
+    },
+    "LGBM": {
+      "precision": 0.381,
+      "recall": 0.9688,
+      "f1": 0.5469,
+      "mcc": 0.4398,
+      "flagged": 9850,
+      "true_anomalies": 3874,
+      "false_alarms_per_day": 150.157,
+      "pr_auc": 0.428
+    }
+  },
+  "ensemble_any": {
+    "precision": 0.2723,
+    "recall": 0.9752,
+    "f1": 0.4257,
+    "mcc": 0.2472,
+    "flagged": 13874,
+    "true_anomalies": 3874,
+    "false_alarms_per_day": 248.6444,
+    "pr_auc": 0.3499
+  },
+  "ensemble_medium_up": {
+    "precision": 0.3805,
+    "recall": 0.9698,
+    "f1": 0.5466,
+    "mcc": 0.4396,
+    "flagged": 9873,
+    "true_anomalies": 3874,
+    "false_alarms_per_day": 150.6249
+  },
+  "ensemble_high": {
+    "precision": 0.6076,
+    "recall": 0.0124,
+    "f1": 0.0243,
+    "mcc": 0.063,
+    "flagged": 79,
+    "true_anomalies": 3874,
+    "false_alarms_per_day": 0.7635
+  }
+}

@@ -1,0 +1,129 @@
+{
+  "dataset": "healthapp",
+  "archive": "HealthApp.tar.gz",
+  "file": "HealthApp.log",
+  "labelled": false,
+  "lines_read": 253395,
+  "total_lines_in_file": 253395,
+  "events": 253394,
+  "time_from": "2017-12-23 22:15:29.606000",
+  "time_to": "2018-01-03 09:59:00.950000",
+  "time_span": "10 days, 11:43:31.344000",
+  "header_split_pct": 100.0,
+  "unparsed": 1,
+  "continuation": 0,
+  "unparsed_rate_pct": 0.0004,
+  "parse_seconds": 3.1,
+  "lines_per_sec": 82801,
+  "projected_minutes": null,
+  "sliced_at_line": null,
+  "archive_truncated": false,
+  "max_lines": null,
+  "year_assumed": null,
+  "layout_source": "builtin",
+  "components": 35,
+  "top_components": [
+    {
+      "component": "Step_LSC",
+      "lines": 81216
+    },
+    {
+      "component": "Step_SPUtils",
+      "lines": 56057
+    },
+    {
+      "component": "Step_ExtSDM",
+      "lines": 54857
+    },
+    {
+      "component": "Step_StandReportReceiver",
+      "lines": 26815
+    },
+    {
+      "component": "HiH_HiSyncControl",
+      "lines": 7694
+    }
+  ],
+  "levels": {
+    "n/a": 253394
+  },
+  "error_lines": 712,
+  "warn_lines": 0,
+  "new_template_lines": 207,
+  "templates_learned": 172,
+  "templates_new_after_freeze": 31,
+  "lines_by_category": {
+    "other": 252640,
+    "error": 712,
+    "restart": 42
+  },
+  "top_templates": [
+    {
+      "template_id": 2,
+      "text": "onExtend:<NUM> <NUM> <NUM> <NUM>",
+      "lines": 39753,
+      "category": "other"
+    },
+    {
+      "template_id": 1,
+      "text": "onStandStepChanged <NUM>",
+      "lines": 30161,
+      "category": "other"
+    },
+    {
+      "template_id": 6,
+      "text": "getTodayTotalDetailSteps = <NUM>##<NUM>##<NUM>##<NUM>##<NUM>##<NUM>",
+      "lines": 27447,
+      "category": "other"
+    },
+    {
+      "template_id": 7,
+      "text": "setTodayTotalDetailSteps=<NUM>##<NUM>##<NUM>##<NUM>##<NUM>##<NUM>",
+      "lines": 27431,
+      "category": "other"
+    },
+    {
+      "template_id": 8,
+      "text": "calculateCaloriesWithCache totalCalories=<NUM>",
+      "lines": 27426,
+      "category": "other"
+    },
+    {
+      "template_id": 9,
+      "text": "calculateAltitudeWithCache totalAltitude=<NUM>",
+      "lines": 27426,
+      "category": "other"
+    },
+    {
+      "template_id": 10,
+      "text": "REPORT : <NUM> <NUM> <NUM> <NUM>",
+      "lines": 23539,
+      "category": "other"
+    },
+    {
+      "template_id": 4,
+      "text": "processHandleBroadcastAction <*>",
+      "lines": 8602,
+      "category": "other"
+    },
+    {
+      "template_id": 23,
+      "text": "new date =<NUM>, <*>",
+      "lines": 7237,
+      "category": "other"
+    },
+    {
+      "template_id": 3,
+      "text": "onReceive action: <*>",
+      "lines": 3238,
+      "category": "other"
+    }
+  ],
+  "unit_type": "window",
+  "window": "5min",
+  "units_per_split": {
+    "train": 1378,
+    "val": 460,
+    "test": 460
+  }
+}

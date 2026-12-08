@@ -1,0 +1,32 @@
+{
+  "dataset": "healthapp",
+  "pattern": "^(?P<ts>\\d{6,8}-\\d{1,2}:\\d{1,2}:\\d{1,2}:\\d{1,3})\\|(?P<component>[^|]*)\\|(?P<pid>\\d+)\\|(?P<message>.*)$",
+  "ts_format": "%Y%m%d-%H:%M:%S:%f",
+  "assumed_year": null,
+  "decided_by": "builtin",
+  "metrics": {
+    "lines_tested": 200000,
+    "split_pct": 100.0,
+    "ts_parse_pct": 100.0,
+    "components": 33,
+    "message_nonempty_pct": 100.0,
+    "continuation": 0,
+    "missing_groups": [],
+    "pass": true
+  },
+  "parse_quality": "ok",
+  "llm_model": "none (rules path)",
+  "attempts": [
+    {
+      "source": "builtin",
+      "lines_tested": 200000,
+      "split_pct": 100.0,
+      "ts_parse_pct": 100.0,
+      "components": 33,
+      "message_nonempty_pct": 100.0,
+      "continuation": 0,
+      "missing_groups": [],
+      "pass": true
+    }
+  ]
+}

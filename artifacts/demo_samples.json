@@ -1,0 +1,158 @@
+{
+ "hdfs": {
+  "normal": [
+   "081109 204546 32 INFO dfs.FSNamesystem: BLOCK* NameSystem.allocateBlock: /user/root/rand/_temporary/_task_200811092030_0001_m_000333_0/part-00333. blk_3748112102465344193",
+   "081109 204546 518 INFO dfs.DataNode$DataXceiver: Receiving block blk_3748112102465344193 src: /10.251.70.112:46245 dest: /10.251.70.112:50010",
+   "081109 204547 546 INFO dfs.DataNode$DataXceiver: Receiving block blk_3748112102465344193 src: /10.251.70.112:58969 dest: /10.251.70.112:50010",
+   "081109 204547 555 INFO dfs.DataNode$DataXceiver: Receiving block blk_3748112102465344193 src: /10.251.199.159:51194 dest: /10.251.199.159:50010",
+   "081109 204549 27 INFO dfs.FSNamesystem: BLOCK* NameSystem.addStoredBlock: blockMap updated: 10.251.70.112:50010 is added to blk_3748112102465344193 size 3543549",
+   "081109 204549 29 INFO dfs.FSNamesystem: BLOCK* NameSystem.addStoredBlock: blockMap updated: 10.251.37.240:50010 is added to blk_3748112102465344193 size 3543549",
+   "081109 204549 33 INFO dfs.FSNamesystem: BLOCK* NameSystem.addStoredBlock: blockMap updated: 10.251.199.159:50010 is added to blk_3748112102465344193 size 3543549",
+   "081109 204549 519 INFO dfs.DataNode$PacketResponder: PacketResponder 2 for block blk_3748112102465344193 terminating",
+   "081109 204549 519 INFO dfs.DataNode$PacketResponder: Received block blk_3748112102465344193 of size 3543549 from /10.251.70.112",
+   "081109 204549 548 INFO dfs.DataNode$PacketResponder: PacketResponder 1 for block blk_3748112102465344193 terminating"
+  ],
+  "anomalous": [
+   "081111 043616 15646 INFO dfs.DataNode$DataXceiver: Receiving block blk_-2074647664485597823 src: /10.251.195.33:54341 dest: /10.251.195.33:50010",
+   "081111 043616 19716 INFO dfs.DataNode$DataXceiver: Receiving block blk_-2074647664485597823 src: /10.251.203.4:59959 dest: /10.251.203.4:50010",
+   "081111 043616 20129 INFO dfs.DataNode$DataXceiver: Receiving block blk_-2074647664485597823 src: /10.251.203.4:46992 dest: /10.251.203.4:50010",
+   "081111 043616 28 INFO dfs.FSNamesystem: BLOCK* NameSystem.allocateBlock: /user/root/randtxt4/_temporary/_task_200811101024_0010_m_001997_0/part-01997. blk_-2074647664485597823",
+   "081111 043932 15647 INFO dfs.DataNode$PacketResponder: Received block blk_-2074647664485597823 of size 67108864 from /10.251.195.33",
+   "081111 043932 28 INFO dfs.FSNamesystem: BLOCK* NameSystem.addStoredBlock: blockMap updated: 10.251.39.160:50010 is added to blk_-2074647664485597823 size 67108864",
+   "081111 043935 19719 INFO dfs.DataNode$PacketResponder: PacketResponder 2 for block blk_-2074647664485597823 terminating",
+   "081111 043935 19784 INFO dfs.DataNode$DataXceiver: Receiving block blk_-2074647664485597823 src: /10.251.203.4:54333 dest: /10.251.203.4:50010",
+   "081111 043935 20130 INFO dfs.DataNode$PacketResponder: PacketResponder 1 for block blk_-2074647664485597823 terminating",
+   "081111 043935 20130 INFO dfs.DataNode$PacketResponder: PacketResponder blk_-2074647664485597823 1 Exception java.net.SocketTimeoutException: 60000 millis timeout while waiting for channel to be ready for read. ch : java.nio.channels.SocketChannel[connected local=/10.251.195.33:54341 remote=/10.251.39.160:50010]"
+  ]
+ },
+ "bgl": {
+  "normal": [
+   "- 1117979200 2005.06.05 R07-M0-N6-C:J09-U11 2005-06-05-06.46.40.524904 R07-M0-N6-C:J09-U11 RAS KERNEL INFO generating core.4470",
+   "- 1117979200 2005.06.05 R07-M0-N6-C:J13-U11 2005-06-05-06.46.40.551334 R07-M0-N6-C:J13-U11 RAS KERNEL INFO generating core.4469",
+   "- 1117979200 2005.06.05 R07-M0-N6-C:J17-U11 2005-06-05-06.46.40.577203 R07-M0-N6-C:J17-U11 RAS KERNEL INFO generating core.4468",
+   "- 1117979200 2005.06.05 R07-M0-N6-C:J13-U01 2005-06-05-06.46.40.603237 R07-M0-N6-C:J13-U01 RAS KERNEL INFO generating core.4453",
+   "- 1117979200 2005.06.05 R07-M0-N6-C:J09-U01 2005-06-05-06.46.40.639398 R07-M0-N6-C:J09-U01 RAS KERNEL INFO generating core.4454",
+   "- 1117979200 2005.06.05 R07-M0-N6-C:J16-U11 2005-06-05-06.46.40.665690 R07-M0-N6-C:J16-U11 RAS KERNEL INFO generating core.4436",
+   "- 1117979200 2005.06.05 R07-M0-N6-C:J14-U11 2005-06-05-06.46.40.691730 R07-M0-N6-C:J14-U11 RAS KERNEL INFO generating core.4948",
+   "- 1117979200 2005.06.05 R07-M0-N6-C:J10-U11 2005-06-05-06.46.40.717732 R07-M0-N6-C:J10-U11 RAS KERNEL INFO generating core.4949",
+   "- 1117979200 2005.06.05 R07-M0-N6-C:J12-U11 2005-06-05-06.46.40.745885 R07-M0-N6-C:J12-U11 RAS KERNEL INFO generating core.4437",
+   "- 1117979200 2005.06.05 R07-M0-N6-C:J14-U01 2005-06-05-06.46.40.788742 R07-M0-N6-C:J14-U01 RAS KERNEL INFO generating core.4932"
+  ],
+  "anomalous": [
+   "- 1132234369 2005.11.17 R53-M0-NE-C:J03-U01 2005-11-17-05.32.49.753287 R53-M0-NE-C:J03-U01 RAS KERNEL INFO critical input interrupt (unit=0x0b bit=0x02): warning for torus x+ wire, suppressing further interrupts of same type",
+   "- 1132234369 2005.11.17 R53-M0-N6-C:J03-U01 2005-11-17-05.32.49.908517 R53-M0-N6-C:J03-U01 RAS KERNEL INFO critical input interrupt (unit=0x0b bit=0x02): warning for torus x+ wire, suppressing further interrupts of same type",
+   "APPSEV 1132234547 2005.11.17 R53-M0-N4-I:J18-U11 2005-11-17-05.35.47.980175 R53-M0-N4-I:J18-U11 RAS APP FATAL ciod: Error reading message prefix on CioStream socket to 172.16.96.116:43592, Link has been severed",
+   "APPSEV 1132234548 2005.11.17 R53-M0-N4-I:J18-U01 2005-11-17-05.35.48.281268 R53-M0-N4-I:J18-U01 RAS APP FATAL ciod: Error reading message prefix on CioStream socket to 172.16.96.116:43591, Link has been severed",
+   "APPSEV 1132234550 2005.11.17 R53-M0-NC-I:J18-U11 2005-11-17-05.35.50.868484 R53-M0-NC-I:J18-U11 RAS APP FATAL ciod: Error reading message prefix on CioStream socket to 172.16.96.116:43596, Link has been severed",
+   "APPSEV 1132234551 2005.11.17 R53-M0-NC-I:J18-U01 2005-11-17-05.35.51.180688 R53-M0-NC-I:J18-U01 RAS APP FATAL ciod: Error reading message prefix on CioStream socket to 172.16.96.116:43595, Link has been severed",
+   "APPSEV 1132234554 2005.11.17 R53-M0-N8-I:J18-U11 2005-11-17-05.35.54.322824 R53-M0-N8-I:J18-U11 RAS APP FATAL ciod: Error reading message prefix on CioStream socket to 172.16.96.116:43594, Link has been severed",
+   "APPSEV 1132234554 2005.11.17 R53-M0-N8-I:J18-U01 2005-11-17-05.35.54.655390 R53-M0-N8-I:J18-U01 RAS APP FATAL ciod: Error reading message prefix on CioStream socket to 172.16.96.116:43593, Link has been severed",
+   "APPSEV 1132234557 2005.11.17 R53-M0-N0-I:J18-U11 2005-11-17-05.35.57.460087 R53-M0-N0-I:J18-U11 RAS APP FATAL ciod: Error reading message prefix on CioStream socket to 172.16.96.116:43598, Link has been severed",
+   "APPSEV 1132234557 2005.11.17 R53-M0-N0-I:J18-U01 2005-11-17-05.35.57.735501 R53-M0-N0-I:J18-U01 RAS APP FATAL ciod: Error reading message prefix on CioStream socket to 172.16.96.116:43597, Link has been severed"
+  ]
+ },
+ "windows": {
+  "normal": [
+   "2016-10-05 21:52:30, Info                  CBS    Session: 30547727_3068196831 initialized by client WindowsUpdateAgent.",
+   "2016-10-05 21:52:30, Info                  CBS    Read out cached package applicability for package: Package_for_KB2952664~31bf3856ad364e35~amd64~~6.1.19.0, ApplicableState: 112, CurrentState:112",
+   "2016-10-05 21:52:30, Info                  CBS    Session: 30547727_3068436845 initialized by client WindowsUpdateAgent.",
+   "2016-10-05 21:52:30, Info                  CBS    Read out cached package applicability for package: Package_for_KB3149090~31bf3856ad364e35~amd64~~6.1.1.1, ApplicableState: 112, CurrentState:112",
+   "2016-10-05 21:52:30, Info                  CBS    Session: 30547727_3069506906 initialized by client WindowsUpdateAgent.",
+   "2016-10-05 21:52:30, Info                  CBS    Read out cached package applicability for package: Package_for_KB3178034~31bf3856ad364e35~amd64~~6.1.1.1, ApplicableState: 112, CurrentState:112",
+   "2016-10-05 21:52:30, Info                  CBS    Session: 30547727_3069626913 initialized by client WindowsUpdateAgent.",
+   "2016-10-05 21:52:30, Info                  CBS    Read out cached package applicability for package: Package_for_KB3097989~31bf3856ad364e35~amd64~~6.1.1.1, ApplicableState: 112, CurrentState:112",
+   "2016-10-05 21:52:30, Info                  CBS    Session: 30547727_3069946931 initialized by client WindowsUpdateAgent.",
+   "2016-10-05 21:52:30, Info                  CBS    Read out cached package applicability for package: Package_for_KB2853587~31bf3856ad364e35~amd64~~6.1.1.2, ApplicableState: 0, CurrentState:0"
+  ],
+  "anomalous": [
+   "2016-10-17 03:12:01, Info                  CSI    0000060a@2016/10/16:19:12:01.452 CSI Transaction @0x156e9d00 destroyed",
+   "2016-10-17 03:12:01, Info                  CBS    Perf: Stage chain complete.",
+   "2016-10-17 03:12:01, Info                  CBS    Perf: Execute chain started.",
+   "2016-10-17 03:12:01, Info                  CBS    Exec: Not trying hotpatching because root package is not hotpatch-aware: Package_for_RollupFix~31bf3856ad364e35~amd64~~7601.23547.1.2",
+   "2016-10-17 03:12:01, Info                  CSI    0000060b Transaction merge required, do-not-merge flag passed.",
+   "2016-10-17 03:12:01, Info                  CSI    0000060c@2016/10/16:19:12:01.483 CSI Transaction @0xbe97990 initialized for deployment engine {d16d444c-56d8-11d5-882d-0080c847b195} with flags 00000002 and client id [86]\"TI4.30549984_3971599275:4/Package_for_RollupFix~31bf3856ad364e35~amd64~~7601.23547.1.2\"",
+   "2016-10-17 03:12:03, Info                  CBS    Exec: Uninstalling Package: Package_for_RollupFix~31bf3856ad364e35~amd64~~7601.23545.1.4",
+   "2016-10-17 03:12:03, Info                  CBS    Exec: Uninstalling Package: Package_for_KB3185278_SP1~31bf3856ad364e35~amd64~~6.1.1.4",
+   "2016-10-17 03:12:03, Info                  CBS    Exec: Uninstalling Package: Package_60_for_KB3185278~31bf3856ad364e35~amd64~~6.1.1.4",
+   "2016-10-17 03:12:03, Info                  CBS    Exec: Uninstalling Package: Package_60_for_KB3185278~31bf3856ad364e35~amd64~~6.1.1.4, Update: 3185278-113_neutral_LDR"
+  ]
+ },
+ "healthapp": {
+  "normal": [
+   "20171224-10:35:0:87|Step_LSC|30002312|processHandleBroadcastAction action:android.intent.action.TIME_TICK",
+   "20171224-10:36:0:86|Step_LSC|30002312|processHandleBroadcastAction action:android.intent.action.TIME_TICK",
+   "20171224-10:37:0:82|Step_LSC|30002312|processHandleBroadcastAction action:android.intent.action.TIME_TICK",
+   "20171224-10:37:30:668|Step_StandReportReceiver|30002312|onReceive action: android.intent.action.SCREEN_OFF",
+   "20171224-10:38:25:303|Step_LSC|30002312|onStandStepChanged 3786",
+   "20171224-10:38:25:310|Step_LSC|30002312|onExtend:1514083050000 0 0 5",
+   "20171224-10:38:25:310|Step_LSC|30002312|onExtend:1514083110000 0 0 5",
+   "20171224-10:38:25:335|Step_StandReportReceiver|30002312|onReceive action: android.intent.action.SCREEN_ON",
+   "20171224-10:38:25:337|Step_LSC|30002312|processHandleBroadcastAction action:android.intent.action.SCREEN_ON",
+   "20171224-10:38:25:337|Step_StandStepCounter|30002312|flush sensor data"
+  ],
+  "anomalous": [
+   "201812-18:50:0:170|Step_LSC|30002312|processHandleBroadcastAction action:android.intent.action.TIME_TICK",
+   "201812-18:50:44:567|Step_StandReportReceiver|30002312|onReceive action: android.intent.action.SCREEN_OFF",
+   "201812-18:52:10:946|Step_LSC|30002312|processHandleBroadcastAction action:android.intent.action.TIME_TICK",
+   "201812-18:52:51:670|Step_LSC|30002312|onStandStepChanged 28672",
+   "201812-18:52:51:678|Step_LSC|30002312|onExtend:1514890244000 0 0 1",
+   "201812-18:52:51:678|Step_LSC|30002312|onExtend:1514890304000 0 0 1",
+   "201812-18:52:51:678|Step_LSC|30002312|onExtend:1514890364000 0 0 1",
+   "201812-18:52:51:703|Step_StandReportReceiver|30002312|onReceive action: android.intent.action.SCREEN_ON",
+   "201812-18:52:51:704|Step_LSC|30002312|processHandleBroadcastAction action:android.intent.action.SCREEN_ON",
+   "201812-18:52:51:704|Step_StandStepCounter|30002312|flush sensor data"
+  ]
+ },
+ "openssh": {
+  "normal": [
+   "Dec 13 18:05:00 LabSZ sshd[6251]: Did not receive identification string from 218.5.76.147",
+   "Dec 13 18:05:01 LabSZ sshd[6253]: Did not receive identification string from 218.5.76.147",
+   "Dec 13 18:05:02 LabSZ sshd[6254]: Did not receive identification string from 218.5.76.147",
+   "Dec 13 18:05:03 LabSZ sshd[6255]: Did not receive identification string from 218.5.76.147",
+   "Dec 13 18:05:05 LabSZ sshd[6256]: Did not receive identification string from 218.5.76.147",
+   "Dec 13 18:05:06 LabSZ sshd[6257]: Did not receive identification string from 218.5.76.147",
+   "Dec 13 18:05:07 LabSZ sshd[6258]: Did not receive identification string from 218.5.76.147",
+   "Dec 13 18:05:08 LabSZ sshd[6259]: Did not receive identification string from 218.5.76.147",
+   "Dec 13 18:05:09 LabSZ sshd[6260]: Did not receive identification string from 218.5.76.147",
+   "Dec 13 18:05:11 LabSZ sshd[6262]: Did not receive identification string from 218.5.76.147"
+  ],
+  "anomalous": [
+   "Jan  2 09:25:00 LabSZ sshd[32166]: Failed password for root from 139.219.239.13 port 21136 ssh2",
+   "Jan  2 09:25:00 LabSZ sshd[32166]: Received disconnect from 139.219.239.13: 11: Bye Bye [preauth]",
+   "Jan  2 09:25:01 LabSZ sshd[32172]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=139.219.239.13  user=root",
+   "Jan  2 09:25:01 LabSZ sshd[32167]: Failed password for root from 218.31.113.113 port 47650 ssh2",
+   "Jan  2 09:25:01 LabSZ sshd[32167]: Received disconnect from 218.31.113.113: 11: Bye Bye [preauth]",
+   "Jan  2 09:25:02 LabSZ sshd[32170]: Failed password for root from 58.242.83.25 port 48597 ssh2",
+   "Jan  2 09:25:02 LabSZ sshd[32175]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=218.31.113.113  user=root",
+   "Jan  2 09:25:03 LabSZ sshd[32172]: Failed password for root from 139.219.239.13 port 1096 ssh2",
+   "Jan  2 09:25:03 LabSZ sshd[32172]: Received disconnect from 139.219.239.13: 11: Bye Bye [preauth]",
+   "Jan  2 09:25:04 LabSZ sshd[32177]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=139.219.239.13  user=root"
+  ]
+ },
+ "proxifier": {
+  "normal": [
+   "[07.26 15:31:07] chrome.exe *64 - dslb.cdn.krcom.cn:80 close, 446 bytes sent, 330540 bytes (322 KB) received, lifetime 00:59",
+   "[07.26 15:31:07] chrome.exe *64 - dslb.cdn.krcom.cn:80 close, 446 bytes sent, 195160 bytes (190 KB) received, lifetime 00:59",
+   "[07.26 15:31:08] chrome.exe *64 - dslb.cdn.krcom.cn:80 close, 446 bytes sent, 295093 bytes (288 KB) received, lifetime 01:00",
+   "[07.26 15:31:10] chrome.exe *64 - passport.weibo.cn:443 close, 1532 bytes (1.49 KB) sent, 6131 bytes (5.98 KB) received, lifetime 01:06",
+   "[07.26 15:31:10] chrome.exe *64 - passport.97973.com:443 close, 1388 bytes (1.35 KB) sent, 4117 bytes (4.02 KB) received, lifetime 01:06",
+   "[07.26 15:31:11] chrome.exe *64 - gslb.miaopai.com:80 close, 855 bytes sent, 596 bytes received, lifetime 01:03",
+   "[07.26 15:31:11] chrome.exe *64 - rm.api.weibo.com:80 open through proxy proxy.cse.cuhk.edu.hk:5070 HTTPS",
+   "[07.26 15:31:16] chrome.exe *64 - rm.api.weibo.com:80 close, 1387 bytes (1.35 KB) sent, 482 bytes received, lifetime 00:05",
+   "[07.26 15:31:25] chrome.exe *64 - us.sinaimg.cn:80 open through proxy proxy.cse.cuhk.edu.hk:5070 HTTPS",
+   "[07.26 15:31:25] chrome.exe *64 - us.sinaimg.cn:80 open through proxy proxy.cse.cuhk.edu.hk:5070 HTTPS"
+  ],
+  "anomalous": [
+   "[10.30 16:49:06] chrome.exe - proxy.cse.cuhk.edu.hk:5070 close, 0 bytes sent, 0 bytes received, lifetime <1 sec",
+   "[10.30 16:49:06] chrome.exe - proxy.cse.cuhk.edu.hk:5070 close, 0 bytes sent, 0 bytes received, lifetime <1 sec",
+   "[10.30 16:49:06] chrome.exe - proxy.cse.cuhk.edu.hk:5070 close, 0 bytes sent, 0 bytes received, lifetime <1 sec",
+   "[10.30 16:49:06] chrome.exe - proxy.cse.cuhk.edu.hk:5070 close, 0 bytes sent, 0 bytes received, lifetime <1 sec",
+   "[10.30 16:49:06] chrome.exe - proxy.cse.cuhk.edu.hk:5070 close, 0 bytes sent, 0 bytes received, lifetime <1 sec",
+   "[10.30 16:49:06] chrome.exe - proxy.cse.cuhk.edu.hk:5070 close, 0 bytes sent, 0 bytes received, lifetime <1 sec",
+   "[10.30 16:49:06] chrome.exe - proxy.cse.cuhk.edu.hk:5070 close, 0 bytes sent, 0 bytes received, lifetime <1 sec",
+   "[10.30 16:49:06] chrome.exe - proxy.cse.cuhk.edu.hk:5070 close, 0 bytes sent, 0 bytes received, lifetime <1 sec",
+   "[10.30 16:49:06] chrome.exe - proxy.cse.cuhk.edu.hk:5070 close, 0 bytes sent, 0 bytes received, lifetime <1 sec",
+   "[10.30 16:49:06] chrome.exe - proxy.cse.cuhk.edu.hk:5070 close, 0 bytes sent, 0 bytes received, lifetime <1 sec"
+  ]
+ }
+}

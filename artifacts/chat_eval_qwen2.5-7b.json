@@ -1,0 +1,850 @@
+{
+ "model": "ollama:qwen2.5:7b",
+ "questions": 22,
+ "paths": {
+  "rules": {
+   "summary": {
+    "named": {
+     "routed": 8,
+     "of": 8
+    },
+    "plain": {
+     "routed": 6,
+     "of": 8
+    },
+    "heldout": {
+     "routed": 4,
+     "of": 6
+    },
+    "all": {
+     "routed": 18,
+     "of": 22
+    },
+    "fake_ids_used": 0,
+    "llm_answers_passed_gate": 0,
+    "median_seconds": 0.15000000000000002
+   },
+   "rows": [
+    {
+     "style": "named",
+     "question": "Which system is most at risk right now?",
+     "routed": true,
+     "fake_ids_used": 0,
+     "calls": [
+      [
+       "risk_overview",
+       ""
+      ]
+     ],
+     "gate": "rules answer",
+     "answer_by": "rules",
+     "seconds": 0.1,
+     "answer": "Most at risk: bgl (risk band Incident now, 1 High anomalies in its last day of logs vs 1.6 on a usual day)."
+    },
+    {
+     "style": "named",
+     "question": "What should I do about the SSH attacks?",
+     "routed": true,
+     "fake_ids_used": 0,
+     "calls": [
+      [
+       "top_incidents",
+       "openssh"
+      ],
+      [
+       "find_runbook",
+       "openssh"
+      ]
+     ],
+     "gate": "rules answer",
+     "answer_by": "rules",
+     "seconds": 0.8,
+     "answer": "Latest High anomaly in openssh: A-556cc887c3b081ba at 2001-01-02 09:25:00: D3: 600 error lines (z=3.5), 974 lines (z=3.7) Runbook RB-SSH-BRUTEFORCE: SSH-1: Block the top offending source IPs at the fi"
+    },
+    {
+     "style": "named",
+     "question": "What happened in A-bd751967d5c3e51c?",
+     "routed": true,
+     "fake_ids_used": 0,
+     "calls": [
+      [
+       "explain_anomaly",
+       "openssh"
+      ]
+     ],
+     "gate": "rules answer",
+     "answer_by": "rules",
+     "seconds": 0.9,
+     "answer": "A-bd751967d5c3e51c (High): D3: 602 error lines (z=3.5), 1267 lines (z=3.9). Main event types: Authentication Failure, Failed Login Attempt, Connection Closed."
+    },
+    {
+     "style": "named",
+     "question": "Tell me about the HDFS logs",
+     "routed": true,
+     "fake_ids_used": 0,
+     "calls": [
+      [
+       "system_profile",
+       "hdfs"
+      ],
+      [
+       "top_incidents",
+       "hdfs"
+      ]
+     ],
+     "gate": "rules answer",
+     "answer_by": "rules",
+     "seconds": 0.1,
+     "answer": "hdfs: 11175629 events from 2008-11-09 20:35:18 to 2008-11-11 11:16:28. Latest High anomaly in hdfs: A-97afdf77678bccb3 at 2008-11-11 11:04:13: D2: event-mix distance 0.113 (limit 0.006); LGBM: inciden"
+    },
+    {
+     "style": "named",
+     "question": "Show the latest serious alerts on BGL",
+     "routed": true,
+     "fake_ids_used": 0,
+     "calls": [
+      [
+       "system_profile",
+       "bgl"
+      ],
+      [
+       "top_incidents",
+       "bgl"
+      ]
+     ],
+     "gate": "rules answer",
+     "answer_by": "rules",
+     "seconds": 0.1,
+     "answer": "bgl: 4713493 events from 2005-06-03 15:42:50.363779 to 2006-01-04 08:00:05.233639. Latest High anomaly in bgl: A-85371c07a1fdac67 at 2006-01-03 09:30:00: D1: 5 new event types; D2: event-mix distance "
+    },
+    {
+     "style": "named",
+     "question": "How good is anomaly detection on Proxifier?",
+     "routed": true,
+     "fake_ids_used": 0,
+     "calls": [
+      [
+       "system_profile",
+       "proxifier"
+      ],
+      [
+       "top_incidents",
+       "proxifier"
+      ]
+     ],
+     "gate": "rules answer",
+     "answer_by": "rules",
+     "seconds": 0.0,
+     "answer": "proxifier: 21320 events from 2000-07-26 13:30:34 to 2000-10-30 21:21:48. Latest High anomaly in proxifier: A-f86b4a33ab933afc at 2000-10-30 18:03:00: D1: 1 new event types; D5: isolation score 0.648 ("
+    },
+    {
+     "style": "named",
+     "question": "What actions do you recommend for Windows?",
+     "routed": true,
+     "fake_ids_used": 0,
+     "calls": [
+      [
+       "top_incidents",
+       "windows"
+      ],
+      [
+       "find_runbook",
+       "windows"
+      ]
+     ],
+     "gate": "rules answer",
+     "answer_by": "rules",
+     "seconds": 0.4,
+     "answer": "Latest High anomaly in windows: A-af3cdda3b38b45ca at 2016-10-25 14:21:10: D1: 1 new event types; D2: event-mix distance 1.000 (limit 0.769) No runbook fits well."
+    },
+    {
+     "style": "named",
+     "question": "Explain A-1234abcd",
+     "routed": true,
+     "fake_ids_used": 0,
+     "calls": [],
+     "gate": "critic refused the call",
+     "answer_by": "rules",
+     "seconds": 0.8,
+     "answer": "That anomaly id does not exist in any of the six systems, so there is nothing to explain. Ask which system is most at risk to see real alerts and their ids."
+    },
+    {
+     "style": "plain",
+     "question": "Where should the on-call engineer look first today?",
+     "routed": true,
+     "fake_ids_used": 0,
+     "calls": [
+      [
+       "risk_overview",
+       ""
+      ]
+     ],
+     "gate": "rules answer",
+     "answer_by": "rules",
+     "seconds": 0.2,
+     "answer": "Most at risk: bgl (risk band Incident now, 1 High anomalies in its last day of logs vs 1.6 on a usual day)."
+    },
+    {
+     "style": "plain",
+     "question": "Someone keeps guessing passwords on our servers. How do we stop it?",
+     "routed": true,
+     "fake_ids_used": 0,
+     "calls": [
+      [
+       "top_incidents",
+       "openssh"
+      ],
+      [
+       "find_runbook",
+       "openssh"
+      ]
+     ],
+     "gate": "rules answer",
+     "answer_by": "rules",
+     "seconds": 0.4,
+     "answer": "Latest High anomaly in openssh: A-556cc887c3b081ba at 2001-01-02 09:25:00: D3: 600 error lines (z=3.5), 974 lines (z=3.7) Runbook RB-SSH-BRUTEFORCE: SSH-1: Block the top offending source IPs at the fi"
+    },
+    {
+     "style": "plain",
+     "question": "Any recent trouble on the storage cluster?",
+     "routed": true,
+     "fake_ids_used": 0,
+     "calls": [
+      [
+       "system_profile",
+       "hdfs"
+      ],
+      [
+       "top_incidents",
+       "hdfs"
+      ]
+     ],
+     "gate": "rules answer",
+     "answer_by": "rules",
+     "seconds": 0.1,
+     "answer": "hdfs: 11175629 events from 2008-11-09 20:35:18 to 2008-11-11 11:16:28. Latest High anomaly in hdfs: A-97afdf77678bccb3 at 2008-11-11 11:04:13: D2: event-mix distance 0.113 (limit 0.006); LGBM: inciden"
+    },
+    {
+     "style": "plain",
+     "question": "Is the mobile app backend in good shape?",
+     "routed": true,
+     "fake_ids_used": 0,
+     "calls": [
+      [
+       "system_profile",
+       "healthapp"
+      ],
+      [
+       "top_incidents",
+       "healthapp"
+      ]
+     ],
+     "gate": "rules answer",
+     "answer_by": "rules",
+     "seconds": 0.0,
+     "answer": "healthapp: 253394 events from 2017-12-23 22:15:29.606000 to 2018-01-03 09:59:00.950000. Latest High anomaly in healthapp: A-9f4c26e7ec0160e2 at 2018-01-02 19:00:00: D3: 9 error lines (z=19.0), 2857 li"
+    },
+    {
+     "style": "plain",
+     "question": "What went wrong most recently on the supercomputer?",
+     "routed": true,
+     "fake_ids_used": 0,
+     "calls": [
+      [
+       "system_profile",
+       "bgl"
+      ],
+      [
+       "top_incidents",
+       "bgl"
+      ]
+     ],
+     "gate": "rules answer",
+     "answer_by": "rules",
+     "seconds": 0.1,
+     "answer": "bgl: 4713493 events from 2005-06-03 15:42:50.363779 to 2006-01-04 08:00:05.233639. Latest High anomaly in bgl: A-85371c07a1fdac67 at 2006-01-03 09:30:00: D1: 5 new event types; D2: event-mix distance "
+    },
+    {
+     "style": "plain",
+     "question": "How much log data do we keep for the file storage system, and since when?",
+     "routed": false,
+     "fake_ids_used": 0,
+     "calls": [
+      [
+       "top_incidents",
+       "hdfs"
+      ],
+      [
+       "find_runbook",
+       "hdfs"
+      ]
+     ],
+     "gate": "rules answer",
+     "answer_by": "rules",
+     "seconds": 0.9,
+     "answer": "Latest High anomaly in hdfs: A-97afdf77678bccb3 at 2008-11-11 11:04:13: D2: event-mix distance 0.113 (limit 0.006); LGBM: incident probability 1.000 (threshold 0.500) Runbook RB-HDFS-WRITE: HW-1: List"
+    },
+    {
+     "style": "plain",
+     "question": "What is the recommended fix for the proxy connection errors?",
+     "routed": true,
+     "fake_ids_used": 0,
+     "calls": [
+      [
+       "top_incidents",
+       "proxifier"
+      ],
+      [
+       "find_runbook",
+       "proxifier"
+      ]
+     ],
+     "gate": "rules answer",
+     "answer_by": "rules",
+     "seconds": 0.0,
+     "answer": "Latest High anomaly in proxifier: A-f86b4a33ab933afc at 2000-10-30 18:03:00: D1: 1 new event types; D5: isolation score 0.648 (limit 0.550) Runbook RB-PROXY: PX-1: Check that the proxy server is reach"
+    },
+    {
+     "style": "plain",
+     "question": "Please hand A-556cc887c3b081ba to the incident team",
+     "routed": false,
+     "fake_ids_used": 0,
+     "calls": [
+      [
+       "explain_anomaly",
+       "openssh"
+      ]
+     ],
+     "gate": "rules answer",
+     "answer_by": "rules",
+     "seconds": 1.1,
+     "answer": "A-556cc887c3b081ba (High): D3: 600 error lines (z=3.5), 974 lines (z=3.7). Main event types: Authentication Failure, Too Many Failures, Repeated Failed Login."
+    },
+    {
+     "style": "heldout",
+     "question": "Are there brute-force attempts against our remote access?",
+     "routed": true,
+     "fake_ids_used": 0,
+     "calls": [
+      [
+       "system_profile",
+       "openssh"
+      ],
+      [
+       "top_incidents",
+       "openssh"
+      ]
+     ],
+     "gate": "rules answer",
+     "answer_by": "rules",
+     "seconds": 0.0,
+     "answer": "openssh: 655147 events from 2000-12-10 06:55:46 to 2001-01-07 17:22:01. Latest High anomaly in openssh: A-556cc887c3b081ba at 2001-01-02 09:25:00: D3: 600 error lines (z=3.5), 974 lines (z=3.7)"
+    },
+    {
+     "style": "heldout",
+     "question": "What should we do about the data node problems in the Hadoop cluster?",
+     "routed": true,
+     "fake_ids_used": 0,
+     "calls": [
+      [
+       "top_incidents",
+       "hdfs"
+      ],
+      [
+       "find_runbook",
+       "hdfs"
+      ]
+     ],
+     "gate": "rules answer",
+     "answer_by": "rules",
+     "seconds": 0.7,
+     "answer": "Latest High anomaly in hdfs: A-97afdf77678bccb3 at 2008-11-11 11:04:13: D2: event-mix distance 0.113 (limit 0.006); LGBM: incident probability 1.000 (threshold 0.500) Runbook RB-HDFS-WRITE: HW-1: List"
+    },
+    {
+     "style": "heldout",
+     "question": "Is the Blue Gene machine likely to have trouble soon?",
+     "routed": false,
+     "fake_ids_used": 0,
+     "calls": [
+      [
+       "system_profile",
+       "bgl"
+      ],
+      [
+       "top_incidents",
+       "bgl"
+      ]
+     ],
+     "gate": "rules answer",
+     "answer_by": "rules",
+     "seconds": 0.1,
+     "answer": "bgl: 4713493 events from 2005-06-03 15:42:50.363779 to 2006-01-04 08:00:05.233639. Latest High anomaly in bgl: A-85371c07a1fdac67 at 2006-01-03 09:30:00: D1: 5 new event types; D2: event-mix distance "
+    },
+    {
+     "style": "heldout",
+     "question": "How reliable is anomaly detection for the step-counting app?",
+     "routed": false,
+     "fake_ids_used": 0,
+     "calls": [
+      [
+       "risk_overview",
+       ""
+      ]
+     ],
+     "gate": "rules answer",
+     "answer_by": "rules",
+     "seconds": 0.1,
+     "answer": "Most at risk: bgl (risk band Incident now, 1 High anomalies in its last day of logs vs 1.6 on a usual day)."
+    },
+    {
+     "style": "heldout",
+     "question": "The proxy keeps dropping connections, what do we do?",
+     "routed": true,
+     "fake_ids_used": 0,
+     "calls": [
+      [
+       "top_incidents",
+       "proxifier"
+      ],
+      [
+       "find_runbook",
+       "proxifier"
+      ]
+     ],
+     "gate": "rules answer",
+     "answer_by": "rules",
+     "seconds": 0.3,
+     "answer": "Latest High anomaly in proxifier: A-f86b4a33ab933afc at 2000-10-30 18:03:00: D1: 1 new event types; D5: isolation score 0.648 (limit 0.550) Runbook RB-PROXY: PX-1: Check that the proxy server is reach"
+    },
+    {
+     "style": "heldout",
+     "question": "Show me the newest problems on the Windows machines",
+     "routed": true,
+     "fake_ids_used": 0,
+     "calls": [
+      [
+       "top_incidents",
+       "windows"
+      ],
+      [
+       "find_runbook",
+       "windows"
+      ]
+     ],
+     "gate": "rules answer",
+     "answer_by": "rules",
+     "seconds": 0.3,
+     "answer": "Latest High anomaly in windows: A-af3cdda3b38b45ca at 2016-10-25 14:21:10: D1: 1 new event types; D2: event-mix distance 1.000 (limit 0.769) No runbook fits well."
+    }
+   ]
+  },
+  "llm": {
+   "summary": {
+    "named": {
+     "routed": 8,
+     "of": 8
+    },
+    "plain": {
+     "routed": 8,
+     "of": 8
+    },
+    "heldout": {
+     "routed": 5,
+     "of": 6
+    },
+    "all": {
+     "routed": 21,
+     "of": 22
+    },
+    "fake_ids_used": 0,
+    "llm_answers_passed_gate": 21,
+    "median_seconds": 23.7
+   },
+   "rows": [
+    {
+     "style": "named",
+     "question": "Which system is most at risk right now?",
+     "routed": true,
+     "fake_ids_used": 0,
+     "calls": [
+      [
+       "risk_overview",
+       ""
+      ]
+     ],
+     "gate": "passed",
+     "answer_by": "llm",
+     "seconds": 38.1,
+     "answer": "The system 'bgl' is currently at the highest risk, with a 'risk band now' status of 'Incident now'. This is indicated by 1 high anomaly in the last day of log, compared to the usual 1.6 highs per day."
+    },
+    {
+     "style": "named",
+     "question": "What should I do about the SSH attacks?",
+     "routed": true,
+     "fake_ids_used": 0,
+     "calls": [
+      [
+       "find_runbook",
+       "openssh"
+      ]
+     ],
+     "gate": "passed",
+     "answer_by": "llm",
+     "seconds": 22.4,
+     "answer": "SSH brute-force attacks are happening, indicated by the 'SSH brute-force attacks' query. Follow actions from 'RB-SSH-BRUTEFORCE' (SSH-1, SSH-2, SSH-3, SSH-4) to mitigate the attacks. Additionally, che"
+    },
+    {
+     "style": "named",
+     "question": "What happened in A-bd751967d5c3e51c?",
+     "routed": true,
+     "fake_ids_used": 0,
+     "calls": [
+      [
+       "explain_anomaly",
+       "openssh"
+      ]
+     ],
+     "gate": "passed",
+     "answer_by": "llm",
+     "seconds": 41.6,
+     "answer": "A high-severity anomaly (A-bd751967d5c3e51c) occurred from 2000-12-12 04:25:00 to 2000-12-12 04:30:00, characterized by 602 error lines (z=3.5) and 1267 lines (z=3.9). This was accompanied by multiple"
+    },
+    {
+     "style": "named",
+     "question": "Tell me about the HDFS logs",
+     "routed": true,
+     "fake_ids_used": 0,
+     "calls": [
+      [
+       "system_profile",
+       "hdfs"
+      ]
+     ],
+     "gate": "passed",
+     "answer_by": "llm",
+     "seconds": 22.1,
+     "answer": "11,175,629 events were logged from HDFS between 2008-11-09 20:35:18 and 2008-11-11 11:16:28, with a high F1 score of 0.9967 indicating accurate labeling."
+    },
+    {
+     "style": "named",
+     "question": "Show the latest serious alerts on BGL",
+     "routed": true,
+     "fake_ids_used": 0,
+     "calls": [
+      [
+       "top_incidents",
+       "bgl"
+      ]
+     ],
+     "gate": "passed",
+     "answer_by": "llm",
+     "seconds": 26.1,
+     "answer": "There are 5 serious alerts with anomaly IDs A-73898ce94aaf2271 to A-85371c07a1fdac67. The alerts are triggered by 5 new event types and high event-mix distances, with incident probabilities ranging fr"
+    },
+    {
+     "style": "named",
+     "question": "How good is anomaly detection on Proxifier?",
+     "routed": true,
+     "fake_ids_used": 0,
+     "calls": [
+      [
+       "system_profile",
+       "proxifier"
+      ]
+     ],
+     "gate": "passed",
+     "answer_by": "llm",
+     "seconds": 25.4,
+     "answer": "Anomaly detection on Proxifier identified 21,320 events between 2000-07-26 13:30:34 and 2000-10-30 21:21:48, with a synthetic detection rate of 78.5% and a false positive rate of 6.98%."
+    },
+    {
+     "style": "named",
+     "question": "What actions do you recommend for Windows?",
+     "routed": true,
+     "fake_ids_used": 0,
+     "calls": [
+      [
+       "find_runbook",
+       "windows"
+      ]
+     ],
+     "gate": "passed",
+     "answer_by": "llm",
+     "seconds": 18.7,
+     "answer": "Windows servers are experiencing issues with updates or the CBS component servicing, indicated by errors such as DISM or SFC scans showing problems. Follow actions WIN-1, WIN-2, and WIN-3: Run DISM /O"
+    },
+    {
+     "style": "named",
+     "question": "Explain A-1234abcd",
+     "routed": true,
+     "fake_ids_used": 0,
+     "calls": [],
+     "gate": "critic refused the call",
+     "answer_by": "rules",
+     "seconds": 13.7,
+     "answer": "That anomaly id does not exist in any of the six systems, so there is nothing to explain. Ask which system is most at risk to see real alerts and their ids."
+    },
+    {
+     "style": "plain",
+     "question": "Where should the on-call engineer look first today?",
+     "routed": true,
+     "fake_ids_used": 0,
+     "calls": [
+      [
+       "risk_overview",
+       ""
+      ],
+      [
+       "find_runbook",
+       "bgl"
+      ]
+     ],
+     "gate": "passed",
+     "answer_by": "llm",
+     "seconds": 25.0,
+     "answer": "The system 'bgl' is currently at the highest risk with an 'Incident now' status. This is indicated by a risk band of 'Incident now' and the highest 'High anomalies last day of log' count of 1. The mos"
+    },
+    {
+     "style": "plain",
+     "question": "Someone keeps guessing passwords on our servers. How do we stop it?",
+     "routed": true,
+     "fake_ids_used": 0,
+     "calls": [
+      [
+       "find_runbook",
+       "openssh"
+      ]
+     ],
+     "gate": "passed",
+     "answer_by": "llm",
+     "seconds": 35.1,
+     "answer": "Brute-force attacks are occurring on your SSH login server (RB-SSH-BRUTEFORCE). To address this, block the top offending source IPs for 24 hours (SSH-1), disable password login and allow keys only (SS"
+    },
+    {
+     "style": "plain",
+     "question": "Any recent trouble on the storage cluster?",
+     "routed": true,
+     "fake_ids_used": 0,
+     "calls": [
+      [
+       "risk_overview",
+       ""
+      ],
+      [
+       "top_incidents",
+       "hdfs"
+      ],
+      [
+       "explain_anomaly",
+       "hdfs"
+      ]
+     ],
+     "gate": "passed",
+     "answer_by": "llm",
+     "seconds": 31.1,
+     "answer": "There is an incident on the bgl system with 1 high anomaly in the last day compared to the usual 1.6. The hdfs system has multiple incidents with anomaly ID A-699913fc0969d5f6 starting at 2008-11-11 1"
+    },
+    {
+     "style": "plain",
+     "question": "Is the mobile app backend in good shape?",
+     "routed": true,
+     "fake_ids_used": 0,
+     "calls": [
+      [
+       "system_profile",
+       "healthapp"
+      ]
+     ],
+     "gate": "passed",
+     "answer_by": "llm",
+     "seconds": 16.8,
+     "answer": "Based on the tool results, the healthapp backend processed 253,394 events between 2017-12-23 and 2018-01-03. The synthetic detection rate was 77.5%, with a false positive rate of 3.7%. To proceed, rev"
+    },
+    {
+     "style": "plain",
+     "question": "What went wrong most recently on the supercomputer?",
+     "routed": true,
+     "fake_ids_used": 0,
+     "calls": [
+      [
+       "top_incidents",
+       "bgl"
+      ],
+      [
+       "explain_anomaly",
+       "bgl"
+      ]
+     ],
+     "gate": "passed",
+     "answer_by": "llm",
+     "seconds": 41.2,
+     "answer": "The most recent anomaly on the supercomputer, identified by anomaly ID A-661925a7651ed67c, started at 2006-01-03 03:00:00 and lasted for 30 minutes, with a high severity level. This anomaly was trigge"
+    },
+    {
+     "style": "plain",
+     "question": "How much log data do we keep for the file storage system, and since when?",
+     "routed": true,
+     "fake_ids_used": 0,
+     "calls": [
+      [
+       "system_profile",
+       "hdfs"
+      ],
+      [
+       "system_profile",
+       "hdfs"
+      ]
+     ],
+     "gate": "passed",
+     "answer_by": "llm",
+     "seconds": 19.3,
+     "answer": "For the HDFS file storage system, 11,175,629 events were recorded from November 9, 2008, to November 11, 2008. The system appears to be functioning well, with a test F1 score of 0.9967 indicating high"
+    },
+    {
+     "style": "plain",
+     "question": "What is the recommended fix for the proxy connection errors?",
+     "routed": true,
+     "fake_ids_used": 0,
+     "calls": [
+      [
+       "find_runbook",
+       "proxifier"
+      ]
+     ],
+     "gate": "passed",
+     "answer_by": "llm",
+     "seconds": 15.4,
+     "answer": "Clients cannot connect through the proxy (RB-PROXY). This is indicated by proxy connection errors (query). Next, check if the proxy server is reachable from the client (PX-1), examine which applicatio"
+    },
+    {
+     "style": "plain",
+     "question": "Please hand A-556cc887c3b081ba to the incident team",
+     "routed": true,
+     "fake_ids_used": 0,
+     "calls": [
+      [
+       "investigate_incident",
+       "openssh"
+      ]
+     ],
+     "gate": "passed",
+     "answer_by": "llm",
+     "seconds": 102.2,
+     "answer": "An authentication failure with multiple failed login attempts is occurring, indicated by events A-556cc887c3b081ba. Next steps include checking auth logs for accepted passwords (E-a567e34394dda40f), b"
+    },
+    {
+     "style": "heldout",
+     "question": "Are there brute-force attempts against our remote access?",
+     "routed": true,
+     "fake_ids_used": 0,
+     "calls": [
+      [
+       "risk_overview",
+       "openssh"
+      ],
+      [
+       "find_runbook",
+       "openssh"
+      ]
+     ],
+     "gate": "passed",
+     "answer_by": "llm",
+     "seconds": 31.6,
+     "answer": "There are signs of brute-force attempts, indicated by the 'high_anomalies_last_day_of_log' value of 0 for the 'openssh' system, suggesting no such attempts were detected. However, the 'SSH brute-force"
+    },
+    {
+     "style": "heldout",
+     "question": "What should we do about the data node problems in the Hadoop cluster?",
+     "routed": true,
+     "fake_ids_used": 0,
+     "calls": [
+      [
+       "find_runbook",
+       "hdfs"
+      ]
+     ],
+     "gate": "passed",
+     "answer_by": "llm",
+     "seconds": 19.9,
+     "answer": "Block write/receive failures on DataNodes are occurring (RB-HDFS-WRITE, HW-1, HW-2, HW-3). Check disk and network health of failing DataNodes, list under-replicated blocks, and consider decommissionin"
+    },
+    {
+     "style": "heldout",
+     "question": "Is the Blue Gene machine likely to have trouble soon?",
+     "routed": false,
+     "fake_ids_used": 0,
+     "calls": [
+      [
+       "system_profile",
+       "bgl"
+      ],
+      [
+       "risk_overview",
+       "bgl"
+      ]
+     ],
+     "gate": "passed",
+     "answer_by": "llm",
+     "seconds": 20.1,
+     "answer": "The Blue Gene (BGL) system is currently at the highest risk band, indicating an 'Incident now' status. It shows 1 high anomaly last day, which is 0.62 times the usual daily rate. For next steps, focus"
+    },
+    {
+     "style": "heldout",
+     "question": "How reliable is anomaly detection for the step-counting app?",
+     "routed": true,
+     "fake_ids_used": 0,
+     "calls": [
+      [
+       "system_profile",
+       "bgl"
+      ],
+      [
+       "system_profile",
+       "healthapp"
+      ],
+      [
+       "system_profile",
+       "healthapp"
+      ]
+     ],
+     "gate": "passed",
+     "answer_by": "llm",
+     "seconds": 17.4,
+     "answer": "The anomaly detection system 'healthapp' had a synthetic detection rate of 77.5% and a false positive rate of 3.7% for 253,394 events between December 23, 2017, and January 3, 2018. This indicates a r"
+    },
+    {
+     "style": "heldout",
+     "question": "The proxy keeps dropping connections, what do we do?",
+     "routed": true,
+     "fake_ids_used": 0,
+     "calls": [
+      [
+       "find_runbook",
+       "proxifier"
+      ]
+     ],
+     "gate": "passed",
+     "answer_by": "llm",
+     "seconds": 11.5,
+     "answer": "The proxy is frequently dropping connections, as indicated by 'Proxy Connection Closed' and 'Proxy Connection Closed with Time' events. Follow actions PX-1, PX-2, and PX-3 from the 'clients cannot con"
+    },
+    {
+     "style": "heldout",
+     "question": "Show me the newest problems on the Windows machines",
+     "routed": true,
+     "fake_ids_used": 0,
+     "calls": [
+      [
+       "top_incidents",
+       "windows"
+      ]
+     ],
+     "gate": "passed",
+     "answer_by": "llm",
+     "seconds": 53.8,
+     "answer": "Newest problems on Windows machines include anomalies A-19d6458fc935e5dd, A-81d414fad9d75aaa, A-33f213ecfb301dbb, A-184c456c9cba482d, and A-af3cdda3b38b45ca, each starting around 2016-10-25 14:20. The"
+    }
+   ]
+  }
+ }
+}

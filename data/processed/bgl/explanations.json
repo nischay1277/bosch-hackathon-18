@@ -1,0 +1,1022 @@
+{
+  "A-035328ccc080bf01": {
+    "detector": "LGBM",
+    "shap": [
+      {
+        "feature": "error_rate",
+        "value": 3.50594
+      },
+      {
+        "feature": "p_T55",
+        "value": 3.43381
+      },
+      {
+        "feature": "p_T19",
+        "value": 2.71542
+      },
+      {
+        "feature": "p_T76",
+        "value": 2.40212
+      },
+      {
+        "feature": "p_T6",
+        "value": 1.03165
+      }
+    ],
+    "counterfactual": {
+      "feature": "error_rate",
+      "from_value": 0.96875,
+      "to_value": 0.66667,
+      "flips_to_normal": false,
+      "detector": "LGBM",
+      "new_score": 0.99978,
+      "threshold": 0.00775
+    }
+  },
+  "A-2d006494669b553e": {
+    "detector": "LGBM",
+    "shap": [
+      {
+        "feature": "error_rate",
+        "value": 4.20823
+      },
+      {
+        "feature": "p_T55",
+        "value": 3.29184
+      },
+      {
+        "feature": "p_T6",
+        "value": 1.00677
+      },
+      {
+        "feature": "p_T4",
+        "value": 0.69576
+      },
+      {
+        "feature": "p_T10",
+        "value": 0.44713
+      }
+    ],
+    "counterfactual": {
+      "feature": "error_rate",
+      "from_value": 0.91466,
+      "to_value": 0.66667,
+      "flips_to_normal": false,
+      "detector": "LGBM",
+      "new_score": 0.44494,
+      "threshold": 0.00775
+    }
+  },
+  "A-00f0f3376b09327b": {
+    "detector": "LGBM",
+    "shap": [
+      {
+        "feature": "error_rate",
+        "value": 4.22727
+      },
+      {
+        "feature": "p_T55",
+        "value": 3.29081
+      },
+      {
+        "feature": "p_T6",
+        "value": 1.00525
+      },
+      {
+        "feature": "p_T4",
+        "value": 0.69531
+      },
+      {
+        "feature": "p_T10",
+        "value": 0.44682
+      }
+    ],
+    "counterfactual": {
+      "feature": "error_rate",
+      "from_value": 0.93893,
+      "to_value": 0.66667,
+      "flips_to_normal": false,
+      "detector": "LGBM",
+      "new_score": 0.44494,
+      "threshold": 0.00775
+    }
+  },
+  "A-63450cb3384cf046": {
+    "detector": "LGBM",
+    "shap": [
+      {
+        "feature": "error_rate",
+        "value": 4.25757
+      },
+      {
+        "feature": "p_T55",
+        "value": 3.21635
+      },
+      {
+        "feature": "p_T6",
+        "value": 1.04412
+      },
+      {
+        "feature": "p_T4",
+        "value": 0.71807
+      },
+      {
+        "feature": "p_T10",
+        "value": 0.45116
+      }
+    ],
+    "counterfactual": {
+      "feature": "error_rate",
+      "from_value": 0.90129,
+      "to_value": 0.66667,
+      "flips_to_normal": false,
+      "detector": "LGBM",
+      "new_score": 0.55933,
+      "threshold": 0.00775
+    }
+  },
+  "A-47ea17078cdd0802": {
+    "detector": "LGBM",
+    "shap": [
+      {
+        "feature": "p_T55",
+        "value": 4.57533
+      },
+      {
+        "feature": "error_rate",
+        "value": 4.2587
+      },
+      {
+        "feature": "p_T19",
+        "value": 3.20689
+      },
+      {
+        "feature": "p_T21",
+        "value": 1.78569
+      },
+      {
+        "feature": "p_T4",
+        "value": 0.78557
+      }
+    ],
+    "counterfactual": {
+      "feature": "p_T55",
+      "from_value": 0.02174,
+      "to_value": 0.0,
+      "flips_to_normal": false,
+      "detector": "LGBM",
+      "new_score": 0.99934,
+      "threshold": 0.00775
+    }
+  },
+  "A-947c78c0e552cb11": {
+    "detector": "LGBM",
+    "shap": [
+      {
+        "feature": "p_T55",
+        "value": 4.68353
+      },
+      {
+        "feature": "error_rate",
+        "value": 3.34445
+      },
+      {
+        "feature": "p_T19",
+        "value": 3.16569
+      },
+      {
+        "feature": "p_T21",
+        "value": 1.91665
+      },
+      {
+        "feature": "p_T4",
+        "value": 0.78112
+      }
+    ],
+    "counterfactual": {
+      "feature": "p_T55",
+      "from_value": 0.01887,
+      "to_value": 0.0,
+      "flips_to_normal": false,
+      "detector": "LGBM",
+      "new_score": 0.99823,
+      "threshold": 0.00775
+    }
+  },
+  "A-6bdff502fb9bad02": {
+    "detector": "LGBM",
+    "shap": [
+      {
+        "feature": "p_T55",
+        "value": 3.09484
+      },
+      {
+        "feature": "p_T21",
+        "value": 1.12512
+      },
+      {
+        "feature": "p_T4",
+        "value": 0.84033
+      },
+      {
+        "feature": "p_T19",
+        "value": 0.63241
+      },
+      {
+        "feature": "p_T7",
+        "value": 0.13968
+      }
+    ],
+    "counterfactual": {
+      "feature": "p_T55",
+      "from_value": 0.00391,
+      "to_value": 0.0,
+      "flips_to_normal": true,
+      "detector": "LGBM",
+      "new_score": 0.00047,
+      "threshold": 0.00775
+    }
+  },
+  "A-78832660a3afccc7": {
+    "detector": "LGBM",
+    "shap": [
+      {
+        "feature": "p_T55",
+        "value": 4.57533
+      },
+      {
+        "feature": "error_rate",
+        "value": 4.2587
+      },
+      {
+        "feature": "p_T19",
+        "value": 3.20689
+      },
+      {
+        "feature": "p_T21",
+        "value": 1.78569
+      },
+      {
+        "feature": "p_T4",
+        "value": 0.78557
+      }
+    ],
+    "counterfactual": {
+      "feature": "p_T55",
+      "from_value": 0.02174,
+      "to_value": 0.0,
+      "flips_to_normal": false,
+      "detector": "LGBM",
+      "new_score": 0.99934,
+      "threshold": 0.00775
+    }
+  },
+  "A-0f9f2928ff20424b": {
+    "detector": "LGBM",
+    "shap": [
+      {
+        "feature": "p_T55",
+        "value": 4.70314
+      },
+      {
+        "feature": "p_T19",
+        "value": 3.16692
+      },
+      {
+        "feature": "error_rate",
+        "value": 3.07231
+      },
+      {
+        "feature": "p_T21",
+        "value": 1.91665
+      },
+      {
+        "feature": "p_T4",
+        "value": 0.77782
+      }
+    ],
+    "counterfactual": {
+      "feature": "p_T55",
+      "from_value": 0.01724,
+      "to_value": 0.0,
+      "flips_to_normal": false,
+      "detector": "LGBM",
+      "new_score": 0.99428,
+      "threshold": 0.00775
+    }
+  },
+  "A-21d30a710bb60fb7": {
+    "detector": "LGBM",
+    "shap": [
+      {
+        "feature": "p_T55",
+        "value": 4.57533
+      },
+      {
+        "feature": "error_rate",
+        "value": 4.2587
+      },
+      {
+        "feature": "p_T19",
+        "value": 3.20689
+      },
+      {
+        "feature": "p_T21",
+        "value": 1.78569
+      },
+      {
+        "feature": "p_T4",
+        "value": 0.78557
+      }
+    ],
+    "counterfactual": {
+      "feature": "p_T55",
+      "from_value": 0.02174,
+      "to_value": 0.0,
+      "flips_to_normal": false,
+      "detector": "LGBM",
+      "new_score": 0.99934,
+      "threshold": 0.00775
+    }
+  },
+  "A-8dd6a1eaf1242217": {
+    "detector": "LGBM",
+    "shap": [
+      {
+        "feature": "p_T55",
+        "value": 4.57533
+      },
+      {
+        "feature": "error_rate",
+        "value": 4.2587
+      },
+      {
+        "feature": "p_T19",
+        "value": 3.20689
+      },
+      {
+        "feature": "p_T21",
+        "value": 1.78569
+      },
+      {
+        "feature": "p_T4",
+        "value": 0.78557
+      }
+    ],
+    "counterfactual": {
+      "feature": "p_T55",
+      "from_value": 0.02174,
+      "to_value": 0.0,
+      "flips_to_normal": false,
+      "detector": "LGBM",
+      "new_score": 0.99934,
+      "threshold": 0.00775
+    }
+  },
+  "A-eac59af530c8622a": {
+    "detector": "LGBM",
+    "shap": [
+      {
+        "feature": "p_T55",
+        "value": 7.08615
+      },
+      {
+        "feature": "p_T21",
+        "value": 3.36674
+      },
+      {
+        "feature": "p_T19",
+        "value": 1.90329
+      },
+      {
+        "feature": "p_T4",
+        "value": 1.1802
+      },
+      {
+        "feature": "error_rate",
+        "value": 0.69442
+      }
+    ],
+    "counterfactual": {
+      "feature": "p_T55",
+      "from_value": 0.01282,
+      "to_value": 0.0,
+      "flips_to_normal": false,
+      "detector": "LGBM",
+      "new_score": 0.6604,
+      "threshold": 0.00775
+    }
+  },
+  "A-eccfb55462e98de1": {
+    "detector": "LGBM",
+    "shap": [
+      {
+        "feature": "p_T55",
+        "value": 4.57533
+      },
+      {
+        "feature": "error_rate",
+        "value": 4.2587
+      },
+      {
+        "feature": "p_T19",
+        "value": 3.20689
+      },
+      {
+        "feature": "p_T21",
+        "value": 1.78569
+      },
+      {
+        "feature": "p_T4",
+        "value": 0.78557
+      }
+    ],
+    "counterfactual": {
+      "feature": "p_T55",
+      "from_value": 0.02174,
+      "to_value": 0.0,
+      "flips_to_normal": false,
+      "detector": "LGBM",
+      "new_score": 0.99934,
+      "threshold": 0.00775
+    }
+  },
+  "A-22cf99a62910d593": {
+    "detector": "LGBM",
+    "shap": [
+      {
+        "feature": "p_T55",
+        "value": 4.57533
+      },
+      {
+        "feature": "error_rate",
+        "value": 4.2587
+      },
+      {
+        "feature": "p_T19",
+        "value": 3.20689
+      },
+      {
+        "feature": "p_T21",
+        "value": 1.78569
+      },
+      {
+        "feature": "p_T4",
+        "value": 0.78557
+      }
+    ],
+    "counterfactual": {
+      "feature": "p_T55",
+      "from_value": 0.02174,
+      "to_value": 0.0,
+      "flips_to_normal": false,
+      "detector": "LGBM",
+      "new_score": 0.99934,
+      "threshold": 0.00775
+    }
+  },
+  "A-11639de18fc8114a": {
+    "detector": "LGBM",
+    "shap": [
+      {
+        "feature": "p_T55",
+        "value": 4.67769
+      },
+      {
+        "feature": "error_rate",
+        "value": 3.35172
+      },
+      {
+        "feature": "p_T19",
+        "value": 3.16569
+      },
+      {
+        "feature": "p_T21",
+        "value": 1.87634
+      },
+      {
+        "feature": "p_T4",
+        "value": 0.78655
+      }
+    ],
+    "counterfactual": {
+      "feature": "p_T55",
+      "from_value": 0.02041,
+      "to_value": 0.0,
+      "flips_to_normal": false,
+      "detector": "LGBM",
+      "new_score": 0.99834,
+      "threshold": 0.00775
+    }
+  },
+  "A-a8506a395a5e94b2": {
+    "detector": "LGBM",
+    "shap": [
+      {
+        "feature": "p_T55",
+        "value": 4.52589
+      },
+      {
+        "feature": "error_rate",
+        "value": 4.43081
+      },
+      {
+        "feature": "p_T19",
+        "value": 3.24584
+      },
+      {
+        "feature": "p_T4",
+        "value": 0.69854
+      },
+      {
+        "feature": "p_T6",
+        "value": 0.66462
+      }
+    ],
+    "counterfactual": {
+      "feature": "p_T55",
+      "from_value": 0.02198,
+      "to_value": 0.0,
+      "flips_to_normal": false,
+      "detector": "LGBM",
+      "new_score": 0.99848,
+      "threshold": 0.00775
+    }
+  },
+  "A-cbbd5c99dcc5be3b": {
+    "detector": "LGBM",
+    "shap": [
+      {
+        "feature": "p_T55",
+        "value": 4.5957
+      },
+      {
+        "feature": "error_rate",
+        "value": 4.14518
+      },
+      {
+        "feature": "p_T19",
+        "value": 3.20812
+      },
+      {
+        "feature": "p_T21",
+        "value": 1.78569
+      },
+      {
+        "feature": "p_T4",
+        "value": 0.76708
+      }
+    ],
+    "counterfactual": {
+      "feature": "p_T55",
+      "from_value": 0.02083,
+      "to_value": 0.0,
+      "flips_to_normal": false,
+      "detector": "LGBM",
+      "new_score": 0.99854,
+      "threshold": 0.00775
+    }
+  },
+  "A-9778c73f99aee1f4": {
+    "detector": "LGBM",
+    "shap": [
+      {
+        "feature": "p_T55",
+        "value": 4.57533
+      },
+      {
+        "feature": "error_rate",
+        "value": 4.2587
+      },
+      {
+        "feature": "p_T19",
+        "value": 3.20689
+      },
+      {
+        "feature": "p_T21",
+        "value": 1.78569
+      },
+      {
+        "feature": "p_T4",
+        "value": 0.78557
+      }
+    ],
+    "counterfactual": {
+      "feature": "p_T55",
+      "from_value": 0.02174,
+      "to_value": 0.0,
+      "flips_to_normal": false,
+      "detector": "LGBM",
+      "new_score": 0.99934,
+      "threshold": 0.00775
+    }
+  },
+  "A-76ee5cef929527d1": {
+    "detector": "LGBM",
+    "shap": [
+      {
+        "feature": "p_T55",
+        "value": 4.54231
+      },
+      {
+        "feature": "error_rate",
+        "value": 3.97246
+      },
+      {
+        "feature": "p_T19",
+        "value": 3.20689
+      },
+      {
+        "feature": "p_T21",
+        "value": 1.81864
+      },
+      {
+        "feature": "p_T4",
+        "value": 0.77732
+      }
+    ],
+    "counterfactual": {
+      "feature": "p_T55",
+      "from_value": 0.01613,
+      "to_value": 0.0,
+      "flips_to_normal": false,
+      "detector": "LGBM",
+      "new_score": 0.99825,
+      "threshold": 0.00775
+    }
+  },
+  "A-57eee4aa0ab26f87": {
+    "detector": "LGBM",
+    "shap": [
+      {
+        "feature": "p_T55",
+        "value": 7.3465
+      },
+      {
+        "feature": "error_rate",
+        "value": 4.46244
+      },
+      {
+        "feature": "p_T6",
+        "value": 0.91574
+      },
+      {
+        "feature": "p_T4",
+        "value": 0.67541
+      },
+      {
+        "feature": "p_T10",
+        "value": 0.49842
+      }
+    ],
+    "counterfactual": {
+      "feature": "p_T55",
+      "from_value": 0.04762,
+      "to_value": 0.0,
+      "flips_to_normal": false,
+      "detector": "LGBM",
+      "new_score": 0.38687,
+      "threshold": 0.00775
+    }
+  },
+  "A-a5372c2b96eae2e4": {
+    "detector": "LGBM",
+    "shap": [
+      {
+        "feature": "error_rate",
+        "value": 5.30792
+      },
+      {
+        "feature": "p_T55",
+        "value": 3.11486
+      },
+      {
+        "feature": "p_T6",
+        "value": 0.86485
+      },
+      {
+        "feature": "p_T4",
+        "value": 0.65726
+      },
+      {
+        "feature": "p_T10",
+        "value": 0.48414
+      }
+    ],
+    "counterfactual": {
+      "feature": "error_rate",
+      "from_value": 1.0,
+      "to_value": 0.66667,
+      "flips_to_normal": false,
+      "detector": "LGBM",
+      "new_score": 0.45712,
+      "threshold": 0.00775
+    }
+  },
+  "A-9bd77d281c32b3df": {
+    "detector": "LGBM",
+    "shap": [
+      {
+        "feature": "error_rate",
+        "value": 5.30792
+      },
+      {
+        "feature": "p_T55",
+        "value": 3.11486
+      },
+      {
+        "feature": "p_T6",
+        "value": 0.86485
+      },
+      {
+        "feature": "p_T4",
+        "value": 0.65726
+      },
+      {
+        "feature": "p_T10",
+        "value": 0.48414
+      }
+    ],
+    "counterfactual": {
+      "feature": "error_rate",
+      "from_value": 1.0,
+      "to_value": 0.66667,
+      "flips_to_normal": false,
+      "detector": "LGBM",
+      "new_score": 0.45712,
+      "threshold": 0.00775
+    }
+  },
+  "A-58c51fe15947f042": {
+    "detector": "LGBM",
+    "shap": [
+      {
+        "feature": "error_rate",
+        "value": 5.30792
+      },
+      {
+        "feature": "p_T55",
+        "value": 3.11486
+      },
+      {
+        "feature": "p_T6",
+        "value": 0.86485
+      },
+      {
+        "feature": "p_T4",
+        "value": 0.65726
+      },
+      {
+        "feature": "p_T10",
+        "value": 0.48414
+      }
+    ],
+    "counterfactual": {
+      "feature": "error_rate",
+      "from_value": 1.0,
+      "to_value": 0.66667,
+      "flips_to_normal": false,
+      "detector": "LGBM",
+      "new_score": 0.45712,
+      "threshold": 0.00775
+    }
+  },
+  "A-ce0d7a476123192c": {
+    "detector": "LGBM",
+    "shap": [
+      {
+        "feature": "error_rate",
+        "value": 3.82987
+      },
+      {
+        "feature": "p_T6",
+        "value": 0.70826
+      },
+      {
+        "feature": "p_T10",
+        "value": 0.49064
+      },
+      {
+        "feature": "p_T5",
+        "value": 0.43923
+      },
+      {
+        "feature": "p_T4",
+        "value": 0.40734
+      }
+    ],
+    "counterfactual": {
+      "feature": "error_rate",
+      "from_value": 0.92517,
+      "to_value": 0.66667,
+      "flips_to_normal": true,
+      "detector": "LGBM",
+      "new_score": 0.00332,
+      "threshold": 0.00775
+    }
+  },
+  "A-d904de1ba1e4e108": {
+    "detector": "LGBM",
+    "shap": [
+      {
+        "feature": "error_rate",
+        "value": 3.82987
+      },
+      {
+        "feature": "p_T6",
+        "value": 0.70826
+      },
+      {
+        "feature": "p_T10",
+        "value": 0.49064
+      },
+      {
+        "feature": "p_T5",
+        "value": 0.43923
+      },
+      {
+        "feature": "p_T4",
+        "value": 0.40734
+      }
+    ],
+    "counterfactual": {
+      "feature": "error_rate",
+      "from_value": 0.92517,
+      "to_value": 0.66667,
+      "flips_to_normal": true,
+      "detector": "LGBM",
+      "new_score": 0.00332,
+      "threshold": 0.00775
+    }
+  },
+  "A-4a544b3bb711c57a": {
+    "detector": "LGBM",
+    "shap": [
+      {
+        "feature": "error_rate",
+        "value": 3.73494
+      },
+      {
+        "feature": "p_T6",
+        "value": 0.70826
+      },
+      {
+        "feature": "p_T10",
+        "value": 0.49064
+      },
+      {
+        "feature": "p_T5",
+        "value": 0.43923
+      },
+      {
+        "feature": "p_T4",
+        "value": 0.40734
+      }
+    ],
+    "counterfactual": {
+      "feature": "error_rate",
+      "from_value": 0.91892,
+      "to_value": 0.66667,
+      "flips_to_normal": true,
+      "detector": "LGBM",
+      "new_score": 0.00332,
+      "threshold": 0.00775
+    }
+  },
+  "A-5a394c258d75e067": {
+    "detector": "LGBM",
+    "shap": [
+      {
+        "feature": "error_rate",
+        "value": 3.82987
+      },
+      {
+        "feature": "p_T6",
+        "value": 0.70826
+      },
+      {
+        "feature": "p_T10",
+        "value": 0.49064
+      },
+      {
+        "feature": "p_T5",
+        "value": 0.43923
+      },
+      {
+        "feature": "p_T4",
+        "value": 0.40734
+      }
+    ],
+    "counterfactual": {
+      "feature": "error_rate",
+      "from_value": 0.92517,
+      "to_value": 0.66667,
+      "flips_to_normal": true,
+      "detector": "LGBM",
+      "new_score": 0.00332,
+      "threshold": 0.00775
+    }
+  },
+  "A-2f956a6256eee3f2": {
+    "detector": "LGBM",
+    "shap": [
+      {
+        "feature": "error_rate",
+        "value": 3.7324
+      },
+      {
+        "feature": "p_T6",
+        "value": 0.70826
+      },
+      {
+        "feature": "p_T10",
+        "value": 0.49054
+      },
+      {
+        "feature": "p_T5",
+        "value": 0.44187
+      },
+      {
+        "feature": "p_T4",
+        "value": 0.40734
+      }
+    ],
+    "counterfactual": {
+      "feature": "error_rate",
+      "from_value": 0.90667,
+      "to_value": 0.66667,
+      "flips_to_normal": true,
+      "detector": "LGBM",
+      "new_score": 0.00332,
+      "threshold": 0.00775
+    }
+  },
+  "A-712226324c836ce0": {
+    "detector": "LGBM",
+    "shap": [
+      {
+        "feature": "error_rate",
+        "value": 3.82987
+      },
+      {
+        "feature": "p_T6",
+        "value": 0.70826
+      },
+      {
+        "feature": "p_T10",
+        "value": 0.49064
+      },
+      {
+        "feature": "p_T5",
+        "value": 0.43923
+      },
+      {
+        "feature": "p_T4",
+        "value": 0.40734
+      }
+    ],
+    "counterfactual": {
+      "feature": "error_rate",
+      "from_value": 0.91892,
+      "to_value": 0.66667,
+      "flips_to_normal": true,
+      "detector": "LGBM",
+      "new_score": 0.00332,
+      "threshold": 0.00775
+    }
+  },
+  "A-81eff68455085223": {
+    "detector": "LGBM",
+    "shap": [
+      {
+        "feature": "error_rate",
+        "value": 3.82987
+      },
+      {
+        "feature": "p_T6",
+        "value": 0.70826
+      },
+      {
+        "feature": "p_T10",
+        "value": 0.49064
+      },
+      {
+        "feature": "p_T5",
+        "value": 0.43923
+      },
+      {
+        "feature": "p_T4",
+        "value": 0.40734
+      }
+    ],
+    "counterfactual": {
+      "feature": "error_rate",
+      "from_value": 0.91892,
+      "to_value": 0.66667,
+      "flips_to_normal": true,
+      "detector": "LGBM",
+      "new_score": 0.00332,
+      "threshold": 0.00775
+    }
+  }
+}

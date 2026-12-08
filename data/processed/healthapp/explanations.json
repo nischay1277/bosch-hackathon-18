@@ -1,0 +1,240 @@
+{
+  "A-459327f753e0042b": {
+    "detector": "D5",
+    "shap": [
+      {
+        "feature": "p_T47",
+        "value": 0.3239
+      },
+      {
+        "feature": "p_T18",
+        "value": 0.28581
+      },
+      {
+        "feature": "p_T17",
+        "value": 0.25252
+      },
+      {
+        "feature": "p_T26",
+        "value": 0.20259
+      },
+      {
+        "feature": "p_T28",
+        "value": 0.20247
+      }
+    ],
+    "counterfactual": {
+      "feature": "p_T47",
+      "from_value": 0.0122,
+      "to_value": 0.0,
+      "flips_to_normal": true,
+      "detector": "D5",
+      "new_score": 0.66167,
+      "threshold": 0.66201
+    }
+  },
+  "A-23ba1de1c0ec2a8e": {
+    "detector": "D5",
+    "shap": [
+      {
+        "feature": "p_T47",
+        "value": 0.32343
+      },
+      {
+        "feature": "p_T18",
+        "value": 0.28732
+      },
+      {
+        "feature": "p_T17",
+        "value": 0.23622
+      },
+      {
+        "feature": "c_T75",
+        "value": 0.2064
+      },
+      {
+        "feature": "c_T11",
+        "value": 0.20596
+      }
+    ],
+    "counterfactual": {
+      "feature": "p_T47",
+      "from_value": 0.01183,
+      "to_value": 0.0,
+      "flips_to_normal": true,
+      "detector": "D5",
+      "new_score": 0.65579,
+      "threshold": 0.66201
+    }
+  },
+  "A-fe29f5a7f8290fa2": {
+    "detector": "D5",
+    "shap": [
+      {
+        "feature": "p_T18",
+        "value": 0.28123
+      },
+      {
+        "feature": "p_T47",
+        "value": 0.27761
+      },
+      {
+        "feature": "c_T37",
+        "value": 0.27013
+      },
+      {
+        "feature": "p_T45",
+        "value": 0.20895
+      },
+      {
+        "feature": "c_T42",
+        "value": 0.20805
+      }
+    ],
+    "counterfactual": {
+      "feature": "p_T18",
+      "from_value": 0.01657,
+      "to_value": 0.0,
+      "flips_to_normal": false,
+      "detector": "D5",
+      "new_score": 0.67584,
+      "threshold": 0.66201
+    }
+  },
+  "A-efb1b325adf8a351": {
+    "detector": "D5",
+    "shap": [
+      {
+        "feature": "p_T47",
+        "value": 0.29387
+      },
+      {
+        "feature": "p_T18",
+        "value": 0.28846
+      },
+      {
+        "feature": "c_T37",
+        "value": 0.27338
+      },
+      {
+        "feature": "c_T42",
+        "value": 0.23775
+      },
+      {
+        "feature": "p_T17",
+        "value": 0.23095
+      }
+    ],
+    "counterfactual": {
+      "feature": "p_T47",
+      "from_value": 0.01479,
+      "to_value": 0.0,
+      "flips_to_normal": false,
+      "detector": "D5",
+      "new_score": 0.66894,
+      "threshold": 0.66201
+    }
+  },
+  "A-dca57e805a7f9bb1": {
+    "detector": "D5",
+    "shap": [
+      {
+        "feature": "p_T18",
+        "value": 0.28606
+      },
+      {
+        "feature": "c_T37",
+        "value": 0.27328
+      },
+      {
+        "feature": "p_T47",
+        "value": 0.21701
+      },
+      {
+        "feature": "c_T16",
+        "value": 0.21393
+      },
+      {
+        "feature": "c_T42",
+        "value": 0.21312
+      }
+    ],
+    "counterfactual": {
+      "feature": "p_T18",
+      "from_value": 0.01635,
+      "to_value": 0.0,
+      "flips_to_normal": false,
+      "detector": "D5",
+      "new_score": 0.667,
+      "threshold": 0.66201
+    }
+  },
+  "A-c3e7e040765f0e81": {
+    "detector": "D5",
+    "shap": [
+      {
+        "feature": "p_T47",
+        "value": 0.30116
+      },
+      {
+        "feature": "c_T37",
+        "value": 0.25282
+      },
+      {
+        "feature": "p_T18",
+        "value": 0.21658
+      },
+      {
+        "feature": "c_T42",
+        "value": 0.21057
+      },
+      {
+        "feature": "p_T26",
+        "value": 0.20385
+      }
+    ],
+    "counterfactual": {
+      "feature": "p_T47",
+      "from_value": 0.01216,
+      "to_value": 0.0,
+      "flips_to_normal": false,
+      "detector": "D5",
+      "new_score": 0.66307,
+      "threshold": 0.66201
+    }
+  },
+  "A-764fabbcf7a3f13a": {
+    "detector": "D5",
+    "shap": [
+      {
+        "feature": "p_T47",
+        "value": 0.32343
+      },
+      {
+        "feature": "p_T18",
+        "value": 0.28732
+      },
+      {
+        "feature": "p_T17",
+        "value": 0.24006
+      },
+      {
+        "feature": "c_T75",
+        "value": 0.20982
+      },
+      {
+        "feature": "c_T11",
+        "value": 0.20596
+      }
+    ],
+    "counterfactual": {
+      "feature": "p_T47",
+      "from_value": 0.01176,
+      "to_value": 0.0,
+      "flips_to_normal": true,
+      "detector": "D5",
+      "new_score": 0.65602,
+      "threshold": 0.66201
+    }
+  }
+}

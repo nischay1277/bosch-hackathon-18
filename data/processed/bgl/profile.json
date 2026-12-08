@@ -1,0 +1,144 @@
+{
+  "dataset": "bgl",
+  "archive": "BGL.zip",
+  "file": "BGL.log",
+  "labelled": true,
+  "lines_read": 4747963,
+  "total_lines_in_file": 4747963,
+  "events": 4713493,
+  "time_from": "2005-06-03 15:42:50.363779",
+  "time_to": "2006-01-04 08:00:05.233639",
+  "time_span": "214 days, 16:17:14.869860",
+  "header_split_pct": 99.274,
+  "unparsed": 34470,
+  "continuation": 0,
+  "unparsed_rate_pct": 0.726,
+  "parse_seconds": 79.9,
+  "lines_per_sec": 59458,
+  "projected_minutes": 1.0,
+  "sliced_at_line": null,
+  "archive_truncated": false,
+  "max_lines": null,
+  "year_assumed": null,
+  "layout_source": "builtin",
+  "components": 14,
+  "top_components": [
+    {
+      "component": "KERNEL",
+      "lines": 4290181
+    },
+    {
+      "component": "APP",
+      "lines": 228536
+    },
+    {
+      "component": "DISCOVERY",
+      "lines": 97172
+    },
+    {
+      "component": "MMCS",
+      "lines": 88930
+    },
+    {
+      "component": "HARDWARE",
+      "lines": 5148
+    }
+  ],
+  "levels": {
+    "INFO": 3701880,
+    "FATAL": 854658,
+    "ERROR": 133282,
+    "WARN": 23357,
+    "KILL": 306,
+    "MICROSECONDS": 4,
+    "SINGLE": 4,
+    "0X00544EB8,": 2
+  },
+  "error_lines": 1224541,
+  "warn_lines": 34585,
+  "new_template_lines": 1167581,
+  "templates_learned": 354,
+  "templates_new_after_freeze": 806,
+  "lines_by_category": {
+    "other": 3987604,
+    "error": 705786,
+    "warning": 11228,
+    "timeout": 4672,
+    "restart": 4203
+  },
+  "top_templates": [
+    {
+      "template_id": 3,
+      "text": "generating <*>",
+      "lines": 1706751,
+      "category": "other"
+    },
+    {
+      "template_id": 100071,
+      "text": "iar <*> dear <*>",
+      "lines": 442966,
+      "category": "other"
+    },
+    {
+      "template_id": 11,
+      "text": "<NUM> double-hummer alignment exceptions",
+      "lines": 295764,
+      "category": "other"
+    },
+    {
+      "template_id": 221,
+      "text": "<NUM> floating point alignment exceptions",
+      "lines": 267725,
+      "category": "other"
+    },
+    {
+      "template_id": 6,
+      "text": "CE sym <NUM>, at <HEX>, mask <HEX>",
+      "lines": 201206,
+      "category": "other"
+    },
+    {
+      "template_id": 18,
+      "text": "data TLB error interrupt",
+      "lines": 152734,
+      "category": "error"
+    },
+    {
+      "template_id": 100618,
+      "text": "<NUM> microseconds spent in the rbs signal handler during <NUM> calls. <NUM> microseconds was the maximum time for a single instance of a correctable ddr.",
+      "lines": 135092,
+      "category": "other"
+    },
+    {
+      "template_id": 100619,
+      "text": "<NUM> total interrupts. <NUM> critical input interrupts. <NUM> microseconds total spent on critical input interrupts, <NUM> microseconds max time in a critical input interrupt.",
+      "lines": 135092,
+      "category": "other"
+    },
+    {
+      "template_id": 1,
+      "text": "instruction cache parity error corrected",
+      "lines": 105924,
+      "category": "error"
+    },
+    {
+      "template_id": 100021,
+      "text": "idoproxydb hit ASSERT condition: ASSERT <*> Source <*> Source line=<NUM> Function=int <*> <*>",
+      "lines": 84250,
+      "category": "other"
+    }
+  ],
+  "unit_type": "node_window",
+  "window": "30min",
+  "units_per_split": {
+    "train": 53208,
+    "val": 17736,
+    "test": 17736
+  },
+  "label_ratio_lines": 0.07393,
+  "anomaly_ratio_by_split": {
+    "test": 0.21843,
+    "val": 0.0848,
+    "train": 0.21822
+  }
+}

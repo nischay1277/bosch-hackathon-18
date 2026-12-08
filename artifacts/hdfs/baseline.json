@@ -1,0 +1,31 @@
+{
+  "unit_type": "session",
+  "window": null,
+  "units_per_split": {
+    "train": 345036,
+    "test": 115013,
+    "val": 115012
+  },
+  "metrics": {
+    "n_lines": {
+      "median": 19.0,
+      "mad": 1.0
+    },
+    "n_error": {
+      "median": 0.0,
+      "mad": 0.0
+    },
+    "n_warn": {
+      "median": 0.0,
+      "mad": 0.0
+    },
+    "error_rate": {
+      "median": 0.0,
+      "mad": 0.0
+    },
+    "n_new_templates": {
+      "median": 0.0,
+      "mad": 0.0
+    }
+  }
+}

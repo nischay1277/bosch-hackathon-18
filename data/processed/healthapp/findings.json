@@ -1,0 +1,375 @@
+{
+  "dataset_profile": {
+    "events": 253394,
+    "time_from": "2017-12-23 22:15:29.606000",
+    "time_to": "2018-01-03 09:59:00.950000",
+    "time_span": "10 days, 11:43:31.344000",
+    "components": 35,
+    "unit_type": "window",
+    "window": "5min",
+    "templates_learned": 172,
+    "templates_new_after_freeze": 31,
+    "header_split_pct": 100.0,
+    "units_per_split": {
+      "train": 1378,
+      "val": 460,
+      "test": 460
+    },
+    "year_assumed": null,
+    "archive_truncated": false,
+    "sliced_at_line": null
+  },
+  "top_anomalies": [
+    {
+      "dataset": "healthapp",
+      "anomaly": {
+        "anomaly_id": "A-d5ecfa4e83b09be4",
+        "unit_id": "2018-01-02 18:50:00",
+        "start": "2018-01-02T18:50:00",
+        "end": "2018-01-02T18:55:00",
+        "detectors": [
+          "D1",
+          "D2"
+        ],
+        "score": 3.0,
+        "severity": "High",
+        "reason": "D1: 19 new event types; D2: event-mix distance 0.591 (limit 0.070)",
+        "evidence_ids": [
+          "E-685a9ce6404efa19",
+          "E-a351602c8aa7acf7",
+          "E-71e4b29192af4366"
+        ]
+      },
+      "evidence": [
+        {
+          "evidence_id": "E-685a9ce6404efa19",
+          "kind": "window_stats",
+          "ref": "units.parquet unit_id=2018-01-02 18:50:00",
+          "summary": "327 lines (z=1.3), 0 error lines (z=0.0), 19 new event types; split=test"
+        },
+        {
+          "evidence_id": "E-a351602c8aa7acf7",
+          "kind": "log_lines",
+          "ref": "HealthApp.log lines 234781-235107",
+          "summary": "234809: 201812-18:52:58:966|Step_SPUtils|30002312|setFirstStartDaemonFromUI  success: true | 234810: 201812-18:52:58:966|Step_DaemonService|30002312|onStartCommand Intent { pkg=com.huawei.health cmp=com.huawei.health/.manager.DaemonService (has extras) } | 234814: 201812-18:52:59:346|HiH_HiHealthBinder|30002312|subscribeHiHealthData() checkAppType  0 appID = 1 | 234815: 201812-18:52:59:470|Step_CounterRemoteProxy|30002312|switchTrackMonitor false | 234820: 201812-18:52:59:502|HiH_HiHealthBinder|30002312|fetchPhoneDataClient"
+        },
+        {
+          "evidence_id": "E-71e4b29192af4366",
+          "kind": "template",
+          "ref": "counts.parquet unit_id=2018-01-02 18:50:00 top templates",
+          "summary": "T17 x120 (expected 3.6) [Get Binder Package]: getBinderPackageName packageName = com.huawei.health; T151 x39 (expected 0.0) [getStringHuid who is com huawei health]: getStringHuid() who is com.huawei.health; T100015 x16 (expected 0.0) [readHiHealthData checkAppType appID id time]: readHiHealthData() checkAppType <NUM> appID = <NUM> id = <NUM> time = <NUM>"
+        }
+      ],
+      "shap_top_k": [],
+      "counterfactual": null
+    },
+    {
+      "dataset": "healthapp",
+      "anomaly": {
+        "anomaly_id": "A-8c5d93f18f5583ae",
+        "unit_id": "2018-01-02 18:55:00",
+        "start": "2018-01-02T18:55:00",
+        "end": "2018-01-02T19:00:00",
+        "detectors": [
+          "D1",
+          "D2"
+        ],
+        "score": 3.0,
+        "severity": "High",
+        "reason": "D1: 13 new event types; D2: event-mix distance 0.410 (limit 0.070)",
+        "evidence_ids": [
+          "E-dd1f6b9d843a99d1",
+          "E-0e3c000ee0aae563",
+          "E-b6b4cde879347742"
+        ]
+      },
+      "evidence": [
+        {
+          "evidence_id": "E-dd1f6b9d843a99d1",
+          "kind": "window_stats",
+          "ref": "units.parquet unit_id=2018-01-02 18:55:00",
+          "summary": "183 lines (z=1.1), 0 error lines (z=0.0), 13 new event types; split=test"
+        },
+        {
+          "evidence_id": "E-0e3c000ee0aae563",
+          "kind": "log_lines",
+          "ref": "HealthApp.log lines 235108-235290",
+          "summary": "235120: 201812-18:55:1:443|HiH_HiHealthBinder|30002312|readHiHealthData() checkAppType  0 appID = 1 id = 1 time = 1514890501426 | 235121: 201812-18:55:1:443|HiH_HiHealthBinder|30002312|readHiHealthData() readOption = HiDataReadOption{startTime=1514822400000, endTime=1514908799999, type=[2], count  | 235123: 201812-18:55:1:446|HiH_HiHealthBinder|30002312|aggregateHiHealthData() checkAppType  0 appID = 1 id = 1 time= 1514890501429 | 235124: 201812-18:55:1:446|HiH_HiHealthBinder|30002312|aggregateHiHealthData aggregateOption is HiAggregateOption{startTime=0, endTime=1514890501424, type=[42003, 42005 | 235125: 201812-18:55:1:451|HiH_HiHealthBinder|30002312|aggregateHiHealthData() time = 1514890501429, totalTime = 22"
+        },
+        {
+          "evidence_id": "E-b6b4cde879347742",
+          "kind": "template",
+          "ref": "counts.parquet unit_id=2018-01-02 18:55:00 top templates",
+          "summary": "T17 x42 (expected 2.0) [Get Binder Package]: getBinderPackageName packageName = com.huawei.health; T151 x15 (expected 0.0) [getStringHuid who is com huawei health]: getStringHuid() who is com.huawei.health; T1 x9 (expected 22.3) [Stand Step Changed]: onStandStepChanged <NUM>"
+        }
+      ],
+      "shap_top_k": [],
+      "counterfactual": null
+    },
+    {
+      "dataset": "healthapp",
+      "anomaly": {
+        "anomaly_id": "A-713a0ea5766f586b",
+        "unit_id": "2017-12-31 10:05:00",
+        "start": "2017-12-31T10:05:00",
+        "end": "2017-12-31T10:10:00",
+        "detectors": [
+          "D1",
+          "D2"
+        ],
+        "score": 2.4255,
+        "severity": "High",
+        "reason": "D1: 3 new event types; D2: event-mix distance 0.086 (limit 0.070)",
+        "evidence_ids": [
+          "E-7a14b975987a5181",
+          "E-280e91ecaf3277a7",
+          "E-5371b1438dc67394"
+        ]
+      },
+      "evidence": [
+        {
+          "evidence_id": "E-7a14b975987a5181",
+          "kind": "window_stats",
+          "ref": "units.parquet unit_id=2017-12-31 10:05:00",
+          "summary": "140 lines (z=1.0), 0 error lines (z=0.0), 3 new event types; split=val"
+        },
+        {
+          "evidence_id": "E-280e91ecaf3277a7",
+          "kind": "log_lines",
+          "ref": "HealthApp.log lines 179317-179456",
+          "summary": "179380: 20171231-10:6:33:347|Step_StandStepDataManager|30002312|context=com.huawei.health.manager.DaemonService@191aeab | 179394: 20171231-10:6:33:354|Step_StandStepDataManager|30002312|tryToReloadTodayBasicSteps1514685993348|0|3363|0 | 179427: 20171231-10:6:33:423|Step_MidwareStepCounter|30002312|registerLogCallback com.huawei.health.c.c@8e48250 cb:com.huawei.health.b.a.g@1570a6f | 179317: 20171231-10:6:33:225|Step_StaticReceiver|30002312|onReceive action: android.intent.action.BOOT_COMPLETED | 179318: 20171231-10:6:33:231|Step_SPUtils|30002312|setDeviceShutDownValue shutDownTime=0,isShutDown=false"
+        },
+        {
+          "evidence_id": "E-5371b1438dc67394",
+          "kind": "template",
+          "ref": "counts.parquet unit_id=2017-12-31 10:05:00 top templates",
+          "summary": "T1 x7 (expected 17.0) [Stand Step Changed]: onStandStepChanged <NUM>; T6 x5 (expected 15.2) [Today's Total Steps]: getTodayTotalDetailSteps = <NUM>##<NUM>##<NUM>##<NUM>##<NUM>##<NUM>; T2 x5 (expected 22.9) [Extend Log]: onExtend:<NUM> <NUM> <NUM> <NUM>"
+        }
+      ],
+      "shap_top_k": [],
+      "counterfactual": null
+    },
+    {
+      "dataset": "healthapp",
+      "anomaly": {
+        "anomaly_id": "A-459327f753e0042b",
+        "unit_id": "2018-01-02 14:00:00",
+        "start": "2018-01-02T14:00:00",
+        "end": "2018-01-02T14:05:00",
+        "detectors": [
+          "D3",
+          "D5"
+        ],
+        "score": 2.1031,
+        "severity": "High",
+        "reason": "D3: 3 error lines (z=11.4), 164 lines (z=1.1); D5: isolation score 0.668 (limit 0.662)",
+        "evidence_ids": [
+          "E-6933158479593634",
+          "E-2bbb4499adf1a856",
+          "E-27ecc35a4543b6b3",
+          "E-75f1667db1fbca2c",
+          "E-6ad1bf53d610bc8b"
+        ]
+      },
+      "evidence": [
+        {
+          "evidence_id": "E-6933158479593634",
+          "kind": "window_stats",
+          "ref": "units.parquet unit_id=2018-01-02 14:00:00",
+          "summary": "164 lines (z=1.1), 3 error lines (z=11.4), 0 new event types; split=test"
+        },
+        {
+          "evidence_id": "E-2bbb4499adf1a856",
+          "kind": "log_lines",
+          "ref": "HealthApp.log lines 223800-223963",
+          "summary": "223830: 201812-14:1:36:331|HiH_HiHealthDataInsertStore|30002312|saveHealthDetailData() saveOneDetailData fail hiHealthData = 1514822400000,type = 40005 | 223841: 201812-14:1:36:356|HiH_HiHealthBinder|30002312|insertHiHealthData() bulkSaveDetailHiHealthData fail errorCode = 4,errorMessage = ERR_DATA_INSERT  | 223843: 201812-14:1:36:356|Step_LSC|30002312|uploadStaticsToDB failed message=true | 223800: 201812-14:0:18:813|Step_LSC|30002312|processHandleBroadcastAction action:android.intent.action.TIME_TICK | 223801: 201812-14:1:36:279|Step_LSC|30002312|onStandStepChanged 22367"
+        },
+        {
+          "evidence_id": "E-27ecc35a4543b6b3",
+          "kind": "template",
+          "ref": "counts.parquet unit_id=2018-01-02 14:00:00 top templates",
+          "summary": "T23 x38 (expected 4.3) [New Date Set]: new date =<NUM>, <*>; T17 x12 (expected 1.8) [Get Binder Package]: getBinderPackageName packageName = com.huawei.health; T16 x9 (expected 1.2) [Upload One Minute Data]: upLoadOneMinuteDataToEngine time=<NUM>,<NUM>,<NUM>,<NUM>,<NUM>"
+        },
+        {
+          "evidence_id": "E-75f1667db1fbca2c",
+          "kind": "shap",
+          "ref": "D5 SHAP unit_id=2018-01-02 14:00:00",
+          "summary": "p_T47 +0.324, p_T18 +0.286, p_T17 +0.253, p_T26 +0.203, p_T28 +0.202"
+        },
+        {
+          "evidence_id": "E-6ad1bf53d610bc8b",
+          "kind": "counterfactual",
+          "ref": "D5 counterfactual unit_id=2018-01-02 14:00:00",
+          "summary": "set p_T47 from 0.0122 to the training median 0.0 -> score 0.66167 vs threshold 0.66201: back to normal"
+        }
+      ],
+      "shap_top_k": [
+        {
+          "feature": "p_T47",
+          "value": 0.3239
+        },
+        {
+          "feature": "p_T18",
+          "value": 0.28581
+        },
+        {
+          "feature": "p_T17",
+          "value": 0.25252
+        },
+        {
+          "feature": "p_T26",
+          "value": 0.20259
+        },
+        {
+          "feature": "p_T28",
+          "value": 0.20247
+        }
+      ],
+      "counterfactual": {
+        "feature": "p_T47",
+        "from_value": 0.0122,
+        "to_value": 0.0,
+        "flips_to_normal": true
+      }
+    },
+    {
+      "dataset": "healthapp",
+      "anomaly": {
+        "anomaly_id": "A-23ba1de1c0ec2a8e",
+        "unit_id": "2018-01-02 12:15:00",
+        "start": "2018-01-02T12:15:00",
+        "end": "2018-01-02T12:20:00",
+        "detectors": [
+          "D3",
+          "D5"
+        ],
+        "score": 2.1001,
+        "severity": "High",
+        "reason": "D3: 3 error lines (z=11.4), 169 lines (z=1.1); D5: isolation score 0.663 (limit 0.662)",
+        "evidence_ids": [
+          "E-3fd00306aacca093",
+          "E-6d871275020065f5",
+          "E-01d2d415addd871c",
+          "E-69e4c70e9bd1146b",
+          "E-90ae8c7b4f65133f"
+        ]
+      },
+      "evidence": [
+        {
+          "evidence_id": "E-3fd00306aacca093",
+          "kind": "window_stats",
+          "ref": "units.parquet unit_id=2018-01-02 12:15:00",
+          "summary": "169 lines (z=1.1), 3 error lines (z=11.4), 0 new event types; split=test"
+        },
+        {
+          "evidence_id": "E-6d871275020065f5",
+          "kind": "log_lines",
+          "ref": "HealthApp.log lines 222235-222403",
+          "summary": "222275: 201812-12:15:57:301|HiH_HiHealthDataInsertStore|30002312|saveHealthDetailData() saveOneDetailData fail hiHealthData = 1514822400000,type = 40005 | 222281: 201812-12:15:57:319|HiH_HiHealthBinder|30002312|insertHiHealthData() bulkSaveDetailHiHealthData fail errorCode = 4,errorMessage = ERR_DATA_INSERT  | 222284: 201812-12:15:57:320|Step_LSC|30002312|uploadStaticsToDB failed message=true | 222235: 201812-12:15:35:384|Step_LSC|30002312|processHandleBroadcastAction action:android.intent.action.TIME_TICK | 222236: 201812-12:15:57:263|Step_LSC|30002312|onStandStepChanged 20961"
+        },
+        {
+          "evidence_id": "E-01d2d415addd871c",
+          "kind": "template",
+          "ref": "counts.parquet unit_id=2018-01-02 12:15:00 top templates",
+          "summary": "T23 x38 (expected 4.4) [New Date Set]: new date =<NUM>, <*>; T17 x12 (expected 1.9) [Get Binder Package]: getBinderPackageName packageName = com.huawei.health; T2 x11 (expected 27.7) [Extend Log]: onExtend:<NUM> <NUM> <NUM> <NUM>"
+        },
+        {
+          "evidence_id": "E-69e4c70e9bd1146b",
+          "kind": "shap",
+          "ref": "D5 SHAP unit_id=2018-01-02 12:15:00",
+          "summary": "p_T47 +0.323, p_T18 +0.287, p_T17 +0.236, c_T75 +0.206, c_T11 +0.206"
+        },
+        {
+          "evidence_id": "E-90ae8c7b4f65133f",
+          "kind": "counterfactual",
+          "ref": "D5 counterfactual unit_id=2018-01-02 12:15:00",
+          "summary": "set p_T47 from 0.01183 to the training median 0.0 -> score 0.65579 vs threshold 0.66201: back to normal"
+        }
+      ],
+      "shap_top_k": [
+        {
+          "feature": "p_T47",
+          "value": 0.32343
+        },
+        {
+          "feature": "p_T18",
+          "value": 0.28732
+        },
+        {
+          "feature": "p_T17",
+          "value": 0.23622
+        },
+        {
+          "feature": "c_T75",
+          "value": 0.2064
+        },
+        {
+          "feature": "c_T11",
+          "value": 0.20596
+        }
+      ],
+      "counterfactual": {
+        "feature": "p_T47",
+        "from_value": 0.01183,
+        "to_value": 0.0,
+        "flips_to_normal": true
+      }
+    }
+  ],
+  "early_signals": [],
+  "affected_components": [
+    "Step_LSC: 4 error lines, 846 lines",
+    "HiH_HiHealthBinder: 4 error lines, 279 lines",
+    "HiH_HiHealthDataInsertStore: 4 error lines, 43 lines",
+    "Step_SPUtils: 0 error lines, 815 lines",
+    "Step_ExtSDM: 0 error lines, 761 lines"
+  ],
+  "evaluation": {
+    "dataset": "healthapp",
+    "kind": "synthetic_injection",
+    "synthetic": true,
+    "test_units": 460,
+    "false_positive_rate": 0.037,
+    "false_positive_rate_by_detector": {
+      "D1": 0.0174,
+      "D2": 0.0043,
+      "D3": 0.0152,
+      "D5": 0.0109
+    },
+    "error_template": "p_T24",
+    "rare_template": "p_T121",
+    "injected_per_type": 50,
+    "types": {
+      "error_burst": {
+        "D1": 0.0,
+        "D2": 1.0,
+        "D3": 1.0,
+        "D5": 0.0,
+        "ensemble": 1.0
+      },
+      "new_event": {
+        "D1": 1.0,
+        "D2": 0.0,
+        "D3": 0.0,
+        "D5": 0.0,
+        "ensemble": 1.0
+      },
+      "volume_spike": {
+        "D1": 0.0,
+        "D2": 0.0,
+        "D3": 0.08,
+        "D5": 0.02,
+        "ensemble": 0.1
+      },
+      "mix_shift": {
+        "D1": 0.0,
+        "D2": 1.0,
+        "D3": 0.0,
+        "D5": 0.0,
+        "ensemble": 1.0
+      }
+    },
+    "mean_detection_rate": 0.775
+  },
+  "generated_by": "llm"
+}

@@ -1,0 +1,291 @@
+{
+  "dataset_profile": {
+    "events": 1996275,
+    "time_from": "2016-09-28 04:30:30",
+    "time_to": "2016-10-25 14:32:19",
+    "time_span": "27 days, 10:01:49",
+    "components": 3,
+    "unit_type": "window",
+    "window": "10s",
+    "templates_learned": 363,
+    "templates_new_after_freeze": 53,
+    "header_split_pct": 100.0,
+    "units_per_split": {
+      "train": 299,
+      "val": 100,
+      "test": 100
+    },
+    "year_assumed": null,
+    "archive_truncated": false,
+    "sliced_at_line": null
+  },
+  "top_anomalies": [
+    {
+      "dataset": "windows",
+      "anomaly": {
+        "anomaly_id": "A-19d6458fc935e5dd",
+        "unit_id": "2016-10-25 14:20:30",
+        "start": "2016-10-25T14:20:30",
+        "end": "2016-10-25T14:20:40",
+        "detectors": [
+          "D1",
+          "D2"
+        ],
+        "score": 3.0,
+        "severity": "High",
+        "reason": "D1: 11 new event types; D2: event-mix distance 0.973 (limit 0.769)",
+        "evidence_ids": [
+          "E-9112ac5d4af9e25a",
+          "E-3186bdbc0f307d12",
+          "E-f426d72a4b0e5192"
+        ]
+      },
+      "evidence": [
+        {
+          "evidence_id": "E-9112ac5d4af9e25a",
+          "kind": "window_stats",
+          "ref": "units.parquet unit_id=2016-10-25 14:20:30",
+          "summary": "14 lines (z=-1.5), 1 error lines (z=0.4), 11 new event types; split=test"
+        },
+        {
+          "evidence_id": "E-3186bdbc0f307d12",
+          "kind": "log_lines",
+          "ref": "Windows.log lines 1938198-1938211",
+          "summary": "1938198: 2016-10-25 14:20:31, Info                  CBS    Shtd: failed waiting for active sessions to complete with object 0x102 | 1938199: 2016-10-25 14:20:31, Info                  CBS    Shtd: Entered process lock. | 1938201: 2016-10-25 14:20:31, Info                  CBS    Shtd: Initializing driver operations queue. | 1938202: 2016-10-25 14:20:31, Info                  CBS    Shtd: current ExecuteState is CbsExecuteStatePrimitives | 1938203: 2016-10-25 14:20:31, Info                  CBS    Free disk space check on C:. Available: 19584MB, Required size (Lang neutral): 0MB, Required size (Per languag"
+        },
+        {
+          "evidence_id": "E-f426d72a4b0e5192",
+          "kind": "template",
+          "ref": "counts.parquet unit_id=2016-10-25 14:20:30 top templates",
+          "summary": "T100009 x2 (expected 0.0) [Shtd operations queue]: Shtd: <*> <*> operations queue.; T100015 x2 (expected 0.0) [Waiting for poqexec exe to complete]: Waiting for poqexec.exe to complete...; T72 x1 (expected 0.0) [Disabling LKG boot option]: Disabling LKG boot option"
+        }
+      ],
+      "shap_top_k": [],
+      "counterfactual": null
+    },
+    {
+      "dataset": "windows",
+      "anomaly": {
+        "anomaly_id": "A-f0a5f5d0faaec489",
+        "unit_id": "2016-10-25 13:20:30",
+        "start": "2016-10-25T13:20:30",
+        "end": "2016-10-25T13:20:40",
+        "detectors": [
+          "D1",
+          "D2"
+        ],
+        "score": 2.6,
+        "severity": "High",
+        "reason": "D1: 6 new event types; D2: event-mix distance 0.836 (limit 0.769)",
+        "evidence_ids": [
+          "E-73f193195e02321d",
+          "E-5897e3ca51588eef",
+          "E-14dbf9604e53b6ce"
+        ]
+      },
+      "evidence": [
+        {
+          "evidence_id": "E-73f193195e02321d",
+          "kind": "window_stats",
+          "ref": "units.parquet unit_id=2016-10-25 13:20:30",
+          "summary": "7 lines (z=-1.9), 0 error lines (z=0.0), 6 new event types; split=test"
+        },
+        {
+          "evidence_id": "E-5897e3ca51588eef",
+          "kind": "log_lines",
+          "ref": "Windows.log lines 1938191-1938197",
+          "summary": "1938191: 2016-10-25 13:20:31, Info                  CBS    Trusted Installer signaled for shutdown, going to exit. | 1938192: 2016-10-25 13:20:31, Info                  CBS    Shtd: Prepare for shutdown processing. | 1938193: 2016-10-25 13:20:31, Info                  CBS    Shtd: PreshutdownTimeout: 3600000ms, BlockTimeIncrement: 900000ms | 1938194: 2016-10-25 13:20:31, Info                  CBS    Starting shutdown processing in TrustedInstaller service. | 1938195: 2016-10-25 13:20:31, Info                  CBS    Shtd: progress thread started"
+        },
+        {
+          "evidence_id": "E-14dbf9604e53b6ce",
+          "kind": "template",
+          "ref": "counts.parquet unit_id=2016-10-25 13:20:30 top templates",
+          "summary": "T69 x1 (expected 0.0) [Blocked system sleep prior state]: Blocked system sleep; prior state: <HEX>; T100001 x1 (expected 0.0) [Trusted Installer signaled for shutdown going]: Trusted Installer signaled for shutdown, going to exit.; T100002 x1 (expected 0.0) [Shtd Prepare for shutdown processing]: Shtd: Prepare for shutdown processing."
+        }
+      ],
+      "shap_top_k": [],
+      "counterfactual": null
+    },
+    {
+      "dataset": "windows",
+      "anomaly": {
+        "anomaly_id": "A-81d414fad9d75aaa",
+        "unit_id": "2016-10-25 14:20:40",
+        "start": "2016-10-25T14:20:40",
+        "end": "2016-10-25T14:20:50",
+        "detectors": [
+          "D1",
+          "D2"
+        ],
+        "score": 2.13,
+        "severity": "High",
+        "reason": "D1: 1 new event types; D2: event-mix distance 1.000 (limit 0.769)",
+        "evidence_ids": [
+          "E-5c10794877916b73",
+          "E-606f8a522affa892",
+          "E-9a155a2c8294a54e"
+        ]
+      },
+      "evidence": [
+        {
+          "evidence_id": "E-5c10794877916b73",
+          "kind": "window_stats",
+          "ref": "units.parquet unit_id=2016-10-25 14:20:40",
+          "summary": "2 lines (z=-2.6), 0 error lines (z=0.0), 1 new event types; split=test"
+        },
+        {
+          "evidence_id": "E-606f8a522affa892",
+          "kind": "log_lines",
+          "ref": "Windows.log lines 1938212-1938213",
+          "summary": "1938212: 2016-10-25 14:20:41, Info                  CBS    Waiting for poqexec.exe to complete... | 1938213: 2016-10-25 14:20:46, Info                  CBS    Waiting for poqexec.exe to complete..."
+        },
+        {
+          "evidence_id": "E-9a155a2c8294a54e",
+          "kind": "template",
+          "ref": "counts.parquet unit_id=2016-10-25 14:20:40 top templates",
+          "summary": "T100015 x2 (expected 0.0) [Waiting for poqexec exe to complete]: Waiting for poqexec.exe to complete..."
+        }
+      ],
+      "shap_top_k": [],
+      "counterfactual": null
+    },
+    {
+      "dataset": "windows",
+      "anomaly": {
+        "anomaly_id": "A-33f213ecfb301dbb",
+        "unit_id": "2016-10-25 14:20:50",
+        "start": "2016-10-25T14:20:50",
+        "end": "2016-10-25T14:21:00",
+        "detectors": [
+          "D1",
+          "D2"
+        ],
+        "score": 2.13,
+        "severity": "High",
+        "reason": "D1: 1 new event types; D2: event-mix distance 1.000 (limit 0.769)",
+        "evidence_ids": [
+          "E-707f580d392275ec",
+          "E-2cce6885d465e5dc",
+          "E-ca09de19f0b8e9bb"
+        ]
+      },
+      "evidence": [
+        {
+          "evidence_id": "E-707f580d392275ec",
+          "kind": "window_stats",
+          "ref": "units.parquet unit_id=2016-10-25 14:20:50",
+          "summary": "2 lines (z=-2.6), 0 error lines (z=0.0), 1 new event types; split=test"
+        },
+        {
+          "evidence_id": "E-2cce6885d465e5dc",
+          "kind": "log_lines",
+          "ref": "Windows.log lines 1938214-1938215",
+          "summary": "1938214: 2016-10-25 14:20:51, Info                  CBS    Waiting for poqexec.exe to complete... | 1938215: 2016-10-25 14:20:56, Info                  CBS    Waiting for poqexec.exe to complete..."
+        },
+        {
+          "evidence_id": "E-ca09de19f0b8e9bb",
+          "kind": "template",
+          "ref": "counts.parquet unit_id=2016-10-25 14:20:50 top templates",
+          "summary": "T100015 x2 (expected 0.0) [Waiting for poqexec exe to complete]: Waiting for poqexec.exe to complete..."
+        }
+      ],
+      "shap_top_k": [],
+      "counterfactual": null
+    },
+    {
+      "dataset": "windows",
+      "anomaly": {
+        "anomaly_id": "A-184c456c9cba482d",
+        "unit_id": "2016-10-25 14:21:00",
+        "start": "2016-10-25T14:21:00",
+        "end": "2016-10-25T14:21:10",
+        "detectors": [
+          "D1",
+          "D2"
+        ],
+        "score": 2.13,
+        "severity": "High",
+        "reason": "D1: 1 new event types; D2: event-mix distance 1.000 (limit 0.769)",
+        "evidence_ids": [
+          "E-ee7eb21b64a95673",
+          "E-d89d8156435fb453",
+          "E-e3807be641258cd8"
+        ]
+      },
+      "evidence": [
+        {
+          "evidence_id": "E-ee7eb21b64a95673",
+          "kind": "window_stats",
+          "ref": "units.parquet unit_id=2016-10-25 14:21:00",
+          "summary": "2 lines (z=-2.6), 0 error lines (z=0.0), 1 new event types; split=test"
+        },
+        {
+          "evidence_id": "E-d89d8156435fb453",
+          "kind": "log_lines",
+          "ref": "Windows.log lines 1938216-1938217",
+          "summary": "1938216: 2016-10-25 14:21:01, Info                  CBS    Waiting for poqexec.exe to complete... | 1938217: 2016-10-25 14:21:06, Info                  CBS    Waiting for poqexec.exe to complete..."
+        },
+        {
+          "evidence_id": "E-e3807be641258cd8",
+          "kind": "template",
+          "ref": "counts.parquet unit_id=2016-10-25 14:21:00 top templates",
+          "summary": "T100015 x2 (expected 0.0) [Waiting for poqexec exe to complete]: Waiting for poqexec.exe to complete..."
+        }
+      ],
+      "shap_top_k": [],
+      "counterfactual": null
+    }
+  ],
+  "early_signals": [],
+  "affected_components": [
+    "CBS: 1 error lines, 27 lines"
+  ],
+  "evaluation": {
+    "dataset": "windows",
+    "kind": "synthetic_injection",
+    "synthetic": true,
+    "test_units": 100,
+    "false_positive_rate": 0.13,
+    "false_positive_rate_by_detector": {
+      "D1": 0.11,
+      "D2": 0.07,
+      "D3": 0.01,
+      "D5": 0.0
+    },
+    "error_template": "p_T26",
+    "rare_template": "p_T266",
+    "injected_per_type": 50,
+    "types": {
+      "error_burst": {
+        "D1": 0.0,
+        "D2": 0.0,
+        "D3": 1.0,
+        "D5": 0.0,
+        "ensemble": 1.0
+      },
+      "new_event": {
+        "D1": 1.0,
+        "D2": 0.0,
+        "D3": 0.0,
+        "D5": 0.0,
+        "ensemble": 1.0
+      },
+      "volume_spike": {
+        "D1": 0.0,
+        "D2": 0.0,
+        "D3": 0.02,
+        "D5": 0.0,
+        "ensemble": 0.02
+      },
+      "mix_shift": {
+        "D1": 0.0,
+        "D2": 0.02,
+        "D3": 0.0,
+        "D5": 0.0,
+        "ensemble": 0.02
+      }
+    },
+    "mean_detection_rate": 0.51
+  },
+  "generated_by": "llm"
+}

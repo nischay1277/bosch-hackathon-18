@@ -1,0 +1,551 @@
+{
+  "dataset_profile": {
+    "events": 11175629,
+    "time_from": "2008-11-09 20:35:18",
+    "time_to": "2008-11-11 11:16:28",
+    "time_span": "1 day, 14:41:10",
+    "components": 9,
+    "unit_type": "session",
+    "window": null,
+    "templates_learned": 43,
+    "templates_new_after_freeze": 3,
+    "label_ratio_lines": 0.02579,
+    "header_split_pct": 100.0,
+    "units_per_split": {
+      "train": 345036,
+      "test": 115013,
+      "val": 115012
+    },
+    "anomaly_ratio_by_split": {
+      "val": 0.03478,
+      "test": 0.01461,
+      "train": 0.03234
+    },
+    "year_assumed": null,
+    "archive_truncated": false,
+    "sliced_at_line": null
+  },
+  "top_anomalies": [
+    {
+      "dataset": "hdfs",
+      "anomaly": {
+        "anomaly_id": "A-9057115d647214ab",
+        "unit_id": "blk_-2074647664485597823",
+        "start": "2008-11-11T04:36:16",
+        "end": "2008-11-11T09:17:39",
+        "detectors": [
+          "D1",
+          "D2",
+          "D3",
+          "LGBM"
+        ],
+        "score": 1.0,
+        "severity": "High",
+        "reason": "D3: 1 error lines (z=1.2), 46 lines (z=11.8); D1: 1 new event types; D2: event-mix distance 0.025 (limit 0.006); LGBM: incident probability 1.000 (threshold 0.500)",
+        "evidence_ids": [
+          "E-6aafae68cbe9a1e7",
+          "E-08e6514a9da2a15c",
+          "E-3a612dbbfa9fe058",
+          "E-2d3676d409e2ec2f",
+          "E-4ffba888b0375db2"
+        ]
+      },
+      "evidence": [
+        {
+          "evidence_id": "E-6aafae68cbe9a1e7",
+          "kind": "window_stats",
+          "ref": "units.parquet unit_id=blk_-2074647664485597823",
+          "summary": "46 lines (z=11.8), 1 error lines (z=1.2), 1 new event types; split=val"
+        },
+        {
+          "evidence_id": "E-08e6514a9da2a15c",
+          "kind": "log_lines",
+          "ref": "HDFS.log lines 6997597-10150805",
+          "summary": "7023676: 081111 043935 20130 INFO dfs.DataNode$PacketResponder: PacketResponder blk_-2074647664485597823 1 Exception java.net.SocketTimeoutException: 60000 millis timeou | 7023749: 081111 043936 19784 WARN dfs.DataBlockScanner: Adding an already existing block blk_-2074647664485597823 | 7023801: 081111 043936 20189 WARN dfs.DataBlockScanner: Adding an already existing block blk_-2074647664485597823 | 6997597: 081111 043616 15646 INFO dfs.DataNode$DataXceiver: Receiving block blk_-2074647664485597823 src: /10.251.195.33:54341 dest: /10.251.195.33:50010 | 6997611: 081111 043616 19716 INFO dfs.DataNode$DataXceiver: Receiving block blk_-2074647664485597823 src: /10.251.203.4:59959 dest: /10.251.203.4:50010"
+        },
+        {
+          "evidence_id": "E-3a612dbbfa9fe058",
+          "kind": "template",
+          "ref": "counts.parquet unit_id=blk_-2074647664485597823 top templates",
+          "summary": "T5 x9 (expected 6.5) [Block Name System]: BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>; T1 x8 (expected 6.5) [Block Receive]: Receiving block <BLK> src: /<IP> dest: /<IP>; T3 x5 (expected 6.5) [Block Responder]: PacketResponder <NUM> for block <BLK> <*>"
+        },
+        {
+          "evidence_id": "E-2d3676d409e2ec2f",
+          "kind": "shap",
+          "ref": "LGBM SHAP unit_id=blk_-2074647664485597823",
+          "summary": "p_T4 +6.036, p_T11 +3.494, p_T13 +3.421, p_T2 +1.600, log_lines +1.160"
+        },
+        {
+          "evidence_id": "E-4ffba888b0375db2",
+          "kind": "counterfactual",
+          "ref": "LGBM counterfactual unit_id=blk_-2074647664485597823",
+          "summary": "set p_T4 from 0.06522 to the training median 0.15789 -> score 2e-05 vs threshold 0.5: back to normal"
+        }
+      ],
+      "shap_top_k": [
+        {
+          "feature": "p_T4",
+          "value": 6.03625
+        },
+        {
+          "feature": "p_T11",
+          "value": 3.49423
+        },
+        {
+          "feature": "p_T13",
+          "value": 3.42086
+        },
+        {
+          "feature": "p_T2",
+          "value": 1.5997
+        },
+        {
+          "feature": "log_lines",
+          "value": 1.15976
+        }
+      ],
+      "counterfactual": {
+        "feature": "p_T4",
+        "from_value": 0.06522,
+        "to_value": 0.15789,
+        "flips_to_normal": true
+      }
+    },
+    {
+      "dataset": "hdfs",
+      "anomaly": {
+        "anomaly_id": "A-18d35cd6366587d9",
+        "unit_id": "blk_-7052911997539087826",
+        "start": "2008-11-11T04:38:10",
+        "end": "2008-11-11T04:49:53",
+        "detectors": [
+          "D1",
+          "D2",
+          "LGBM"
+        ],
+        "score": 1.0,
+        "severity": "High",
+        "reason": "D1: 1 new event types; D2: event-mix distance 0.058 (limit 0.006); LGBM: incident probability 1.000 (threshold 0.500)",
+        "evidence_ids": [
+          "E-d9614e8dc455ded3",
+          "E-f6affbc1ed8f39b6",
+          "E-7cc077250e514dcd",
+          "E-f1286c267b284b66",
+          "E-a45293faa00ec23a"
+        ]
+      },
+      "evidence": [
+        {
+          "evidence_id": "E-d9614e8dc455ded3",
+          "kind": "window_stats",
+          "ref": "units.parquet unit_id=blk_-7052911997539087826",
+          "summary": "28 lines (z=5.1), 1 error lines (z=1.2), 1 new event types; split=val"
+        },
+        {
+          "evidence_id": "E-f6affbc1ed8f39b6",
+          "kind": "log_lines",
+          "ref": "HDFS.log lines 7012946-7481186",
+          "summary": "7025849: 081111 043955 19741 INFO dfs.DataNode$PacketResponder: PacketResponder blk_-7052911997539087826 2 Exception java.io.IOException: Broken pipe | 7025859: 081111 043955 19904 WARN dfs.DataBlockScanner: Adding an already existing block blk_-7052911997539087826 | 7025909: 081111 043956 15685 WARN dfs.DataBlockScanner: Adding an already existing block blk_-7052911997539087826 | 7012946: 081111 043810 15675 INFO dfs.DataNode$DataXceiver: Receiving block blk_-7052911997539087826 src: /10.251.123.195:59115 dest: /10.251.123.195:50010 | 7012954: 081111 043810 19740 INFO dfs.DataNode$DataXceiver: Receiving block blk_-7052911997539087826 src: /10.251.123.195:58072 dest: /10.251.123.195:50010"
+        },
+        {
+          "evidence_id": "E-7cc077250e514dcd",
+          "kind": "template",
+          "ref": "counts.parquet unit_id=blk_-7052911997539087826 top templates",
+          "summary": "T1 x5 (expected 4.0) [Block Receive]: Receiving block <BLK> src: /<IP> dest: /<IP>; T3 x5 (expected 3.9) [Block Responder]: PacketResponder <NUM> for block <BLK> <*>; T4 x3 (expected 3.9) [Block Receive]: Received block <BLK> of size <NUM> from /<IP>"
+        },
+        {
+          "evidence_id": "E-f1286c267b284b66",
+          "kind": "shap",
+          "ref": "LGBM SHAP unit_id=blk_-7052911997539087826",
+          "summary": "warn_rate +5.737, p_T10 +5.260, p_T13 +3.876, c_T1 +1.636, p_T35 +1.299"
+        },
+        {
+          "evidence_id": "E-a45293faa00ec23a",
+          "kind": "counterfactual",
+          "ref": "LGBM counterfactual unit_id=blk_-7052911997539087826",
+          "summary": "set warn_rate from 0.07143 to the training median 0.0 -> score 0.99979 vs threshold 0.5: still flagged"
+        }
+      ],
+      "shap_top_k": [
+        {
+          "feature": "warn_rate",
+          "value": 5.73692
+        },
+        {
+          "feature": "p_T10",
+          "value": 5.25954
+        },
+        {
+          "feature": "p_T13",
+          "value": 3.8757
+        },
+        {
+          "feature": "c_T1",
+          "value": 1.63573
+        },
+        {
+          "feature": "p_T35",
+          "value": 1.29923
+        }
+      ],
+      "counterfactual": {
+        "feature": "warn_rate",
+        "from_value": 0.07143,
+        "to_value": 0.0,
+        "flips_to_normal": false
+      }
+    },
+    {
+      "dataset": "hdfs",
+      "anomaly": {
+        "anomaly_id": "A-eedea8652c66ece7",
+        "unit_id": "blk_-5713330496075055232",
+        "start": "2008-11-11T04:43:54",
+        "end": "2008-11-11T05:48:03",
+        "detectors": [
+          "D2",
+          "D3",
+          "LGBM"
+        ],
+        "score": 1.0,
+        "severity": "High",
+        "reason": "D3: 0 error lines (z=0.0), 269 lines (z=36.0); D2: event-mix distance 0.188 (limit 0.006); LGBM: incident probability 0.998 (threshold 0.500)",
+        "evidence_ids": [
+          "E-0eced7f9295e8e30",
+          "E-c879c79a21f03892",
+          "E-934ff0dc03f8759e",
+          "E-f3d1a7616d2ae941",
+          "E-9cd698d0de123aeb"
+        ]
+      },
+      "evidence": [
+        {
+          "evidence_id": "E-0eced7f9295e8e30",
+          "kind": "window_stats",
+          "ref": "units.parquet unit_id=blk_-5713330496075055232",
+          "summary": "269 lines (z=36.0), 0 error lines (z=0.0), 0 new event types; split=val"
+        },
+        {
+          "evidence_id": "E-c879c79a21f03892",
+          "kind": "log_lines",
+          "ref": "HDFS.log lines 7251220-7945705",
+          "summary": "7251220: 081111 044354 20030 INFO dfs.DataNode$DataXceiver: Receiving block blk_-5713330496075055232 src: /10.250.19.102:42855 dest: /10.250.19.102:50010 | 7251221: 081111 044354 20031 INFO dfs.DataNode$PacketResponder: PacketResponder 2 for block blk_-5713330496075055232 terminating | 7251222: 081111 044354 20031 INFO dfs.DataNode$PacketResponder: Received block blk_-5713330496075055232 of size 91178 from /10.250.19.102 | 7251226: 081111 044354 20230 INFO dfs.DataNode$DataXceiver: Receiving block blk_-5713330496075055232 src: /10.251.109.209:33694 dest: /10.251.109.209:50010 | 7251227: 081111 044354 20231 INFO dfs.DataNode$PacketResponder: PacketResponder 1 for block blk_-5713330496075055232 terminating"
+        },
+        {
+          "evidence_id": "E-934ff0dc03f8759e",
+          "kind": "template",
+          "ref": "counts.parquet unit_id=blk_-5713330496075055232 top templates",
+          "summary": "T10 x203 (expected 15.7) [Block Serve]: <IP> Served block <BLK> to /<IP>; T1 x10 (expected 38.1) [Block Receive]: Receiving block <BLK> src: /<IP> dest: /<IP>; T5 x10 (expected 38.1) [Block Name System]: BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>"
+        },
+        {
+          "evidence_id": "E-f3d1a7616d2ae941",
+          "kind": "shap",
+          "ref": "LGBM SHAP unit_id=blk_-5713330496075055232",
+          "summary": "p_T3 +6.025, p_T4 +4.844, c_T1 +4.153, p_T35 +0.483, log_lines +0.412"
+        },
+        {
+          "evidence_id": "E-9cd698d0de123aeb",
+          "kind": "counterfactual",
+          "ref": "LGBM counterfactual unit_id=blk_-5713330496075055232",
+          "summary": "set p_T3 from 0.01115 to the training median 0.15789 -> score 0.07733 vs threshold 0.5: back to normal"
+        }
+      ],
+      "shap_top_k": [
+        {
+          "feature": "p_T3",
+          "value": 6.02547
+        },
+        {
+          "feature": "p_T4",
+          "value": 4.84384
+        },
+        {
+          "feature": "c_T1",
+          "value": 4.15305
+        },
+        {
+          "feature": "p_T35",
+          "value": 0.48256
+        },
+        {
+          "feature": "log_lines",
+          "value": 0.41229
+        }
+      ],
+      "counterfactual": {
+        "feature": "p_T3",
+        "from_value": 0.01115,
+        "to_value": 0.15789,
+        "flips_to_normal": true
+      }
+    },
+    {
+      "dataset": "hdfs",
+      "anomaly": {
+        "anomaly_id": "A-78c3f6822cae5953",
+        "unit_id": "blk_2928690555251770634",
+        "start": "2008-11-11T04:51:25",
+        "end": "2008-11-11T07:59:31",
+        "detectors": [
+          "D2",
+          "D3",
+          "LGBM"
+        ],
+        "score": 1.0,
+        "severity": "High",
+        "reason": "D3: 8 error lines (z=3.7), 38 lines (z=9.2); D2: event-mix distance 0.142 (limit 0.006); LGBM: incident probability 1.000 (threshold 0.500)",
+        "evidence_ids": [
+          "E-90bb572ecd75e7ac",
+          "E-20d80bf008d91cb1",
+          "E-e120bc894a5aea8d",
+          "E-f2d4fde67e39286e",
+          "E-d21dd285f36087b7"
+        ]
+      },
+      "evidence": [
+        {
+          "evidence_id": "E-90bb572ecd75e7ac",
+          "kind": "window_stats",
+          "ref": "units.parquet unit_id=blk_2928690555251770634",
+          "summary": "38 lines (z=9.2), 8 error lines (z=3.7), 0 new event types; split=val"
+        },
+        {
+          "evidence_id": "E-20d80bf008d91cb1",
+          "kind": "log_lines",
+          "ref": "HDFS.log lines 7494873-9327043",
+          "summary": "7527728: 081111 045530 19226 INFO dfs.DataNode$BlockReceiver: Exception in receiveBlock for block blk_2928690555251770634 java.io.IOException: Connection reset by peer | 7527729: 081111 045530 19226 INFO dfs.DataNode$DataXceiver: writeBlock blk_2928690555251770634 received exception java.io.IOException: Connection reset by peer | 7527731: 081111 045530 19227 INFO dfs.DataNode$PacketResponder: PacketResponder blk_2928690555251770634 1 Exception java.io.InterruptedIOException: Interruped while wait | 7527732: 081111 045530 19738 INFO dfs.DataNode$BlockReceiver: Exception in receiveBlock for block blk_2928690555251770634 java.io.EOFException | 7527733: 081111 045530 19738 INFO dfs.DataNode$DataXceiver: writeBlock blk_2928690555251770634 received exception java.io.EOFException"
+        },
+        {
+          "evidence_id": "E-e120bc894a5aea8d",
+          "kind": "template",
+          "ref": "counts.parquet unit_id=blk_2928690555251770634 top templates",
+          "summary": "T1 x6 (expected 5.4) [Block Receive]: Receiving block <BLK> src: /<IP> dest: /<IP>; T3 x6 (expected 5.3) [Block Responder]: PacketResponder <NUM> for block <BLK> <*>; T17 x3 (expected 5.0) [Block Delete]: Deleting block <BLK> file <*>"
+        },
+        {
+          "evidence_id": "E-f2d4fde67e39286e",
+          "kind": "shap",
+          "ref": "LGBM SHAP unit_id=blk_2928690555251770634",
+          "summary": "p_T4 +5.812, p_T13 +3.955, p_T11 +2.145, p_T10 +2.099, c_T1 +1.636"
+        },
+        {
+          "evidence_id": "E-d21dd285f36087b7",
+          "kind": "counterfactual",
+          "ref": "LGBM counterfactual unit_id=blk_2928690555251770634",
+          "summary": "set p_T4 from 0.05263 to the training median 0.15789 -> score 2e-05 vs threshold 0.5: back to normal"
+        }
+      ],
+      "shap_top_k": [
+        {
+          "feature": "p_T4",
+          "value": 5.81213
+        },
+        {
+          "feature": "p_T13",
+          "value": 3.95451
+        },
+        {
+          "feature": "p_T11",
+          "value": 2.14486
+        },
+        {
+          "feature": "p_T10",
+          "value": 2.09904
+        },
+        {
+          "feature": "c_T1",
+          "value": 1.63577
+        }
+      ],
+      "counterfactual": {
+        "feature": "p_T4",
+        "from_value": 0.05263,
+        "to_value": 0.15789,
+        "flips_to_normal": true
+      }
+    },
+    {
+      "dataset": "hdfs",
+      "anomaly": {
+        "anomaly_id": "A-58702b65933398d4",
+        "unit_id": "blk_-9087666954123825617",
+        "start": "2008-11-11T04:55:28",
+        "end": "2008-11-11T07:57:08",
+        "detectors": [
+          "D2",
+          "D3",
+          "LGBM"
+        ],
+        "score": 1.0,
+        "severity": "High",
+        "reason": "D3: 8 error lines (z=3.7), 42 lines (z=10.6); D2: event-mix distance 0.145 (limit 0.006); LGBM: incident probability 1.000 (threshold 0.500)",
+        "evidence_ids": [
+          "E-bf0b0410e3627042",
+          "E-75c5cf7eeab02aa8",
+          "E-18c4a8b16b59110f",
+          "E-fce421d25412e997",
+          "E-dc014a25f5257171"
+        ]
+      },
+      "evidence": [
+        {
+          "evidence_id": "E-bf0b0410e3627042",
+          "kind": "window_stats",
+          "ref": "units.parquet unit_id=blk_-9087666954123825617",
+          "summary": "42 lines (z=10.6), 8 error lines (z=3.7), 0 new event types; split=val"
+        },
+        {
+          "evidence_id": "E-75c5cf7eeab02aa8",
+          "kind": "log_lines",
+          "ref": "HDFS.log lines 7527456-9221845",
+          "summary": "7549023: 081111 045758 19294 INFO dfs.DataNode$BlockReceiver: Exception in receiveBlock for block blk_-9087666954123825617 java.io.EOFException | 7549064: 081111 045758 20352 INFO dfs.DataNode$BlockReceiver: Exception in receiveBlock for block blk_-9087666954123825617 java.io.EOFException | 7549065: 081111 045758 20352 INFO dfs.DataNode$DataXceiver: writeBlock blk_-9087666954123825617 received exception java.io.EOFException | 7549069: 081111 045758 20353 INFO dfs.DataNode$PacketResponder: PacketResponder blk_-9087666954123825617 2 Exception java.io.InterruptedIOException: Interruped while wai | 7549238: 081111 045759 19294 INFO dfs.DataNode$DataXceiver: writeBlock blk_-9087666954123825617 received exception java.io.EOFException"
+        },
+        {
+          "evidence_id": "E-18c4a8b16b59110f",
+          "kind": "template",
+          "ref": "counts.parquet unit_id=blk_-9087666954123825617 top templates",
+          "summary": "T1 x7 (expected 6.0) [Block Receive]: Receiving block <BLK> src: /<IP> dest: /<IP>; T3 x6 (expected 5.9) [Block Responder]: PacketResponder <NUM> for block <BLK> <*>; T5 x4 (expected 5.9) [Block Name System]: BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>"
+        },
+        {
+          "evidence_id": "E-fce421d25412e997",
+          "kind": "shap",
+          "ref": "LGBM SHAP unit_id=blk_-9087666954123825617",
+          "summary": "p_T4 +5.403, p_T10 +5.206, p_T13 +4.008, c_T1 +1.636, log_lines +0.808"
+        },
+        {
+          "evidence_id": "E-dc014a25f5257171",
+          "kind": "counterfactual",
+          "ref": "LGBM counterfactual unit_id=blk_-9087666954123825617",
+          "summary": "set p_T4 from 0.04762 to the training median 0.15789 -> score 2e-05 vs threshold 0.5: back to normal"
+        }
+      ],
+      "shap_top_k": [
+        {
+          "feature": "p_T4",
+          "value": 5.40299
+        },
+        {
+          "feature": "p_T10",
+          "value": 5.20629
+        },
+        {
+          "feature": "p_T13",
+          "value": 4.00801
+        },
+        {
+          "feature": "c_T1",
+          "value": 1.63577
+        },
+        {
+          "feature": "log_lines",
+          "value": 0.80823
+        }
+      ],
+      "counterfactual": {
+        "feature": "p_T4",
+        "from_value": 0.04762,
+        "to_value": 0.15789,
+        "flips_to_normal": true
+      }
+    }
+  ],
+  "early_signals": [
+    "T36 (PacketResponder <BLK> <NUM> Exception java.io.IOException: C) is 335.7x more frequent inside flagged units High anomalies (9 of 5816)",
+    "T42 (writeBlock <BLK> received exception java.io.IOException: <*>) is 323.3x more frequent inside flagged units High anomalies (10 of 5816)",
+    "T37 (Exception in receiveBlock for block <BLK> java.net.SocketTim) is 298.4x more frequent inside flagged units High anomalies (4 of 5816)"
+  ],
+  "affected_components": [
+    "dfs.DataNode$DataXceiver: 6 error lines, 258 lines",
+    "dfs.DataNode$PacketResponder: 6 error lines, 44 lines",
+    "dfs.DataNode$BlockReceiver: 6 error lines, 12 lines",
+    "dfs.FSNamesystem: 0 error lines, 62 lines",
+    "dfs.FSDataset: 0 error lines, 25 lines"
+  ],
+  "evaluation": {
+    "dataset": "hdfs",
+    "kind": "labelled",
+    "test_units": 115013,
+    "test_days": 0.15,
+    "anomaly_ratio_test": 0.0146,
+    "detectors": {
+      "D1": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "mcc": 0.0,
+        "flagged": 0,
+        "true_anomalies": 1680,
+        "false_alarms_per_day": 0.0,
+        "pr_auc": 0.0146
+      },
+      "D2": {
+        "precision": 0.6667,
+        "recall": 0.1214,
+        "f1": 0.2054,
+        "mcc": 0.2807,
+        "flagged": 306,
+        "true_anomalies": 1680,
+        "false_alarms_per_day": 687.3187,
+        "pr_auc": 0.6907
+      },
+      "D3": {
+        "precision": 0.2857,
+        "recall": 0.0012,
+        "f1": 0.0024,
+        "mcc": 0.0176,
+        "flagged": 7,
+        "true_anomalies": 1680,
+        "false_alarms_per_day": 33.6921,
+        "pr_auc": 0.5685
+      },
+      "D5": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "mcc": 0.0,
+        "flagged": 0,
+        "true_anomalies": 1680,
+        "false_alarms_per_day": 0.0,
+        "pr_auc": 0.7646
+      },
+      "LGBM": {
+        "precision": 0.9988,
+        "recall": 0.9946,
+        "f1": 0.9967,
+        "mcc": 0.9967,
+        "flagged": 1673,
+        "true_anomalies": 1680,
+        "false_alarms_per_day": 13.4768,
+        "pr_auc": 0.9982
+      }
+    },
+    "ensemble_any": {
+      "precision": 0.9427,
+      "recall": 0.9988,
+      "f1": 0.9699,
+      "mcc": 0.9699,
+      "flagged": 1780,
+      "true_anomalies": 1680,
+      "false_alarms_per_day": 687.3187,
+      "pr_auc": 0.9958
+    },
+    "ensemble_medium_up": {
+      "precision": 0.9427,
+      "recall": 0.9988,
+      "f1": 0.9699,
+      "mcc": 0.9699,
+      "flagged": 1780,
+      "true_anomalies": 1680,
+      "false_alarms_per_day": 687.3187
+    },
+    "ensemble_high": {
+      "precision": 0.9427,
+      "recall": 0.9988,
+      "f1": 0.9699,
+      "mcc": 0.9699,
+      "flagged": 1780,
+      "true_anomalies": 1680,
+      "false_alarms_per_day": 687.3187
+    }
+  },
+  "generated_by": "llm"
+}

@@ -1,0 +1,42 @@
+{
+  "dataset": "openssh",
+  "kind": "synthetic_injection",
+  "synthetic": true,
+  "test_units": 876,
+  "false_positive_rate": 0.0263,
+  "false_positive_rate_by_detector": {
+    "D1": 0.0148,
+    "D2": 0.0046,
+    "D3": 0.0068
+  },
+  "error_template": "p_T10",
+  "rare_template": "p_T23",
+  "injected_per_type": 50,
+  "types": {
+    "error_burst": {
+      "D1": 0.0,
+      "D2": 1.0,
+      "D3": 0.36,
+      "ensemble": 1.0
+    },
+    "new_event": {
+      "D1": 1.0,
+      "D2": 0.0,
+      "D3": 0.0,
+      "ensemble": 1.0
+    },
+    "volume_spike": {
+      "D1": 0.0,
+      "D2": 0.0,
+      "D3": 0.64,
+      "ensemble": 0.64
+    },
+    "mix_shift": {
+      "D1": 0.0,
+      "D2": 1.0,
+      "D3": 0.0,
+      "ensemble": 1.0
+    }
+  },
+  "mean_detection_rate": 0.91
+}

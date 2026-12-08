@@ -1,0 +1,31 @@
+{
+  "unit_type": "window",
+  "window": "5min",
+  "units_per_split": {
+    "train": 1378,
+    "val": 460,
+    "test": 460
+  },
+  "metrics": {
+    "n_lines": {
+      "median": 10.5,
+      "mad": 9.5
+    },
+    "n_error": {
+      "median": 0.0,
+      "mad": 0.0
+    },
+    "n_warn": {
+      "median": 0.0,
+      "mad": 0.0
+    },
+    "error_rate": {
+      "median": 0.0,
+      "mad": 0.0
+    },
+    "n_new_templates": {
+      "median": 0.0,
+      "mad": 0.0
+    }
+  }
+}
